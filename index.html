@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Idea Board</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { overflow: hidden; width: 100vw; height: 100vh; background-color: #1e1e24; user-select: none; }
+  
+  /* Выезжающая панель инструментов */
+  #toolbar-wrapper {
+    position: fixed; top: 15px; left: 15px; z-index: 100;
+    display: flex; align-items: flex-start; gap: 6px;
+  }
+  #toggle-toolbar {
+    background: rgba(30, 30, 36, 0.92); border: 1px solid #444; color: #fff;
+    width: 34px; height: 38px; border-radius: 8px; cursor: pointer;
+    font-size: 14px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4); transition: transform 0.25s;
+  }
+  #toggle-toolbar:hover { background: #3f3f4e; }
+  #toolbar {
+    background: rgba(30, 30, 36, 0.92); border: 1px solid #444;
+    padding: 8px 14px; border-radius: 10px; display: flex; gap: 10px; align-items: center;
+    color: #fff; font-size: 13px; box-shadow: 0 4px 15px rgba(0,0,0,0.4); flex-wrap: wrap;
+    max-width: calc(100vw - 210px);
+    transform-origin: left center; transition: all 0.25s ease;
+  }
+  #toolbar.collapsed {
+    opacity: 0; transform: translateX(-20px) scaleX(0.9); pointer-events: none;
+  }
+
+  button {
+    background: #3b82f6; color: white; border: none; padding: 6px 11px;
+    border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 12px;
+  }
+  button:hover { background: #2563eb; }
+  label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  input[type="color"] { border: none; width: 22px; height: 22px; cursor: pointer; background: none; }
+
+  #save-status {
+    position: fixed; top: 15px; right: 20px; z-index: 100;
+    background: rgba(30, 30, 36, 0.85); color: #10b981;
+    padding: 6px 12px; border-radius: 8px; font-size: 12px; border: 1px solid #333;
+  }
+
+  #center-btn {
+    position: fixed; bottom: 20px; right: 20px; z-index: 100;
+    background: #2b2b36; border: 1px solid #555; color: #fff;
+    padding: 8px 14px; border-radius: 8px; cursor: pointer;
+  }
+  #center-btn:hover { background: #3f3f4e; }
+
+  #watermark {
+    position: fixed; bottom: 12px; left: 16px; z-index: 100;
+    color: rgba(255, 255, 255, 0.22); font-size: 11px;
+    font-family: monospace; letter-spacing: 0.5px; pointer-events: none;
+  }
+
+  #drop-overlay {
+    position: fixed; inset: 0; z-index: 999;
+    background: rgba(59, 130, 246, 0.25); border: 4px dashed #3b82f6;
+    display: none; justify-content: center; align-items: center;
+    color: #fff; font-size: 24px; font-weight: bold; pointer-events: none;
+    backdrop-filter: blur(3px);
+  }
+
+  #viewport { width: 100%; height: 100%; cursor: grab; position: relative; }
+  #viewport:active { cursor: grabbing; }
+  #world { position: absolute; top: 0; left: 0; width: 0; height: 0; transform-origin: 0 0; }
+  #connections { position: absolute; top: -50000px; left: -50000px; width: 100000px; height: 100000px; pointer-events: none; }
+
+  .node {
+    position: absolute; min-width: 160px; min-height: 100px;
+    background: #2b2b36; border: 2px solid #ef4444; border-radius: 8px;
+    color: #ffffff; display: flex; flex-direction: column;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.35); resize: both; overflow: hidden;
+  }
+  .node.selected { outline: 2px dashed rgba(255,255,255,0.6); outline-offset: 3px; }
+  .node-header {
+    height: 24px; background: rgba(0,0,0,0.25); cursor: move;
+    display: flex; justify-content: space-between; align-items: center; padding: 0 8px; flex-shrink: 0;
+  }
+  .port { width: 12px; height: 12px; background: #fff; border-radius: 50%; cursor: crosshair; border: 2px solid #000; }
+  .port:hover { transform: scale(1.3); background: #ef4444; }
+  .node-content {
+    padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 8px;
+    outline: none; user-select: text; cursor: text; overflow-y: auto;
+  }
+  .node-content img { max-width: 100%; border-radius: 4px; pointer-events: none; }
+</style>
+</head>
+<body>
+
+<div id="drop-overlay"></div>
+
+<div id="toolbar-wrapper">
+  <button id="toggle-toolbar" title="Toggle Menu">◀</button>
+  <div id="toolbar">
+    <button id="add-node">+ Node</button>
+    <label><span data-i18n="bg">Bg:</span> <input type="color" id="bg-color" value="#1e1e24"></label>
+    <label><span data-i18n="node">Node:</span> <input type="color" id="node-bg" value="#2b2b36"></label>
+    <label><span data-i18n="border">Border:</span> <input type="color" id="node-border" value="#ef4444"></label>
+    <label><span data-i18n="text">Text:</span> <input type="color" id="node-text" value="#ffffff"></label>
+    <label><span data-i18n="line">Line:</span> <input type="color" id="line-color" value="#ef4444"></label>
+    <select id="line-style" style="padding:4px; border-radius:4px;">
+      <option value="thread" data-i18n="thread">Thread</option>
+      <option value="chain" data-i18n="chain">Chain</option>
+    </select>
+    <input type="file" id="img-upload" accept="image/*" style="display:none">
+    <button id="add-img-btn" style="background:#10b981;">+ Image</button>
+    <button id="export-btn" style="background:#8b5cf6;">💾 Save</button>
+    <input type="file" id="import-upload" accept=".json" style="display:none">
+    <button id="import-btn" style="background:#6366f1;">📂 Load</button>
+    <button id="clear-btn" style="background:#dc2626;">Clear</button>
+  </div>
+</div>
+
+<div id="save-status">✓ Saved</div>
+<button id="center-btn">🎯 Center</button>
+<div id="watermark">by KOLASKA2000</div>
+
+<div id="viewport">
+  <div id="world">
+    <svg id="connections"></svg>
+  </div>
+</div>
+
+<script>
+  const isRu = navigator.language && navigator.language.toLowerCase().startsWith('ru');
+  const T = isRu ? {
+    title: 'Моя доска идей', addNode: '+ Нод', bg: 'Фон:', node: 'Нод:', border: 'Обводка:',
+    text: 'Текст:', line: 'Нить:', thread: 'Нитка (сплошная)', chain: 'Цепочка (пунктир)',
+    addImg: '+ Картинка', save: '💾 Скачать', load: '📂 Загрузить', clear: 'Очистить',
+    saved: '✓ Сохранено', saving: 'Сохранение...', memFull: '⚠ Память полна!',
+    center: '🎯 В центр', drop: 'Отпустите файл резервной копии, чтобы восстановить доску',
+    note: 'Заметка...', selectFirst: 'Сначала кликните на нужный нод!',
+    badFile: 'Не удалось прочитать файл резервной копии.',
+    confirmClear: 'Удалить все ноды и очистить доску?', filePrefix: 'доска-идей'
+  } : {
+    title: 'Idea Board', addNode: '+ Node', bg: 'Bg:', node: 'Node:', border: 'Border:',
+    text: 'Text:', line: 'Line:', thread: 'Thread (solid)', chain: 'Chain (dashed)',
+    addImg: '+ Image', save: '💾 Save', load: '📂 Load', clear: 'Clear',
+    saved: '✓ Saved', saving: 'Saving...', memFull: '⚠ Storage full!',
+    center: '🎯 Center', drop: 'Drop backup file here to restore board',
+    note: 'Note...', selectFirst: 'Click a node first!',
+    badFile: 'Failed to read backup file.',
+    confirmClear: 'Delete all nodes and clear the board?', filePrefix: 'idea-board'
+  };
+
+  // Применяем язык интерфейса
+  document.title = T.title;
+  document.getElementById('drop-overlay').textContent = T.drop;
+  document.getElementById('add-node').textContent = T.addNode;
+  document.getElementById('add-img-btn').textContent = T.addImg;
+  document.getElementById('export-btn').textContent = T.save;
+  document.getElementById('import-btn').textContent = T.load;
+  document.getElementById('clear-btn').textContent = T.clear;
+  document.getElementById('center-btn').textContent = T.center;
+  document.getElementById('save-status').textContent = T.saved;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T[el.dataset.i18n]; });
+
+  // Сворачивание/разворачивание меню по стрелке
+  const toolbar = document.getElementById('toolbar');
+  const toggleBtn = document.getElementById('toggle-toolbar');
+  toggleBtn.onclick = () => {
+    const isCollapsed = toolbar.classList.toggle('collapsed');
+    toggleBtn.textContent = isCollapsed ? '▶' : '◀';
+  };
+
+  const STORAGE_KEY = 'infinite_idea_board_v1';
+  const viewport = document.getElementById('viewport');
+  const world = document.getElementById('world');
+  const svg = document.getElementById('connections');
+  const statusEl = document.getElementById('save-status');
+  const dropOverlay = document.getElementById('drop-overlay');
+
+  let pan = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+  let scale = 1, isPanning = false, startPan = { x: 0, y: 0 };
+  let selectedNodeId = null, connectingFromId = null;
+  let nodesMap = new Map(), links = [], saveTimeout = null;
+
+  function getCurrentState() {
+    const nodesData = [];
+    nodesMap.forEach((el, id) => {
+      nodesData.push({
+        id, x: parseFloat(el.style.left), y: parseFloat(el.style.top),
+        width: el.style.width || '', height: el.style.height || '',
+        bg: el.style.backgroundColor, border: el.style.borderColor,
+        text: el.style.color, html: el.querySelector('.node-content').innerHTML
+      });
+    });
+    return { bgColor: document.body.style.backgroundColor || '#1e1e24', pan, scale, nodes: nodesData, links };
+  }
+
+  function applyState(state) {
+    nodesMap.forEach(el => el.remove());
+    nodesMap.clear(); links = []; connectingFromId = null;
+    document.body.style.backgroundColor = state.bgColor || '#1e1e24';
+    document.getElementById('bg-color').value = rgbToHex(state.bgColor || '#1e1e24');
+    if (state.pan) pan = state.pan;
+    if (state.scale) scale = state.scale;
+    updateTransform();
+    if (Array.isArray(state.nodes)) state.nodes.forEach(n => createNode(n, true));
+    if (Array.isArray(state.links)) { links = state.links; renderLinks(); }
+    selectNode(null); triggerSave();
+  }
+
+  function rgbToHex(col) {
+    if (col.startsWith('#')) return col;
+    const m = col.match(/\d+/g);
+    return m ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#1e1e24';
+  }
+
+  function triggerSave() {
+    statusEl.textContent = T.saving; statusEl.style.color = '#fbbf24';
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(() => {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(getCurrentState()));
+        statusEl.textContent = T.saved; statusEl.style.color = '#10b981';
+      } catch {
+        statusEl.textContent = T.memFull; statusEl.style.color = '#ef4444';
+      }
+    }, 250);
+  }
+
+  function updateTransform() { world.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${scale})`; }
+
+  viewport.addEventListener('mousedown', (e) => {
+    if (e.target === viewport || e.target === world) {
+      isPanning = true; startPan = { x: e.clientX - pan.x, y: e.clientY - pan.y }; selectNode(null);
+    }
+  });
+  window.addEventListener('mousemove', (e) => { if (isPanning) { pan.x = e.clientX - startPan.x; pan.y = e.clientY - startPan.y; updateTransform(); } });
+  window.addEventListener('mouseup', () => { if (isPanning) { isPanning = false; triggerSave(); } });
+  viewport.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    scale = Math.min(Math.max(0.2, scale * (e.deltaY < 0 ? 1.1 : 0.9)), 3);
+    updateTransform(); triggerSave();
+  }, { passive: false });
+
+  document.getElementById('center-btn').onclick = () => { pan = { x: window.innerWidth / 2, y: window.innerHeight / 2 }; scale = 1; updateTransform(); triggerSave(); };
+  document.getElementById('bg-color').oninput = (e) => { document.body.style.backgroundColor = e.target.value; triggerSave(); };
+  function selectNode(id) { nodesMap.forEach(el => el.classList.remove('selected')); selectedNodeId = id; if (id && nodesMap.has(id)) nodesMap.get(id).classList.add('selected'); }
+
+  function createNode(data = {}, skipSave = false) {
+    const id = data.id || 'node_' + Date.now() + '_' + Math.random().toString(36).substr(2, 5);
+    const node = document.createElement('div');
+    node.className = 'node';
+    node.style.left = (data.x ?? -80) + 'px';
+    node.style.top = (data.y ?? -50) + 'px';
+    if (data.width) node.style.width = data.width;
+    if (data.height) node.style.height = data.height;
+    node.style.backgroundColor = data.bg || document.getElementById('node-bg').value;
+    node.style.borderColor = data.border || document.getElementById('node-border').value;
+    node.style.color = data.text || document.getElementById('node-text').value;
+
+    const header = document.createElement('div');
+    header.className = 'node-header';
+    const port = document.createElement('div');
+    port.className = 'port';
+    const del = document.createElement('span');
+    del.textContent = '×'; del.style.cursor = 'pointer';
+    del.onclick = (e) => {
+      e.stopPropagation();
+      links = links.filter(l => l.from !== id && l.to !== id);
+      nodesMap.delete(id); node.remove(); renderLinks(); triggerSave();
+    };
+    header.append(port, del);
+
+    const content = document.createElement('div');
+    content.className = 'node-content';
+    content.contentEditable = true;
+    content.innerHTML = data.html ?? T.note;
+    content.addEventListener('input', triggerSave);
+
+    node.append(header, content);
+    world.appendChild(node);
+    nodesMap.set(id, node);
+
+    node.addEventListener('mousedown', (e) => { e.stopPropagation(); selectNode(id); });
+
+    let isDragging = false, dragOffset = { x: 0, y: 0 };
+    header.addEventListener('mousedown', (e) => {
+      if (e.target === port || e.target === del) return;
+      e.stopPropagation(); selectNode(id); isDragging = true;
+      dragOffset = { x: e.clientX / scale - parseFloat(node.style.left), y: e.clientY / scale - parseFloat(node.style.top) };
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      node.style.left = (e.clientX / scale - dragOffset.x) + 'px';
+      node.style.top = (e.clientY / scale - dragOffset.y) + 'px';
+      renderLinks();
+    });
+    window.addEventListener('mouseup', () => { if (isDragging) { isDragging = false; triggerSave(); } });
+
+    new ResizeObserver(() => { renderLinks(); if (!skipSave) triggerSave(); }).observe(node);
+
+    port.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!connectingFromId) {
+        connectingFromId = id; port.style.background = '#10b981';
+      } else if (connectingFromId !== id) {
+        links.push({ from: connectingFromId, to: id, color: document.getElementById('line-color').value, style: document.getElementById('line-style').value });
+        const prev = nodesMap.get(connectingFromId);
+        if (prev) prev.querySelector('.port').style.background = '#fff';
+        connectingFromId = null; renderLinks(); triggerSave();
+      }
+    });
+    selectNode(id);
+    if (!skipSave) triggerSave();
+  }
+
+  function renderLinks() {
+    svg.innerHTML = '';
+    const offset = 50000;
+    links.forEach(link => {
+      const fromEl = nodesMap.get(link.from), toEl = nodesMap.get(link.to);
+      if (!fromEl || !toEl) return;
+      const x1 = parseFloat(fromEl.style.left) + fromEl.offsetWidth / 2 + offset;
+      const y1 = parseFloat(fromEl.style.top) + 12 + offset;
+      const x2 = parseFloat(toEl.style.left) + toEl.offsetWidth / 2 + offset;
+      const y2 = parseFloat(toEl.style.top) + 12 + offset;
+      const path = document.createElementNS('http://w3.org', 'path');
+      path.setAttribute('d', `M ${x1} ${y1} Q ${(x1 + x2) / 2} ${(y1 + y2) / 2 + 40} ${x2} ${y2}`);
+      path.setAttribute('stroke', link.color);
+      path.setAttribute('stroke-width', link.style === 'chain' ? '4' : '2.5');
+      path.setAttribute('fill', 'none');
+      if (link.style === 'chain') { path.setAttribute('stroke-dasharray', '8, 6'); path.setAttribute('stroke-linecap', 'round'); }
+      svg.appendChild(path);
+    });
+  }
+
+  document.getElementById('node-bg').oninput = (e) => { if (selectedNodeId) { nodesMap.get(selectedNodeId).style.backgroundColor = e.target.value; triggerSave(); } };
+  document.getElementById('node-border').oninput = (e) => { if (selectedNodeId) { nodesMap.get(selectedNodeId).style.borderColor = e.target.value; triggerSave(); } };
+  document.getElementById('node-text').oninput = (e) => { if (selectedNodeId) { nodesMap.get(selectedNodeId).style.color = e.target.value; triggerSave(); } };
+
+  const imgUpload = document.getElementById('img-upload');
+  document.getElementById('add-img-btn').onclick = () => { if (!selectedNodeId) return alert(T.selectFirst); imgUpload.click(); };
+  imgUpload.onchange = (e) => {
+    const file = e.target.files[0];
+    if (!file || !selectedNodeId) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ratio = Math.min(1, 600 / img.width);
+        canvas.width = img.width * ratio; canvas.height = img.height * ratio;
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        const newImg = document.createElement('img');
+        newImg.src = canvas.toDataURL('image/jpeg', 0.8);
+        nodesMap.get(selectedNodeId).querySelector('.node-content').appendChild(newImg);
+        renderLinks(); triggerSave();
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file); imgUpload.value = '';
+  };
+
+  document.getElementById('add-node').onclick = () => createNode({ x: (-pan.x + window.innerWidth / 2) / scale - 80, y: (-pan.y + window.innerHeight / 2) / scale - 50 });
+
+  document.getElementById('export-btn').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(getCurrentState(), null, 2)], { type: 'application/json' }));
+    a.download = `${T.filePrefix}-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+  };
+
+  function readBackupFile(file) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      try {
+        const state = JSON.parse(ev.target.result);
+        if (!state || !Array.isArray(state.nodes)) throw new Error();
+        applyState(state);
+      } catch { alert(T.badFile); }
+    };
+    reader.readAsText(file);
+  }
+
+  const importUpload = document.getElementById('import-upload');
+  document.getElementById('import-btn').onclick = () => importUpload.click();
+  importUpload.onchange = (e) => { readBackupFile(e.target.files[0]); importUpload.value = ''; };
+
+  window.addEventListener('dragover', (e) => { e.preventDefault(); dropOverlay.style.display = 'flex'; });
+  window.addEventListener('dragleave', (e) => { if (e.relatedTarget === null) dropOverlay.style.display = 'none'; });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault(); dropOverlay.style.display = 'none';
+    if (e.dataTransfer.files && e.dataTransfer.files.length > 0) readBackupFile(e.dataTransfer.files[0]);
+  });
+
+  document.getElementById('clear-btn').onclick = () => { if (confirm(T.confirmClear)) { localStorage.removeItem(STORAGE_KEY); location.reload(); } };
+
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) { updateTransform(); createNode(); } else { try { applyState(JSON.parse(raw)); } catch { updateTransform(); createNode(); } }
+</script>
+</body>
+</html>
