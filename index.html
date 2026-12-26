@@ -44,7 +44,7 @@
   .board-pin { position: absolute; width: 22px; height: 26px; transform: translate(-50%, -82%); z-index: 60; cursor: pointer; background: transparent !important; --pin-col: #ef4444; filter: drop-shadow(3px 7px 4px rgba(0,0,0,0.7)); transition: transform 0.12s; }
     .board-pin:hover { transform: translate(-50%, -82%) scale(1.18); }
   .board-pin.lifted { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), filter 0.22s; transform: translate(calc(-50% + 10px), calc(-82% - 16px)) scale(1.22) rotate(12deg) !important; filter: drop-shadow(10px 22px 10px rgba(0,0,0,0.85)); z-index: 95; cursor: grabbing; }
-  .pinned-lifted { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s; transform: translate(10px, -16px) scale(1.06) rotate(2deg) !important; box-shadow: 0 22px 38px rgba(0,0,0,0.65) !important; z-index: 90 !important; }
+  .pinned-lifted { transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s; transform: translate(10px, -16px) scale(1.06) rotate(2deg); box-shadow: 0 22px 38px rgba(0,0,0,0.65) !important; z-index: 90 !important; }
   .node-side-grip { position: absolute; top: 24px; bottom: 0; width: 8px; cursor: grab; z-index: 8; }
   .node-side-grip.left { left: 0; }
   .node-side-grip.right { right: 0; }
@@ -99,13 +99,17 @@
   #markers-modal { position: fixed; top: 65px; left: 160px; z-index: 210; background: rgba(30, 30, 36, 0.96); border: 1px solid #555; border-radius: 10px; padding: 10px; color: #fff; font-size: 12px; box-shadow: 0 8px 25px rgba(0,0,0,0.6); display: none; flex-direction: column; gap: 8px; min-width: 220px; max-height: 75vh; }
   .mk-top-bar { display: flex; gap: 6px; align-items: center; }
   .mk-list { display: flex; flex-direction: column; gap: 5px; overflow-y: auto; max-height: 260px; padding-right: 2px; }
-  .mk-item { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 28px 6px 8px; border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.12); transition: filter 0.15s; }
+  .mk-item { position: relative; display: flex; align-items: center; gap: 8px; padding: 6px 54px 6px 8px; border-radius: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.12); transition: filter 0.15s; }
   .mk-item:hover { filter: brightness(1.15); }
   .mk-item.del-highlight { outline: 2px solid #ef4444; background: rgba(239,68,68,0.35) !important; }
   .mk-dot-prev { width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
   .mk-dot-prev span { width: 7px; height: 7px; border-radius: 50%; display: block; }
   .mk-pin-side { position: absolute; right: 4px; top: 50%; transform: translateY(-50%) translateX(6px); opacity: 0; background: rgba(0,0,0,0.45); border: none; padding: 2px 5px; border-radius: 4px; font-size: 11px; cursor: pointer; transition: all 0.15s; }
   .mk-item:hover .mk-pin-side, .mk-pin-side.pinned { opacity: 0.95; transform: translateY(-50%) translateX(0); }
+  .mk-eye-side { position: absolute; right: 28px; top: 50%; transform: translateY(-50%) translateX(6px); opacity: 0; background: rgba(0,0,0,0.45); border: none; padding: 2px 5px; border-radius: 4px; font-size: 11px; cursor: pointer; transition: all 0.15s; overflow: hidden; }
+  .mk-item:hover .mk-eye-side, .mk-eye-side.is-hidden { opacity: 0.95; transform: translateY(-50%) translateX(0); }
+  .mk-eye-side.is-hidden { filter: grayscale(0.6); }
+  .mk-eye-side.is-hidden::after { content: ''; position: absolute; top: 50%; left: 2px; right: 2px; height: 2px; background: #ef4444; transform: rotate(-35deg); pointer-events: none; box-shadow: 0 0 2px #000; }
 
   /* Подменю 3 точек (⋮) */
   #mk-dots-menu { position: fixed; z-index: 230; background: #23232c; border: 1px solid #555; border-radius: 8px; padding: 8px 10px; display: none; flex-direction: column; gap: 8px; color: #fff; font-size: 12px; box-shadow: 0 6px 20px rgba(0,0,0,0.65); min-width: 170px; }
@@ -155,7 +159,17 @@
 </div>
 
 <div id="settings-modal">
-  <label class="settings-row"><span data-i18n="physLabel">Живая физика ниток</span><input type="checkbox" id="chk-physics" checked></label><label class="settings-row"><span data-i18n="headerPinLabel">Цеплять только за шапку нода</span><input type="checkbox" id="chk-header-pin" checked></label>
+  <label class="settings-row"><span data-i18n="physLabel">Живая физика ниток</span><input type="checkbox" id="chk-physics" checked></label>
+  <label class="settings-row"><span data-i18n="dragTiltLabel">Покачивание при перетаскивании</span><input type="checkbox" id="chk-drag-tilt" checked></label>
+  <div id="tilt-force-box" style="display:flex; flex-direction:column; gap:6px; padding:6px 10px; background:rgba(0,0,0,0.25); border-radius:6px; border:1px solid #3f3f4e;">
+    <div style="font-size:12px; color:#ccc;"><span data-i18n="tiltForceText">Сила покачивания:</span> <b id="tilt-force-val">25</b>%</div>
+    <div class="slider-controls"><button type="button" class="step-btn" id="tilt-minus">◀</button><input type="range" id="tilt-force-slider" min="5" max="100" value="25" style="flex:1; cursor:pointer; accent-color:#3b82f6;"><button type="button" class="step-btn" id="tilt-plus">▶</button></div>
+  </div>
+  <label class="settings-row"><span data-i18n="edgePanLabel">Сдвиг камеры у краёв экрана</span><input type="checkbox" id="chk-edge-pan" checked></label>
+  <div id="edge-push-box" style="display:flex; flex-direction:column; gap:6px; padding:6px 10px; background:rgba(0,0,0,0.25); border-radius:6px; border:1px solid #3f3f4e;">
+    <div style="font-size:12px; color:#ccc;"><span data-i18n="edgePushText">Скорость сдвига камеры:</span> <b id="edge-push-val">50</b>%</div>
+    <div class="slider-controls"><button type="button" class="step-btn" id="edge-minus">◀</button><input type="range" id="edge-push-slider" min="10" max="100" value="50" style="flex:1; cursor:pointer; accent-color:#3b82f6;"><button type="button" class="step-btn" id="edge-plus">▶</button></div>
+  </div><label class="settings-row"><span data-i18n="headerPinLabel">Цеплять только за шапку нода</span><input type="checkbox" id="chk-header-pin" checked></label>
   <label class="settings-row"><span data-i18n="drawTopLabel">Рисунки поверх нодов</span><input type="checkbox" id="chk-draw-top"></label>
   <label class="settings-row"><span data-i18n="autoJsonLabel">Автоскачивание .json</span><input type="checkbox" id="chk-auto-json"></label>
   <div id="auto-json-box">
@@ -265,7 +279,7 @@
     note: 'Текст', selectFirst: 'Сначала кликните на нужный нод!',
     badFile: 'Не удалось прочитать файл резервной копии.',
     confirmClear: 'Удалить всё и очистить доску?', filePrefix: 'доска-идей',
-    gameOver: 'Игра окончена! Счёт: ', physLabel: 'Живая физика ниток',
+    gameOver: 'Игра окончена! Счёт: ', physLabel: 'Живая физика ниток', dragTiltLabel: 'Покачивание при перетаскивании', tiltForceText: 'Сила покачивания:', edgePanLabel: 'Сдвиг камеры у краёв экрана', edgePushText: 'Скорость сдвига:',
     headerPinLabel: 'Цеплять только за шапку нода', drawTopLabel: 'Рисунки поверх нодов',
     autoJsonLabel: 'Автосохранение в .json', intervalText: 'Каждые:', minText: 'мин.', clickToPlace: 'Нажмите на экран для добавления маркера', showMkNames: 'Названия маркеров', showMkCircles: 'Кружки маркеров', mkInner: 'Внутр. ось', mkOuter: 'Внешн. ось', mkBg: 'Фон', mkText: 'Текст', mkAlpha: 'Прозрачность:', confirmDelMk: 'Точно удалить этот маркер?'
   } : {
@@ -278,7 +292,7 @@
     note: 'Text', selectFirst: 'Click a node first!',
     badFile: 'Failed to read backup file.',
     confirmClear: 'Delete everything and clear the board?', filePrefix: 'idea-board',
-    gameOver: 'Game Over! Score: ', physLabel: 'Live rope physics',
+    gameOver: 'Game Over! Score: ', physLabel: 'Live rope physics', dragTiltLabel: 'Drag sway animation', tiltForceText: 'Sway strength:', edgePanLabel: 'Edge screen panning', edgePushText: 'Edge pan speed:',
     headerPinLabel: 'Pin to node header only', drawTopLabel: 'Drawings above nodes',
     autoJsonLabel: 'Auto-download .json', intervalText: 'Every:', minText: 'min', clickToPlace: 'Click on the board to place marker', showMkNames: 'Marker names', showMkCircles: 'Marker circles', mkInner: 'Inner ring', mkOuter: 'Outer ring', mkBg: 'Background', mkText: 'Text', mkAlpha: 'Opacity:', confirmDelMk: 'Are you sure you want to delete this marker?'
   };
@@ -311,7 +325,7 @@
   let liveBoardMode = false, globalPinColor = '#ef4444', pinsMap = new Map(), savedPinColors = {}, looseRopes = new Array();
   let markers = new Array(), markerEls = new Map(), placingMarker = false, mkToolMode = null, editingMarkerId = null;
   let undoStack = new Array(), redoStack = new Array(), isRestoringHistory = false, lastSavedSnapshotStr = '';
-  let cfg = { physics: true, headerPinOnly: true, drawTop: false, autoJson: false, jsonInterval: 10, showMkNames: true, showMkCircles: true, presets: ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7'] };
+  let cfg = { physics: true, dragTilt: true, tiltForce: 25, edgePan: true, edgePush: 50, headerPinOnly: true, drawTop: false, autoJson: false, jsonInterval: 10, showMkNames: true, showMkCircles: true, presets: ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7'] };
   const diamond = document.getElementById('link-diamond'), rgbPop = document.getElementById('rgb-popover');
   const rgbSv = document.getElementById('rgb-sv'), svCtx = rgbSv.getContext('2d'), rgbHue = document.getElementById('rgb-hue'), rgbCursor = document.getElementById('rgb-cursor');
   const rgbStyleRow = document.getElementById('rgb-style-row'), rgbLineStyle = document.getElementById('rgb-line-style'), rgbPresetsEl = document.getElementById('rgb-presets');
@@ -483,9 +497,11 @@
                 }
               }
               if (lifted) {
+                if (!targetEl._pinTilt) targetEl._pinTilt = startDragTilt(targetEl, origBaseAng, 1.06, 10, -16);
                 moved = true;
                 targetEl.style.left = (origLeft + (ev.clientX - startX) / scale) + 'px';
                 targetEl.style.top = (origTop + (ev.clientY - startY) / scale) + 'px';
+                if (targetEl._pinTilt) targetEl._pinTilt.update(ev.clientX, ev.clientY);
               }
             };
 
@@ -494,6 +510,7 @@
               window.removeEventListener('mousemove', onMove);
               window.removeEventListener('mouseup', onUp);
               if (lifted) {
+                if (targetEl._pinTilt) { targetEl._pinTilt.stop(ref.type === 'sticker' ? ('rotate(' + origBaseAng + 'deg)') : ''); targetEl._pinTilt = null; }
                 pinEl.classList.remove('lifted');
                 if (ref.type === 'sticker') {
                   targetEl.style.transform = `rotate(${origBaseAng}deg)`;
@@ -551,6 +568,65 @@
   function selectNode(id) { selectAllClear(); selectedNodeId = id; if (id && nodesMap.has(id)) nodesMap.get(id).classList.add('selected'); }
   function selectSticker(id) { selectAllClear(); selectedStickerId = id; if (id && stickersMap.has(id)) stickersMap.get(id).classList.add('selected'); }
 
+  const chkDragTilt = document.getElementById('chk-drag-tilt'), tiltForceBox = document.getElementById('tilt-force-box');
+  const tiltSlider = document.getElementById('tilt-force-slider'), tiltValEl = document.getElementById('tilt-force-val');
+  const chkEdgePan = document.getElementById('chk-edge-pan'), edgePushBox = document.getElementById('edge-push-box');
+  const edgeSlider = document.getElementById('edge-push-slider'), edgeValEl = document.getElementById('edge-push-val');
+
+  function startDragTilt(el, baseAngle = 0, extraScale = 1, extraTx = 0, extraTy = 0) {
+    const state = { ang: 0, vel: 0, prevX: null, prevY: null, curX: null, curY: null, running: true };
+    if (cfg.dragTilt !== false) el.style.transformOrigin = '50% 10px';
+    const loop = () => {
+      if (!state.running) return;
+      if (cfg.dragTilt !== false) {
+        state.vel += -state.ang * 0.16;
+        state.vel *= 0.80;
+        state.ang += state.vel;
+        const tStr = (extraTx !== 0 || extraTy !== 0) ? ('translate(' + extraTx + 'px, ' + extraTy + 'px) ') : '';
+        const sStr = extraScale !== 1 ? (' scale(' + extraScale + ')') : '';
+        el.style.transform = tStr + 'rotate(' + (baseAngle + state.ang) + 'deg)' + sStr;
+      }
+      if (cfg.edgePan !== false && state.curX !== null) {
+        const spd = ((cfg.edgePush ?? 50) / 50) * 9;
+        const margin = 36;
+        let movedCam = false;
+        if (state.curX < margin) { pan.x += spd; movedCam = true; }
+        else if (state.curX > window.innerWidth - margin) { pan.x -= spd; movedCam = true; }
+        if (state.curY < margin) { pan.y += spd; movedCam = true; }
+        else if (state.curY > window.innerHeight - margin) { pan.y -= spd; movedCam = true; }
+        if (movedCam) updateTransform();
+      }
+      requestAnimationFrame(loop);
+    };
+    requestAnimationFrame(loop);
+    return {
+      update(clientX, clientY) {
+        if (state.prevX !== null && cfg.dragTilt !== false) {
+          const dx = clientX - state.prevX, dy = clientY - state.prevY;
+          const mult = (cfg.tiltForce ?? 25) / 75;
+          state.vel += Math.max(-7, Math.min(7, (dx * 0.22 - dy * 0.04) * mult));
+        }
+        state.prevX = clientX; state.prevY = clientY;
+        state.curX = clientX; state.curY = clientY;
+      },
+      stop(finalTransform = '') {
+        state.running = false;
+        if (cfg.dragTilt === false) { el.style.transform = finalTransform; return; }
+        let cur = state.ang, v = state.vel;
+        const settle = () => {
+          v += -cur * 0.18; v *= 0.78; cur += v;
+          if (Math.abs(cur) > 0.10 || Math.abs(v) > 0.10) {
+            el.style.transform = finalTransform ? (finalTransform + ' rotate(' + cur + 'deg)') : ('rotate(' + (baseAngle + cur) + 'deg)');
+            requestAnimationFrame(settle);
+          } else {
+            el.style.transform = finalTransform;
+            el.style.transformOrigin = '';
+          }
+        };
+        requestAnimationFrame(settle);
+      }
+    };
+  }
   const chkPhysics = document.getElementById('chk-physics'), chkHeaderPin = document.getElementById('chk-header-pin'), chkDrawTop = document.getElementById('chk-draw-top');
   const chkAutoJson = document.getElementById('chk-auto-json'), autoJsonBox = document.getElementById('auto-json-box'), jsonSlider = document.getElementById('json-interval-slider'), jsonMinVal = document.getElementById('json-min-val');
   let autoJsonTimer = null;
@@ -558,10 +634,18 @@
   function downloadJsonBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getCurrentState(), null, 2)], { type: 'application/json' })); a.download = `${T.filePrefix}-${new Date().toISOString().slice(0, 10)}.json`; a.click(); }
   function resetAutoJsonTimer() { clearInterval(autoJsonTimer); if (cfg.autoJson) autoJsonTimer = setInterval(() => downloadJsonBackup(), cfg.jsonInterval * 60000); }
   function updateSettingsUI() {
-    chkPhysics.checked = cfg.physics; chkHeaderPin.checked = cfg.headerPinOnly !== false; chkDrawTop.checked = !!cfg.drawTop;
+    chkPhysics.checked = cfg.physics; chkDragTilt.checked = cfg.dragTilt !== false; tiltForceBox.style.display = chkDragTilt.checked ? 'flex' : 'none'; tiltSlider.value = cfg.tiltForce ?? 25; tiltValEl.textContent = tiltSlider.value; chkEdgePan.checked = cfg.edgePan !== false; edgePushBox.style.display = chkEdgePan.checked ? 'flex' : 'none'; edgeSlider.value = cfg.edgePush ?? 50; edgeValEl.textContent = edgeSlider.value; chkHeaderPin.checked = cfg.headerPinOnly !== false; chkDrawTop.checked = !!cfg.drawTop;
     drawSvg.style.zIndex = cfg.drawTop ? '50' : '4'; chkAutoJson.checked = cfg.autoJson;
     autoJsonBox.style.display = cfg.autoJson ? 'flex' : 'none'; jsonSlider.value = cfg.jsonInterval; jsonMinVal.textContent = cfg.jsonInterval; resetAutoJsonTimer();
   }
+    chkDragTilt.onchange = () => { cfg.dragTilt = chkDragTilt.checked; tiltForceBox.style.display = cfg.dragTilt ? 'flex' : 'none'; markDirty(); };
+  tiltSlider.oninput = () => { cfg.tiltForce = parseInt(tiltSlider.value); tiltValEl.textContent = cfg.tiltForce; markDirty(); };
+  document.getElementById('tilt-minus').onclick = () => { cfg.tiltForce = Math.max(5, (cfg.tiltForce ?? 25) - 5); updateSettingsUI(); markDirty(); };
+  document.getElementById('tilt-plus').onclick = () => { cfg.tiltForce = Math.min(100, (cfg.tiltForce ?? 25) + 5); updateSettingsUI(); markDirty(); };
+  chkEdgePan.onchange = () => { cfg.edgePan = chkEdgePan.checked; edgePushBox.style.display = cfg.edgePan ? 'flex' : 'none'; markDirty(); };
+  edgeSlider.oninput = () => { cfg.edgePush = parseInt(edgeSlider.value); edgeValEl.textContent = cfg.edgePush; markDirty(); };
+  document.getElementById('edge-minus').onclick = () => { cfg.edgePush = Math.max(0, (cfg.edgePush ?? 50) - 10); updateSettingsUI(); markDirty(); };
+  document.getElementById('edge-plus').onclick = () => { cfg.edgePush = Math.min(100, (cfg.edgePush ?? 50) + 10); updateSettingsUI(); markDirty(); };
   chkPhysics.onchange = () => { cfg.physics = chkPhysics.checked; if (!cfg.physics) links.forEach(l => l.rope = null); markDirty(); };
   chkHeaderPin.onchange = () => { cfg.headerPinOnly = chkHeaderPin.checked; markDirty(); };
   chkDrawTop.onchange = () => { cfg.drawTop = chkDrawTop.checked; drawSvg.style.zIndex = cfg.drawTop ? '50' : '4'; markDirty(); };
@@ -583,38 +667,81 @@
 
   function applyState(state) {
     if (gravityActive) toggleGravity(false);
-    if (liveBoardMode) { liveBoardMode = false; liveBtn.classList.remove('active-mode'); globalPinInp.style.display = 'none'; pinsMap.forEach(p => { if (p.el) p.el.remove(); }); pinsMap.clear(); }
-    nodesMap.forEach(el => el.remove()); nodesMap.clear(); stickersMap.forEach(el => el.remove()); stickersMap.clear();
-    links = new Array(); drawings = new Array(); looseRopes = new Array(); connectingFromId = null; maxZ = 10;
+    const prevRopes = new Map(links.map(l => [`${l.from.type}:${l.from.id}->${l.to.type}:${l.to.id}`, l.rope]));
+    const nextNodeIds = new Set((state.nodes || new Array()).map(n => n.id));
+    const nextStkIds = new Set((state.stickers || new Array()).map(s => s.id));
+
+    nodesMap.forEach((el, id) => { if (!nextNodeIds.has(id)) { el.remove(); nodesMap.delete(id); } });
+    stickersMap.forEach((el, id) => { if (!nextStkIds.has(id)) { el.remove(); stickersMap.delete(id); } });
+
+    looseRopes = new Array(); stopConnectingMode(); maxZ = 10;
     document.body.style.backgroundColor = state.bgColor || '#1e1e24'; document.getElementById('bg-color').value = rgbToHex(state.bgColor || '#1e1e24');
     if (state.spawnLineColor) document.getElementById('line-color').value = state.spawnLineColor;
     if (state.spawnLineStyle) document.getElementById('line-style').value = state.spawnLineStyle;
     if (state.pan) pan = state.pan; if (state.scale) scale = state.scale; if (state.cfg) cfg = { ...cfg, ...state.cfg };
     updateSettingsUI(); updateTransform();
-    if (Array.isArray(state.stickers)) state.stickers.forEach(s => createSticker(s, true));
-    if (Array.isArray(state.nodes)) state.nodes.forEach(n => createNode(n, true));
-    if (Array.isArray(state.links)) links = state.links.map(l => ({ from: typeof l.from === 'string' ? { type: 'node', id: l.from } : l.from, to: typeof l.to === 'string' ? { type: 'node', id: l.to } : l.to, color: l.color, style: l.style, rope: null }));
-    if (Array.isArray(state.drawings)) { drawings = state.drawings; renderDrawings(); }
+
+    (state.stickers || new Array()).forEach(s => {
+      if (stickersMap.has(s.id)) {
+        const el = stickersMap.get(s.id);
+        el.style.left = s.x + 'px'; el.style.top = s.y + 'px';
+        el.style.width = s.width + 'px'; el.style.height = s.height + 'px';
+        el.style.zIndex = s.zIndex || 2; el.dataset.angle = s.angle || 0; el.style.transform = `rotate(${s.angle || 0}deg)`;
+      } else { createSticker(s, true); }
+    });
+
+    (state.nodes || new Array()).forEach(n => {
+      if (nodesMap.has(n.id)) {
+        const el = nodesMap.get(n.id);
+        el.style.left = n.x + 'px'; el.style.top = n.y + 'px';
+        if (n.width) el.style.width = n.width; if (n.height) el.style.height = n.height;
+        el.style.zIndex = n.zIndex || 6; el.style.backgroundColor = n.bg; el.style.borderColor = n.border; el.style.color = n.text;
+        const cEl = el.querySelector('.node-content');
+        const cleanHtml = (n.html === 'Заметка...' || n.html === 'Note...' || n.html === T.note) ? '' : (n.html || '');
+        if (cEl.innerHTML !== cleanHtml) cEl.innerHTML = cleanHtml;
+      } else { createNode(n, true); }
+    });
+
+    links = (state.links || new Array()).map(l => {
+      const f = typeof l.from === 'string' ? { type: 'node', id: l.from } : l.from;
+      const t = typeof l.to === 'string' ? { type: 'node', id: l.to } : l.to;
+      const key = `${f.type}:${f.id}->${t.type}:${t.id}`;
+      const oldRope = prevRopes.get(key);
+      if (oldRope) oldRope.forEach(pt => { pt.ox = pt.x; pt.oy = pt.y; });
+      return { from: f, to: t, color: l.color, style: l.style, rope: oldRope || null };
+    });
+
+    drawings = Array.isArray(state.drawings) ? state.drawings : new Array(); renderDrawings();
     markers = Array.isArray(state.markers) ? state.markers : new Array(); renderAllMarkers();
     if (state.globalPinColor) { globalPinColor = state.globalPinColor; globalPinInp.value = globalPinColor; }
     if (state.savedPins) { savedPinColors = { ...state.savedPins }; }
-    if (state.liveBoardMode) {
-      liveBoardMode = true; liveBtn.classList.add('active-mode'); globalPinInp.style.display = 'inline-block'; rebuildBoardPins();
-    }
+
+    pinsMap.forEach(p => { if (p.el) p.el.remove(); }); pinsMap.clear();
+    liveBoardMode = !!state.liveBoardMode;
+    liveBtn.classList.toggle('active-mode', liveBoardMode);
+    globalPinInp.style.display = liveBoardMode ? 'inline-block' : 'none';
+    if (liveBoardMode) rebuildBoardPins();
+
     selectAllClear(); saveNow(false);
   }
-
   function rgbToHex(col) { if (col.startsWith('#')) return col; const m = col.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#1e1e24'; }
   function markDirty() { if (gravityActive) return; isDirty = true; clearTimeout(fastSaveT); fastSaveT = setTimeout(() => saveNow(false), 200); }
+  function getActionSnapshot(fullState) {
+    const copy = { ...fullState };
+    delete copy.pan; delete copy.scale;
+    return JSON.stringify(copy);
+  }
   function saveNow(showFeedback = true) {
     if (gravityActive) return;
-    const snapStr = JSON.stringify(getCurrentState());
-    if (!isRestoringHistory && lastSavedSnapshotStr && lastSavedSnapshotStr !== snapStr) {
+    const fullState = getCurrentState();
+    const snapStr = JSON.stringify(fullState);
+    const actStr = getActionSnapshot(fullState);
+    if (!isRestoringHistory && lastSavedSnapshotStr && lastSavedSnapshotStr !== actStr) {
       undoStack.push(lastSavedSnapshotStr);
       if (undoStack.length > 40) undoStack.shift();
       redoStack = new Array();
     }
-    lastSavedSnapshotStr = snapStr;
+    lastSavedSnapshotStr = actStr;
     idbSet(snapStr).then((ok) => {
       isDirty = false;
       if (showFeedback) { saveBtn.textContent = ok ? T.savedBtn : T.memFull; saveBtn.style.background = ok ? '#16a34a' : '#dc2626'; setTimeout(() => { saveBtn.textContent = T.saveBtn; saveBtn.style.background = '#16a34a'; }, 1500); }
@@ -622,15 +749,17 @@
   }
   function performUndo() {
     if (!undoStack.length) return;
-    redoStack.push(lastSavedSnapshotStr || JSON.stringify(getCurrentState()));
+    redoStack.push(lastSavedSnapshotStr || getActionSnapshot(getCurrentState()));
     const prev = undoStack.pop(); lastSavedSnapshotStr = prev;
-    isRestoringHistory = true; applyState(JSON.parse(prev)); isRestoringHistory = false;
+    const st = JSON.parse(prev); st.pan = { ...pan }; st.scale = scale;
+    isRestoringHistory = true; applyState(st); isRestoringHistory = false;
   }
   function performRedo() {
     if (!redoStack.length) return;
-    undoStack.push(lastSavedSnapshotStr || JSON.stringify(getCurrentState()));
+    undoStack.push(lastSavedSnapshotStr || getActionSnapshot(getCurrentState()));
     const next = redoStack.pop(); lastSavedSnapshotStr = next;
-    isRestoringHistory = true; applyState(JSON.parse(next)); isRestoringHistory = false;
+    const st = JSON.parse(next); st.pan = { ...pan }; st.scale = scale;
+    isRestoringHistory = true; applyState(st); isRestoringHistory = false;
   }
   document.getElementById('undo-btn').onclick = performUndo;
   document.getElementById('redo-btn').onclick = performRedo;
@@ -701,8 +830,15 @@
         window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp); return;
       }
       const startX = e.clientX / scale - parseFloat(el.style.left), startY = e.clientY / scale - parseFloat(el.style.top);
-      const onMove = (ev) => { el.style.left = (ev.clientX / scale - startX) + 'px'; el.style.top = (ev.clientY / scale - startY) + 'px'; };
-      const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); markDirty(); };
+      const baseA = parseFloat(el.dataset.angle || 0), tilt = startDragTilt(el, baseA, 1, 0, 0);
+      const onMove = (ev) => {
+        el.style.left = (ev.clientX / scale - startX) + 'px'; el.style.top = (ev.clientY / scale - startY) + 'px';
+        if (tilt) tilt.update(ev.clientX, ev.clientY, el.getBoundingClientRect());
+      };
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp);
+        if (tilt) tilt.stop('rotate(' + baseA + 'deg)'); markDirty();
+      };
       window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp);
     });
     rotHandle.addEventListener('mousedown', (e) => { e.stopPropagation(); if (isTargetPinned('sticker', id)) return; const rect = el.getBoundingClientRect(), cx = rect.left + rect.width / 2, cy = rect.top + rect.height / 2; const onMove = (ev) => { const deg = Math.round(Math.atan2(ev.clientY - cy, ev.clientX - cx) * 180 / Math.PI + 90); el.dataset.angle = deg; el.style.transform = `rotate(${deg}deg)`; }; const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); markDirty(); }; window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp); });
@@ -787,6 +923,7 @@
 
     const sorted = [...markers].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
     sorted.forEach(m => {
+      if (!m.hidden) {
       const el = document.createElement('div');
       el.className = 'map-marker' + (mkToolMode === 'delete' ? ' del-highlight' : '');
       el.style.left = m.x + 'px'; el.style.top = m.y + 'px'; el.style.opacity = m.alpha ?? 0.85;
@@ -801,6 +938,7 @@
       }
       el.addEventListener('mousedown', (e) => { if (drawMode || eraseMode || placingMarker) return; e.stopPropagation(); handleMarkerClick(m, e.clientX, e.clientY); });
       world.appendChild(el); markerEls.set(m.id, el);
+      }
 
       const item = document.createElement('div');
       item.className = 'mk-item' + (mkToolMode === 'delete' ? ' del-highlight' : '');
@@ -811,7 +949,15 @@
       title.style.overflow = 'hidden'; title.style.textOverflow = 'ellipsis'; title.style.whiteSpace = 'nowrap';
       const pinSide = document.createElement('button'); pinSide.className = 'mk-pin-side' + (m.pinned ? ' pinned' : ''); pinSide.textContent = '📌';
       pinSide.onclick = (e) => { e.stopPropagation(); m.pinned = !m.pinned; renderAllMarkers(); markDirty(); };
-      item.append(dot, title, pinSide);
+      const eyeSide = document.createElement('button');
+      eyeSide.className = 'mk-eye-side' + (m.hidden ? ' is-hidden' : '');
+      eyeSide.textContent = '👁️';
+      eyeSide.onclick = (e) => {
+        e.stopPropagation();
+        m.hidden = !m.hidden;
+        renderAllMarkers(); markDirty();
+      };
+      item.append(dot, title, eyeSide, pinSide);
       item.onclick = (e) => { e.stopPropagation(); handleMarkerClick(m, e.clientX, e.clientY); };
       mkListEl.appendChild(item);
     });
@@ -981,9 +1127,19 @@
         window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp); return;
       }
       isDragging = true; dragOffset = { x: e.clientX / scale - parseFloat(node.style.left), y: e.clientY / scale - parseFloat(node.style.top) };
+      const tilt = startDragTilt(node, 0, 1, 0, 0);
+      const onDragMove = (ev) => {
+        if (!isDragging) return;
+        node.style.left = (ev.clientX / scale - dragOffset.x) + 'px';
+        node.style.top = (ev.clientY / scale - dragOffset.y) + 'px';
+        if (tilt) tilt.update(ev.clientX, ev.clientY);
+      };
+      const onDragUp = () => {
+        window.removeEventListener('mousemove', onDragMove); window.removeEventListener('mouseup', onDragUp);
+        if (isDragging) { isDragging = false; if (tilt) tilt.stop(''); markDirty(); }
+      };
+      window.addEventListener('mousemove', onDragMove); window.addEventListener('mouseup', onDragUp);
     }));
-    window.addEventListener('mousemove', (e) => { if (!isDragging) return; node.style.left = (e.clientX / scale - dragOffset.x) + 'px'; node.style.top = (e.clientY / scale - dragOffset.y) + 'px'; });
-    window.addEventListener('mouseup', () => { if (isDragging) { isDragging = false; markDirty(); } });
     new ResizeObserver(() => { if (!skipSave) markDirty(); }).observe(node);
 
     port.addEventListener('click', (e) => {
@@ -995,6 +1151,27 @@
       } else if (connectingFromId === id) stopConnectingMode();
     });
     selectNode(id); if (gravityActive && !skipSave) physBodies.push({ el: node, x: parseFloat(node.style.left), y: parseFloat(node.style.top), vx: (Math.random() - 0.5) * 6, vy: 0 }); else if (!skipSave) markDirty();
+  }
+  function createRelaxedRope(x1, y1, x2, y2, segs) {
+    const pts = Array.from({ length: segs }, (_, i) => {
+      const t = i / (segs - 1);
+      const sag = Math.sin(t * Math.PI) * Math.min(45, Math.hypot(x2 - x1, y2 - y1) * 0.15 + 12);
+      const px = x1 + (x2 - x1) * t, py = y1 + (y2 - y1) * t + sag;
+      return { x: px, y: py, ox: px, oy: py };
+    });
+    return pts;
+  }
+  function buildSmoothPath(pts, offset) {
+    if (!pts || pts.length < 2) return '';
+    let d = `M ${pts.at(0).x + offset} ${pts.at(0).y + offset}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const xc = (pts.at(i).x + pts.at(i + 1).x) / 2 + offset;
+      const yc = (pts.at(i).y + pts.at(i + 1).y) / 2 + offset;
+      d += ` Q ${pts.at(i).x + offset} ${pts.at(i).y + offset} ${xc} ${yc}`;
+    }
+    const last = pts.at(-1);
+    d += ` L ${last.x + offset} ${last.y + offset}`;
+    return d;
   }
   function simulateRopePoints(pts, x1, y1, x2, y2, pinEnd) {
     const segs = pts.length;
@@ -1030,9 +1207,9 @@
       if (!cfg.physics && !liveBoardMode) {
         dStr = `M ${a1.x + offset} ${a1.y + offset} Q ${(a1.x + a2.x) / 2 + offset} ${(a1.y + a2.y) / 2 + 40 + offset} ${a2.x + offset} ${a2.y + offset}`;
       } else {
-        if (!link.rope) link.rope = Array.from({ length: segs }, (_, i) => { const t = i / (segs - 1); return { x: a1.x + (a2.x - a1.x) * t, y: a1.y + (a2.y - a1.y) * t, ox: a1.x + (a2.x - a1.x) * t, oy: a1.y + (a2.y - a1.y) * t }; });
+        if (!link.rope) link.rope = createRelaxedRope(a1.x, a1.y, a2.x, a2.y, segs);
         simulateRopePoints(link.rope, a1.x, a1.y, a2.x, a2.y, true);
-        dStr = link.rope.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x + offset} ${p.y + offset}`).join(' ');
+        dStr = buildSmoothPath(link.rope, offset);
       }
       const isSel = activeEditTarget && activeEditTarget.type === 'link' && activeEditTarget.idx === idx;
       if (isSel) {
@@ -1085,7 +1262,7 @@
         if (!anc) { looseRopes.splice(idx, 1); continue; }
         simulateRopePoints(lr.pts, anc.x, anc.y, 0, 0, false);
       }
-      const dStr = lr.pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x + offset} ${p.y + offset}`).join(' ');
+      const dStr = buildSmoothPath(lr.pts, offset);
       const isSel = activeEditTarget && activeEditTarget.type === 'loose' && activeEditTarget.idx === idx;
       if (isSel) {
         const outline = document.createElementNS(SVG_NS, 'path');
@@ -1224,6 +1401,16 @@
 </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+
+
 
 
 
