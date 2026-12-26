@@ -531,6 +531,9 @@
       const cx = parseFloat(el.style.left) + w / 2, cy = parseFloat(el.style.top) + h / 2;
       return { x: cx + dx * Math.cos(rad) - dy * Math.sin(rad), y: cy + dx * Math.sin(rad) + dy * Math.cos(rad), el };
     }
+    if (ref.type === 'board') {
+      return { x: ref.x, y: ref.y, el: null };
+    }
     return null;
   }
   function isTargetPinned(type, id) { return liveBoardMode && pinsMap.has(type + ':' + id); }
@@ -540,6 +543,7 @@
     if (!liveBoardMode) return;
     links.forEach(l => {
       [l.from, l.to].forEach(ref => {
+        if (ref.type === 'board') return;
         const key = ref.type + ':' + ref.id;
         if (!pinsMap.has(key)) {
           const anc = getTargetAnchor(ref, true); if (!anc) return;
@@ -956,7 +960,7 @@
     el.innerHTML = el.innerHTML.replace(/\(\([^()]{1,25}\)\)/, ''); markDirty();
     if (cmd === 'minesraft') { playFestiveFanfare(); launchMinecraftSheepRain(); showEasterAchievement('🐑 MINESRAFT!'); }
     else if (cmd === '2027') { startSnow5Sec(); showEasterAchievement('❄️ Happy New Year 2027!'); }
-    else if (cmd === 'scary') { launchEmojiRain(['💀', '🕷️', '🕸️', '🎃'], 50); showEasterAchievement('🎃 Spooky Mode!'); }
+    else if (cmd === 'fatal error') { launchEmojiRain(['❌', '👾', '📟', '⚠️', '🚨', '❗'], 50); } else if (cmd === 'scary') { launchEmojiRain(['💀', '🕷️', '🕸️', '🎃'], 50); showEasterAchievement('🎃 Spooky Mode!'); }
     else if (cmd === 'party' || cmd === 'paty') { const box = el.closest('.node') || el.closest('.float-text') || el; const r = box.getBoundingClientRect(); launchConfetti(r.left + r.width / 2, r.top); }
     else if (cmd === 'i see the stars') { playFestiveFanfare(); launchStarfall(); showEasterAchievement('🌟 I See The Stars...'); }
     else if (cmd === 'love is') { playFestiveFanfare(); launchEmojiRain(['💘', '💝', '💖', '💗'], 50); showEasterAchievement('💘 Love Is In The Air!'); }
@@ -1074,11 +1078,11 @@
       return { type: 'sticker', id, rx: Math.min(0.98, Math.max(0.02, (dx * Math.cos(rad) - dy * Math.sin(rad) + w / 2) / w)), ry: Math.min(0.98, Math.max(0.02, (dx * Math.sin(rad) + dy * Math.cos(rad) + h / 2) / h)) };
     }
   }
-  function handleFreeLinkClick(type, id, el, clientX, clientY) {
+  function handleFreeLinkClick(type, id, el, clientX, clientY, targetEl) {
     if (type === 'node' && cfg.headerPinOnly !== false) {
       const rect = el.getBoundingClientRect();
-      const headerH = 26 * scale;
-      if (clientY - rect.top > headerH) return;
+      const inHeader = (targetEl && targetEl.closest && targetEl.closest('.node-header')) || (clientY - rect.top <= 32 * scale);
+      if (!inHeader) return;
     }
     const ref = calcExactRef(type, id, el, clientX, clientY);
     if (!linkStartRef) { linkStartRef = ref; }
@@ -1636,6 +1640,21 @@
     const isMedia = e.target.closest('.sticker') || e.target.tagName === 'IMG';
     if (!isMedia) e.preventDefault();
   }, { capture: true });
+  document.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || !linkToolActive) return;
+    const headerEl = e.target.closest('.node-header');
+    if (headerEl && !e.target.closest('.node-del')) {
+      const nodeEl = headerEl.closest('.node');
+      let nodeId = null;
+      nodesMap.forEach((v, k) => { if (v === nodeEl) nodeId = k; });
+      if (nodeId) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        handleFreeLinkClick('node', nodeId, nodeEl, e.clientX, e.clientY, headerEl);
+      }
+    }
+  }, { capture: true });
+
   viewport.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     const isEmptyBoard = (e.target === viewport || e.target === world || e.target === svg || e.target === drawSvg);
@@ -1664,7 +1683,27 @@
       const onUp = () => { window.removeEventListener('mousemove', onMove); window.removeEventListener('mouseup', onUp); markDirty(); };
       window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp); return;
     }
-    if (isEmptyBoard) { isPanning = true; startPan = { x: e.clientX - pan.x, y: e.clientY - pan.y, moved: false, sx: e.clientX, sy: e.clientY }; }
+    if (isEmptyBoard) {
+      if (connectingFromId) {
+        e.preventDefault(); e.stopPropagation();
+        const wx = (e.clientX - pan.x) / scale, wy = (e.clientY - pan.y) / scale;
+        links.push({ from: { type: 'node', id: connectingFromId }, to: { type: 'board', x: wx, y: wy }, color: document.getElementById('line-color').value, style: document.getElementById('line-style').value, rope: null });
+        stopConnectingMode(); if (liveBoardMode) rebuildBoardPins(); markDirty();
+        return;
+      }
+      if (linkToolActive) {
+        e.preventDefault(); e.stopPropagation();
+        const wx = (e.clientX - pan.x) / scale, wy = (e.clientY - pan.y) / scale;
+        if (!linkStartRef) {
+          linkStartRef = { type: 'board', x: wx, y: wy };
+        } else {
+          links.push({ from: linkStartRef, to: { type: 'board', x: wx, y: wy }, color: document.getElementById('line-color').value, style: document.getElementById('line-style').value, rope: null });
+          linkStartRef = null; if (liveBoardMode) rebuildBoardPins(); markDirty();
+        }
+        return;
+      }
+      isPanning = true; startPan = { x: e.clientX - pan.x, y: e.clientY - pan.y, moved: false, sx: e.clientX, sy: e.clientY };
+    }
   });
   viewport.addEventListener('dblclick', (e) => {
     if (cfg.dblClickNode && !drawMode && !eraseMode && !gravityActive && (e.target === viewport || e.target === world)) {
@@ -1766,8 +1805,8 @@
     const rightGrip = document.createElement('div'); rightGrip.className = 'node-side-grip right';
     node.append(header, content, leftGrip, rightGrip); world.appendChild(node); nodesMap.set(id, node); applyNodeVisuals(node);
     node.addEventListener('mousedown', (e) => {
-      if (linkToolActive && !e.target.classList.contains('node-del')) { e.preventDefault(); e.stopPropagation(); handleFreeLinkClick('node', id, node, e.clientX, e.clientY); return; }
-      if (connectingFromId && connectingFromId !== id) { if (cfg.headerPinOnly === false) { e.preventDefault(); e.stopPropagation(); attachLinkToNodeAt(id, node, e.clientX, e.clientY); return; } else if (!e.target.closest('.node-header')) { e.preventDefault(); e.stopPropagation(); return; } }
+      if (linkToolActive && !e.target.classList.contains('node-del')) { e.preventDefault(); e.stopPropagation(); handleFreeLinkClick('node', id, node, e.clientX, e.clientY, e.target); return; }
+      if (connectingFromId && connectingFromId !== id) { if (cfg.headerPinOnly === false || e.target.closest('.node-header')) { e.preventDefault(); e.stopPropagation(); attachLinkToNodeAt(id, node, e.clientX, e.clientY); return; } else { e.preventDefault(); e.stopPropagation(); return; } }
       if (!drawMode && !eraseMode) { e.stopPropagation(); selectNode(id); }
     });
 
@@ -2182,6 +2221,10 @@
 </script>
 </body>
 </html>
+
+
+
+
 
 
 
