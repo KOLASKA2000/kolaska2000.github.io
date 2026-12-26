@@ -84,7 +84,7 @@
   .node.drag-over { outline: 3px solid #10b981; outline-offset: 2px; }
   .node-header { height: 24px; background: rgba(0,0,0,0.25); cursor: move; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; flex-shrink: 0; }
   .port { width: 12px; height: 12px; background: #fff; border-radius: 50%; cursor: crosshair; border: 2px solid #000; }
-  .port:hover { transform: scale(1.3); background: #10b981; } .port.editing-active { background: #10b981 !important; } body.is-connecting .port:not(.active-port) { display: none !important; } body.is-connecting .node:not(.source-node) .node-header { cursor: crosshair !important; outline: 1px dashed #10b981; } body.is-connecting.allow-body-pin .node:not(.source-node) { cursor: crosshair !important; outline: 1px dashed #10b981; } body.link-tool-active .node, body.link-tool-active .sticker { cursor: crosshair !important; outline: 1px dashed #38bdf8; }
+  .port:hover { transform: scale(1.3); background: #10b981; } .port.editing-active { background: #10b981 !important; } body.is-connecting .port:not(.active-port) { display: none !important; } body.is-connecting .node:not(.source-node) .node-header { cursor: crosshair !important; outline: 1px dashed #10b981; } body.is-connecting.allow-body-pin .node:not(.source-node), body.is-connecting.allow-body-pin .node:not(.source-node) * { cursor: crosshair !important; } body.is-connecting.allow-body-pin .node:not(.source-node) { outline: 2px dashed #10b981 !important; } body.link-tool-active:not(.allow-body-pin) .node .node-header, body.link-tool-active.allow-body-pin .node, body.link-tool-active .sticker { cursor: crosshair !important; outline: 2px dashed #38bdf8 !important; } body.link-tool-active.allow-body-pin .node * { cursor: crosshair !important; }
   .node-content { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 8px; outline: none; user-select: text; cursor: text; overflow-y: auto; }
   .node-content img { max-width: 100%; border-radius: 4px; pointer-events: none; }
   /* Навигационные маркеры на холсте */
@@ -148,6 +148,18 @@
   #ee-toast { position: fixed; bottom: 20px; right: 20px; z-index: 995; background: rgba(24, 24, 32, 0.96); border: 2px solid #f59e0b; color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13px; font-weight: bold; box-shadow: 0 8px 25px rgba(0,0,0,0.75); transform: translateY(120px); opacity: 0; transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1); pointer-events: none; }
   #ee-toast.show { transform: translateY(0); opacity: 1; }
   #snow-canvas { position: fixed; inset: 0; z-index: 3; pointer-events: none; display: none; }
+  .node-content {
+    --sb-thumb: rgba(255, 255, 255, 0.14);
+    --sb-thumb-hover: rgba(255, 255, 255, 0.28);
+    scrollbar-width: thin;
+    scrollbar-color: var(--sb-thumb) transparent;
+  }
+  .node-content::-webkit-scrollbar { width: 5px; height: 5px; }
+  .node-content::-webkit-scrollbar-track { background: transparent; }
+  .node-content::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 99px; }
+  .node-content::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); }
+  body.hide-node-scroll .node-content { scrollbar-width: none; }
+  body.hide-node-scroll .node-content::-webkit-scrollbar { display: none; }
 </style>
 </head>
 <body>
@@ -188,7 +200,7 @@
   <div id="smooth-zoom-box" style="display:flex; flex-direction:column; gap:6px; padding:6px 10px; background:rgba(0,0,0,0.25); border-radius:6px; border:1px solid #3f3f4e;">
     <div style="font-size:12px; color:#ccc;"><span data-i18n="smoothZoomText">Плавность зума:</span> <b id="smooth-zoom-val">30</b>%</div>
     <div class="slider-controls"><button type="button" class="step-btn" id="sz-minus">◀</button><input type="range" id="smooth-zoom-slider" min="10" max="100" value="30" style="flex:1; cursor:pointer; accent-color:#3b82f6;"><button type="button" class="step-btn" id="sz-plus">▶</button></div>
-  </div><label class="settings-row"><span data-i18n="dblClickLabel">Создавать нод двойным кликом</span><input type="checkbox" id="chk-dblclick-node"></label><label class="settings-row"><span data-i18n="nodeAlphaOptLabel">Прозрачность текста в нодах</span><input type="checkbox" id="chk-node-alpha-opt"></label>
+  </div><label class="settings-row"><span data-i18n="dblClickLabel">Создавать нод двойным кликом</span><input type="checkbox" id="chk-dblclick-node"></label><label class="settings-row"><span data-i18n="nodeAlphaOptLabel">Прозрачность текста в нодах</span><input type="checkbox" id="chk-node-alpha-opt"></label><label class="settings-row"><span data-i18n="hideScrollLabel">Скрывать скроллбар (листать колёсиком)</span><input type="checkbox" id="chk-hide-scroll"></label>
   <label class="settings-row"><span data-i18n="dragTiltLabel">Покачивание при перетаскивании</span><input type="checkbox" id="chk-drag-tilt" checked></label>
   <div id="tilt-force-box" style="display:flex; flex-direction:column; gap:6px; padding:6px 10px; background:rgba(0,0,0,0.25); border-radius:6px; border:1px solid #3f3f4e;">
     <div style="font-size:12px; color:#ccc;"><span data-i18n="tiltForceText">Сила покачивания:</span> <b id="tilt-force-val">25</b>%</div>
@@ -199,11 +211,26 @@
     <div style="font-size:12px; color:#ccc;"><span data-i18n="edgePushText">Скорость сдвига камеры:</span> <b id="edge-push-val">50</b>%</div>
     <div class="slider-controls"><button type="button" class="step-btn" id="edge-minus">◀</button><input type="range" id="edge-push-slider" min="10" max="100" value="50" style="flex:1; cursor:pointer; accent-color:#3b82f6;"><button type="button" class="step-btn" id="edge-plus">▶</button></div>
   </div><label class="settings-row"><span data-i18n="headerPinLabel">Цеплять только за шапку нода</span><input type="checkbox" id="chk-header-pin" checked></label>
-  <label class="settings-row"><span data-i18n="drawTopLabel">Рисунки поверх нодов</span><input type="checkbox" id="chk-draw-top"></label>
+  <label class="settings-row"><span data-i18n="drawTopLabel">Рисунки поверх нодов</span><input type="checkbox" id="chk-draw-top"></label><label class="settings-row"><span data-i18n="ctxMenuAllLabel">Системное меню ПКМ везде</span><input type="checkbox" id="chk-ctx-all"></label>
   <label class="settings-row"><span data-i18n="autoJsonLabel">Автоскачивание .json</span><input type="checkbox" id="chk-auto-json"></label>
   <div id="auto-json-box">
     <div style="font-size:12px; color:#ccc;"><span data-i18n="intervalText">Интервал:</span> <b id="json-min-val">10</b> <span data-i18n="minText">мин.</span></div>
     <div class="slider-controls"><button type="button" class="step-btn" id="json-minus">◀</button><input type="range" id="json-interval-slider" min="1" max="60" value="10"><button type="button" class="step-btn" id="json-plus">▶</button></div>
+  </div>
+      <div id="cloud-sync-box" style="display:flex; flex-direction:column; gap:8px; padding:10px; background:rgba(0,0,0,0.32); border-radius:8px; border:1px solid #3f3f4e;">
+    <div style="font-size:12px; font-weight:bold; color:#e5e7eb;">☁️ Облако (необязательно)</div>
+    <div id="auth-logged-out" style="display:flex; flex-direction:column; gap:6px;">
+      <button type="button" id="btn-login-google" style="background:#ffffff; color:#1f2927; padding:7px; display:flex; align-items:center; justify-content:center; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" style="flex-shrink:0;"><path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.7l3.1-3.1C17.3 1.8 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/><path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/><path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 19.9 7.4 23 12 23z"/></svg><span>Войти через Google</span></button>
+      <button type="button" id="btn-login-github" style="background:#24292f; color:#ffffff; border:1px solid #555; padding:7px; display:flex; align-items:center; justify-content:center; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" style="flex-shrink:0;"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg><span>Войти через GitHub</span></button>
+    </div>
+    <div id="auth-logged-in" style="display:none; flex-direction:column; gap:6px;">
+      <div id="auth-user-info" style="font-size:12px; color:#34d399; word-break:break-all;"></div>
+      <div id="cloud-sync-status" style="font-size:11px; color:#9ca3af;">Готово</div>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="btn-cloud-force-save" style="background:#10b981; flex:1; font-size:11px;">⬆ Сохранить</button>
+        <button type="button" id="btn-logout" style="background:#ef4444; font-size:11px;">Выйти</button>
+      </div>
+    </div>
   </div>
   <a id="yt-btn" href="https://youtube.com" target="_blank" rel="noopener">Youtube</a>
 </div>
@@ -340,8 +367,8 @@
     note: 'Текст', selectFirst: 'Сначала кликните на нужный нод!',
     badFile: 'Не удалось прочитать файл резервной копии.',
     confirmClear: 'Удалить всё и очистить доску?', filePrefix: 'доска-идей',
-    gameOver: 'Игра окончена! Счёт: ', physLabel: 'Живая физика ниток', smoothZoomLabel: 'Плавный зум', smoothZoomText: 'Плавность зума:', dblClickLabel: 'Создавать нод двойным кликом', nodeAlphaOptLabel: 'Прозрачность текста в нодах', siFontSize: 'Размер текста:', siImgScale: 'Размер картинок:', siTextStroke: 'Обводка текста', siColText: 'Текст', siColStroke: 'Обводка', siColBg: 'Фон', siColHeader: 'Козырёк/Рамка', siContentAlpha: 'Прозрачность:', siOpacity: 'Прозрачность:', siHue: 'Тон (оттенок):', siUseBg: 'Фон позади текста', siBgColor: 'Цвет фона:', siBgAlpha: 'Прозрачность фона:', dragTiltLabel: 'Покачивание при перетаскивании', tiltForceText: 'Сила покачивания:', edgePanLabel: 'Сдвиг камеры у краёв экрана', edgePushText: 'Скорость сдвига:',
-    headerPinLabel: 'Цеплять только за шапку нода', drawTopLabel: 'Рисунки поверх нодов',
+    gameOver: 'Игра окончена! Счёт: ', physLabel: 'Живая физика ниток', smoothZoomLabel: 'Плавный зум', smoothZoomText: 'Плавность зума:', dblClickLabel: 'Создавать нод двойным кликом', nodeAlphaOptLabel: 'Прозрачность текста в нодах', hideScrollLabel: 'Скрывать скроллбар (листать колёсиком)', siFontSize: 'Размер текста:', siImgScale: 'Размер картинок:', siTextStroke: 'Обводка текста', siColText: 'Текст', siColStroke: 'Обводка', siColBg: 'Фон', siColHeader: 'Козырёк/Рамка', siContentAlpha: 'Прозрачность:', siOpacity: 'Прозрачность:', siHue: 'Тон (оттенок):', siUseBg: 'Фон позади текста', siBgColor: 'Цвет фона:', siBgAlpha: 'Прозрачность фона:', dragTiltLabel: 'Покачивание при перетаскивании', tiltForceText: 'Сила покачивания:', edgePanLabel: 'Сдвиг камеры у краёв экрана', edgePushText: 'Скорость сдвига:',
+    headerPinLabel: 'Цеплять только за шапку нода', drawTopLabel: 'Рисунки поверх нодов', ctxMenuAllLabel: 'Системное меню ПКМ везде',
     autoJsonLabel: 'Автосохранение в .json', intervalText: 'Каждые:', minText: 'мин.', clickToPlace: 'Нажмите на экран для добавления маркера', showMkNames: 'Названия маркеров', showMkCircles: 'Кружки маркеров', mkInner: 'Внутр. ось', mkOuter: 'Внешн. ось', mkBg: 'Фон', mkText: 'Текст', mkAlpha: 'Прозрачность:', confirmDelMk: 'Точно удалить этот маркер?'
   } : {
     title: 'Idea Board', addNode: '+ Node', addFText: '+ Text', addSticker: '+ Sticker',
@@ -353,8 +380,8 @@
     note: 'Text', selectFirst: 'Click a node first!',
     badFile: 'Failed to read backup file.',
     confirmClear: 'Delete everything and clear the board?', filePrefix: 'idea-board',
-    gameOver: 'Game Over! Score: ', physLabel: 'Live rope physics', smoothZoomLabel: 'Smooth zoom', smoothZoomText: 'Zoom smoothness:', dblClickLabel: 'Double-click to add node', nodeAlphaOptLabel: 'Node text opacity option', siFontSize: 'Font size:', siImgScale: 'Image scale:', siTextStroke: 'Text outline', siColText: 'Text', siColStroke: 'Outline', siColBg: 'Background', siColHeader: 'Header/Border', siContentAlpha: 'Opacity:', siOpacity: 'Opacity:', siHue: 'Hue tone:', siUseBg: 'Text background', siBgColor: 'Bg color:', siBgAlpha: 'Bg opacity:', dragTiltLabel: 'Drag sway animation', tiltForceText: 'Sway strength:', edgePanLabel: 'Edge screen panning', edgePushText: 'Edge pan speed:',
-    headerPinLabel: 'Pin to node header only', drawTopLabel: 'Drawings above nodes',
+    gameOver: 'Game Over! Score: ', physLabel: 'Live rope physics', smoothZoomLabel: 'Smooth zoom', smoothZoomText: 'Zoom smoothness:', dblClickLabel: 'Double-click to add node', nodeAlphaOptLabel: 'Node text opacity option', hideScrollLabel: 'Hide scrollbar (wheel scroll)', siFontSize: 'Font size:', siImgScale: 'Image scale:', siTextStroke: 'Text outline', siColText: 'Text', siColStroke: 'Outline', siColBg: 'Background', siColHeader: 'Header/Border', siContentAlpha: 'Opacity:', siOpacity: 'Opacity:', siHue: 'Hue tone:', siUseBg: 'Text background', siBgColor: 'Bg color:', siBgAlpha: 'Bg opacity:', dragTiltLabel: 'Drag sway animation', tiltForceText: 'Sway strength:', edgePanLabel: 'Edge screen panning', edgePushText: 'Edge pan speed:',
+    headerPinLabel: 'Pin to node header only', drawTopLabel: 'Drawings above nodes', ctxMenuAllLabel: 'Browser right-click menu everywhere',
     autoJsonLabel: 'Auto-download .json', intervalText: 'Every:', minText: 'min', clickToPlace: 'Click on the board to place marker', showMkNames: 'Marker names', showMkCircles: 'Marker circles', mkInner: 'Inner ring', mkOuter: 'Outer ring', mkBg: 'Background', mkText: 'Text', mkAlpha: 'Opacity:', confirmDelMk: 'Are you sure you want to delete this marker?'
   };
 
@@ -386,7 +413,7 @@
   let liveBoardMode = false, globalPinColor = '#ef4444', pinsMap = new Map(), savedPinColors = {}, looseRopes = new Array();
   let markers = new Array(), markerEls = new Map(), placingMarker = false, mkToolMode = null, editingMarkerId = null;
   let undoStack = new Array(), redoStack = new Array(), isRestoringHistory = false, lastSavedSnapshotStr = '';
-  let cfg = { physics: true, smoothZoom: true, zoomSmoothness: 30, dblClickNode: false, nodeAlphaOpt: false, dragTilt: true, tiltForce: 25, edgePan: true, edgePush: 50, headerPinOnly: true, drawTop: false, autoJson: false, jsonInterval: 10, showMkNames: true, showMkCircles: true, presets: ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7'] };
+  let cfg = { physics: true, smoothZoom: true, zoomSmoothness: 30, dblClickNode: false, nodeAlphaOpt: false, hideScrollbar: false, dragTilt: true, tiltForce: 25, edgePan: true, edgePush: 50, headerPinOnly: true, drawTop: false, ctxMenuAll: false, autoJson: false, jsonInterval: 10, showMkNames: true, showMkCircles: true, presets: ['#ef4444', '#3b82f6', '#10b981', '#f59e0b', '#a855f7'] };
   const diamond = document.getElementById('link-diamond'), rgbPop = document.getElementById('rgb-popover');
   const rgbSv = document.getElementById('rgb-sv'), svCtx = rgbSv.getContext('2d'), rgbHue = document.getElementById('rgb-hue'), rgbCursor = document.getElementById('rgb-cursor');
   const rgbStyleRow = document.getElementById('rgb-style-row'), rgbLineStyle = document.getElementById('rgb-line-style'), rgbPresetsEl = document.getElementById('rgb-presets');
@@ -645,6 +672,12 @@
     c.querySelectorAll('img').forEach(img => { img.style.width = isc + '%'; });
     const hCol = node.dataset.headerColor || node.style.borderColor || '#ef4444';
     node.style.borderColor = hCol; node.querySelector('.node-header').style.backgroundColor = 'rgba(0, 0, 0, 0.25)';
+    const bgRgb = (node.style.backgroundColor || '').match(/\d+/g);
+    if (bgRgb && bgRgb.length >= 3) {
+      const lum = (0.299 * +bgRgb[0] + 0.587 * +bgRgb[1] + 0.114 * +bgRgb[2]) / 255;
+      c.style.setProperty('--sb-thumb', lum > 0.55 ? 'rgba(0, 0, 0, 0.18)' : 'rgba(255, 255, 255, 0.14)');
+      c.style.setProperty('--sb-thumb-hover', lum > 0.55 ? 'rgba(0, 0, 0, 0.34)' : 'rgba(255, 255, 255, 0.28)');
+    }
   }
   function applyStickerVisuals(el) {
     el.style.opacity = (el.dataset.opacity || '100') / 100;
@@ -1022,23 +1055,31 @@
     linkStartRef = null;
     if (connectingFromId) stopConnectingMode();
     linkToolBtn.classList.toggle('active-mode', linkToolActive);
-    document.body.classList.toggle('link-tool-active', linkToolActive);
+    document.body.classList.toggle('link-tool-active', linkToolActive); document.body.classList.toggle('allow-body-pin', !cfg.headerPinOnly);
     viewport.classList.toggle('draw-cursor', linkToolActive);
     if (linkToolActive) selectAllClear();
   };
   var linkToolBtn = document.getElementById('link-tool-btn');
   function calcExactRef(type, id, el, clientX, clientY) {
-    const w = el.offsetWidth, h = el.offsetHeight;
-    const wx = (clientX - pan.x) / scale, wy = (clientY - pan.y) / scale;
+    const rect = el.getBoundingClientRect();
     if (type === 'node') {
-      return { type: 'node', id, rx: Math.min(0.97, Math.max(0.03, (wx - parseFloat(el.style.left)) / w)), ry: Math.min(0.97, Math.max(0.03, (wy - parseFloat(el.style.top)) / h)) };
+      const rx = Math.min(0.98, Math.max(0.02, (clientX - rect.left) / rect.width));
+      const ry = Math.min(0.98, Math.max(0.02, (clientY - rect.top) / rect.height));
+      return { type: 'node', id, rx, ry };
     } else {
+      const w = el.offsetWidth, h = el.offsetHeight;
+      const wx = (clientX - pan.x) / scale, wy = (clientY - pan.y) / scale;
       const cx = parseFloat(el.style.left) + w / 2, cy = parseFloat(el.style.top) + h / 2;
       const rad = -(parseFloat(el.dataset.angle || 0)) * Math.PI / 180, dx = wx - cx, dy = wy - cy;
       return { type: 'sticker', id, rx: Math.min(0.98, Math.max(0.02, (dx * Math.cos(rad) - dy * Math.sin(rad) + w / 2) / w)), ry: Math.min(0.98, Math.max(0.02, (dx * Math.sin(rad) + dy * Math.cos(rad) + h / 2) / h)) };
     }
   }
   function handleFreeLinkClick(type, id, el, clientX, clientY) {
+    if (type === 'node' && cfg.headerPinOnly !== false) {
+      const rect = el.getBoundingClientRect();
+      const headerH = 26 * scale;
+      if (clientY - rect.top > headerH) return;
+    }
     const ref = calcExactRef(type, id, el, clientX, clientY);
     if (!linkStartRef) { linkStartRef = ref; }
     else {
@@ -1053,7 +1094,7 @@
       linkToolActive = !linkToolActive; linkStartRef = null;
       if (connectingFromId) stopConnectingMode();
       linkToolBtn.classList.toggle('active-mode', linkToolActive);
-      document.body.classList.toggle('link-tool-active', linkToolActive);
+      document.body.classList.toggle('link-tool-active', linkToolActive); document.body.classList.toggle('allow-body-pin', !cfg.headerPinOnly);
       viewport.classList.toggle('draw-cursor', linkToolActive);
       if (linkToolActive) selectAllClear();
     };
@@ -1154,7 +1195,22 @@
     requestAnimationFrame(stepSmoothZoom);
   }
   function updateSettingsUI() {
-    chkPhysics.checked = cfg.physics; chkSmoothZoom.checked = cfg.smoothZoom !== false; smoothZoomBox.style.display = chkSmoothZoom.checked ? 'flex' : 'none'; szSlider.value = cfg.zoomSmoothness ?? 30; szValEl.textContent = szSlider.value; chkDblClickNode.checked = !!cfg.dblClickNode; chkNodeAlphaOpt.checked = !!cfg.nodeAlphaOpt; chkDragTilt.checked = cfg.dragTilt !== false; tiltForceBox.style.display = chkDragTilt.checked ? 'flex' : 'none'; tiltSlider.value = cfg.tiltForce ?? 25; tiltValEl.textContent = tiltSlider.value; chkEdgePan.checked = cfg.edgePan !== false; edgePushBox.style.display = chkEdgePan.checked ? 'flex' : 'none'; edgeSlider.value = cfg.edgePush ?? 50; edgeValEl.textContent = edgeSlider.value; chkHeaderPin.checked = cfg.headerPinOnly !== false; chkDrawTop.checked = !!cfg.drawTop;
+    chkPhysics.checked = cfg.physics; chkSmoothZoom.checked = cfg.smoothZoom !== false; smoothZoomBox.style.display = chkSmoothZoom.checked ? 'flex' : 'none'; szSlider.value = cfg.zoomSmoothness ?? 30; szValEl.textContent = szSlider.value; chkDblClickNode.checked = !!cfg.dblClickNode; chkNodeAlphaOpt.checked = !!cfg.nodeAlphaOpt;
+    const chkHideScroll = document.getElementById('chk-hide-scroll');
+    if (chkHideScroll) {
+      chkHideScroll.checked = !!cfg.hideScrollbar;
+      document.body.classList.toggle('hide-node-scroll', !!cfg.hideScrollbar);
+      chkHideScroll.onchange = () => {
+        cfg.hideScrollbar = chkHideScroll.checked;
+        document.body.classList.toggle('hide-node-scroll', cfg.hideScrollbar);
+        markDirty();
+      };
+    } chkDragTilt.checked = cfg.dragTilt !== false; tiltForceBox.style.display = chkDragTilt.checked ? 'flex' : 'none'; tiltSlider.value = cfg.tiltForce ?? 25; tiltValEl.textContent = tiltSlider.value; chkEdgePan.checked = cfg.edgePan !== false; edgePushBox.style.display = chkEdgePan.checked ? 'flex' : 'none'; edgeSlider.value = cfg.edgePush ?? 50; edgeValEl.textContent = edgeSlider.value; chkHeaderPin.checked = cfg.headerPinOnly !== false; document.body.classList.toggle('allow-body-pin', !chkHeaderPin.checked); chkDrawTop.checked = !!cfg.drawTop;
+    const chkCtxAll = document.getElementById('chk-ctx-all');
+    if (chkCtxAll) {
+      chkCtxAll.checked = !!cfg.ctxMenuAll;
+      chkCtxAll.onchange = () => { cfg.ctxMenuAll = chkCtxAll.checked; markDirty(); };
+    }
     drawSvg.style.zIndex = cfg.drawTop ? '50' : '4'; chkAutoJson.checked = cfg.autoJson;
     autoJsonBox.style.display = cfg.autoJson ? 'flex' : 'none'; jsonSlider.value = cfg.jsonInterval; jsonMinVal.textContent = cfg.jsonInterval; resetAutoJsonTimer();
   }
@@ -1173,7 +1229,7 @@
   document.getElementById('sz-minus').onclick = () => { cfg.zoomSmoothness = Math.max(10, (cfg.zoomSmoothness ?? 30) - 5); updateSettingsUI(); markDirty(); };
   document.getElementById('sz-plus').onclick = () => { cfg.zoomSmoothness = Math.min(100, (cfg.zoomSmoothness ?? 30) + 5); updateSettingsUI(); markDirty(); };
   chkPhysics.onchange = () => { cfg.physics = chkPhysics.checked; if (!cfg.physics) links.forEach(l => l.rope = null); markDirty(); };
-  chkHeaderPin.onchange = () => { cfg.headerPinOnly = chkHeaderPin.checked; markDirty(); };
+  chkHeaderPin.onchange = () => { cfg.headerPinOnly = chkHeaderPin.checked; document.body.classList.toggle('allow-body-pin', !cfg.headerPinOnly); markDirty(); };
   chkDrawTop.onchange = () => { cfg.drawTop = chkDrawTop.checked; drawSvg.style.zIndex = cfg.drawTop ? '50' : '4'; markDirty(); };
   chkAutoJson.onchange = () => { cfg.autoJson = chkAutoJson.checked; updateSettingsUI(); markDirty(); };
   jsonSlider.oninput = () => { cfg.jsonInterval = parseInt(jsonSlider.value); jsonMinVal.textContent = cfg.jsonInterval; resetAutoJsonTimer(); markDirty(); };
@@ -1549,11 +1605,13 @@
     }
   }, { capture: true, passive: false });
 
+  let suppressNextCtxMenu = false;
   document.addEventListener('mouseup', (e) => {
     if ((e.button === 1 || e.button === 2) && rmbDownInfo) {
       const dist = Math.hypot(e.clientX - rmbDownInfo.sx, e.clientY - rmbDownInfo.sy);
       const wasEmpty = rmbDownInfo.onEmpty;
       const btn = rmbDownInfo.btn;
+      if (btn === 2 && dist > 5) suppressNextCtxMenu = true;
       rmbDownInfo = null;
       isPanning = false;
       markDirty();
@@ -1568,6 +1626,16 @@
   }, { capture: true });
 
   document.addEventListener('auxclick', (e) => { if (e.button === 1) e.preventDefault(); }, { capture: true });
+  document.addEventListener('contextmenu', (e) => {
+    if (suppressNextCtxMenu || isPanning) {
+      suppressNextCtxMenu = false;
+      e.preventDefault();
+      return;
+    }
+    if (cfg.ctxMenuAll) return;
+    const isMedia = e.target.closest('.sticker') || e.target.tagName === 'IMG';
+    if (!isMedia) e.preventDefault();
+  }, { capture: true });
   viewport.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
     const isEmptyBoard = (e.target === viewport || e.target === world || e.target === svg || e.target === drawSvg);
@@ -1618,6 +1686,11 @@
   });
   window.addEventListener('mouseup', () => { if (isPanning) { isPanning = false; if (!startPan.moved) { if (connectingFromId) stopConnectingMode(); if (linkStartRef) linkStartRef = null; } else markDirty(); } });
   viewport.addEventListener('wheel', (e) => {
+    const hoveredNodeContent = e.target.closest('.node-content');
+    if (hoveredNodeContent && hoveredNodeContent.scrollHeight > hoveredNodeContent.clientHeight + 2) {
+      e.stopPropagation();
+      return;
+    }
     e.preventDefault(); closeDiamondAndPop();
     const factor = e.deltaY < 0 ? 1.14 : 0.88;
     if (cfg.smoothZoom === false) {
@@ -1694,7 +1767,7 @@
     node.append(header, content, leftGrip, rightGrip); world.appendChild(node); nodesMap.set(id, node); applyNodeVisuals(node);
     node.addEventListener('mousedown', (e) => {
       if (linkToolActive && !e.target.classList.contains('node-del')) { e.preventDefault(); e.stopPropagation(); handleFreeLinkClick('node', id, node, e.clientX, e.clientY); return; }
-      if (connectingFromId && connectingFromId !== id && cfg.headerPinOnly === false) { e.preventDefault(); e.stopPropagation(); attachLinkToNodeAt(id, node, e.clientX, e.clientY); return; }
+      if (connectingFromId && connectingFromId !== id) { if (cfg.headerPinOnly === false) { e.preventDefault(); e.stopPropagation(); attachLinkToNodeAt(id, node, e.clientX, e.clientY); return; } else if (!e.target.closest('.node-header')) { e.preventDefault(); e.stopPropagation(); return; } }
       if (!drawMode && !eraseMode) { e.stopPropagation(); selectNode(id); }
     });
 
@@ -2009,8 +2082,114 @@
   document.getElementById('yt-btn').href = ytChars.map(c => String.fromCharCode(c)).join('');
   idbGet().then((raw) => { if (!raw) { updateSettingsUI(); updateTransform(); createNode(); } else { try { applyState(JSON.parse(raw)); } catch { updateSettingsUI(); updateTransform(); createNode(); } } });
 </script>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+  import { getAuth, signInWithPopup, GoogleAuthProvider, GithubAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDRtyc2RjkYpcNNXrhGLpL-T3mwZjl_1FQ",
+    authDomain: "idea-board-by-kolaska2000.firebaseapp.com",
+    projectId: "idea-board-by-kolaska2000",
+    storageBucket: "idea-board-by-kolaska2000.firebasestorage.app",
+    messagingSenderId: "1067624324794",
+    appId: "1:1067624324794:web:aa44e52abdb7dcd03aac83"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  let currentUser = null;
+  let isApplyingCloud = false;
+
+  const outBox = document.getElementById('auth-logged-out');
+  const inBox = document.getElementById('auth-logged-in');
+  const userInfo = document.getElementById('auth-user-info');
+  const statusEl = document.getElementById('cloud-sync-status');
+
+  async function pushToCloud() {
+    if (!currentUser || isApplyingCloud || typeof getCurrentState !== 'function') return;
+    try {
+      statusEl.textContent = "⏳ Сохранение в облако...";
+      await setDoc(doc(db, "boards", currentUser.uid), {
+        data: JSON.stringify(getCurrentState()),
+        updatedAt: Date.now()
+      });
+      const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      statusEl.textContent = "✅ В облаке (" + now + ")";
+    } catch (err) {
+      statusEl.textContent = "⚠️ Ошибка: " + err.message;
+    }
+  }
+
+  async function pullFromCloud(user) {
+    try {
+      statusEl.textContent = "⏳ Загрузка заметок...";
+      const snap = await getDoc(doc(db, "boards", user.uid));
+      if (snap.exists() && snap.data().data) {
+        isApplyingCloud = true;
+        applyState(JSON.parse(snap.data().data));
+        isApplyingCloud = false;
+        statusEl.textContent = "✅ Загружено с сервера";
+      } else {
+        await pushToCloud();
+      }
+    } catch (err) {
+      statusEl.textContent = "⚠️ Ошибка загрузки: " + err.message;
+      isApplyingCloud = false;
+    }
+  }
+
+  onAuthStateChanged(auth, async (user) => {
+    currentUser = user;
+    if (user) {
+      outBox.style.display = 'none';
+      inBox.style.display = 'flex';
+      userInfo.textContent = "👤 " + (user.displayName || user.email || "Аккаунт");
+      await pullFromCloud(user);
+    } else {
+      outBox.style.display = 'flex';
+      inBox.style.display = 'none';
+    }
+  });
+
+  document.getElementById('btn-login-google').onclick = () => {
+    if (location.protocol === 'file:') {
+      alert("Открой сайт по ссылке https://kolaska2000.github.io — в локальном файле вход не работает!");
+      return;
+    }
+    signInWithPopup(auth, new GoogleAuthProvider()).catch(e => alert(e.message));
+  };
+
+  document.getElementById('btn-login-github').onclick = () => {
+    if (location.protocol === 'file:') {
+      alert("Открой сайт по ссылке https://kolaska2000.github.io — в локальном файле вход не работает!");
+      return;
+    }
+    signInWithPopup(auth, new GithubAuthProvider()).catch(e => alert(e.message));
+  };
+
+  document.getElementById('btn-logout').onclick = () => signOut(auth);
+  document.getElementById('btn-cloud-force-save').onclick = () => pushToCloud();
+
+  let lastCloudSync = 0;
+  setInterval(() => {
+    if (currentUser && typeof isDirty !== 'undefined' && isDirty && Date.now() - lastCloudSync > 3000) {
+      lastCloudSync = Date.now();
+      pushToCloud();
+    }
+  }, 1500);
+</script>
 </body>
 </html>
+
+
+
+
+
+
+
+
 
 
 
