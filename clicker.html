@@ -151,7 +151,6 @@
     document.getElementById('sk-def').textContent = '🪙 Classic'; document.getElementById('sk-ai').textContent = '🤖 Soulless Skin'; document.getElementById('sk-hand').textContent = '❤️ Soulful Skin';
   }
   
-  }
   let globalX2Until = 0;
   const isX2Active = () => Date.now() < globalX2Until;
   const getCoinMult = () => isX2Active() ? 2 : 1;
@@ -643,8 +642,7 @@
       clickRotY = 22; clickRotX = 6; clickScale = 0.95; updateCoinTransform();
       setTimeout(() => { clickRotX = 0; clickRotY = 0; clickScale = 1; updateCoinTransform(); }, 110);
       const rect = coinEl.getBoundingClientRect();
-      const pop = document.createElement('div'); pop.className = 'float-pop'; pop.textContent = '+' + gain;
-      pop.textContent = '+' + (typeof tGain !== 'undefined' ? tGain : getCoinMult()); pop.style.fontSize = '18px'; pop.style.left = (rect.left + 45) + 'px'; pop.style.top = (rect.top + 55) + 'px';
+      const pop = document.createElement('div'); pop.className = 'float-pop'; pop.textContent = '+' + getCoinMult(); pop.style.fontSize = '18px'; pop.style.left = (rect.left + 45) + 'px'; pop.style.top = (rect.top + 55) + 'px';
       document.body.appendChild(pop); setTimeout(() => pop.remove(), 650);
       renderUI(); saveProgress(false);
     } else if (now >= tolyaAnimLockUntil && tolyaPose === 'front' && elapsed >= interval * 0.6) {
