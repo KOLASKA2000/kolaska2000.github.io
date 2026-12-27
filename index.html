@@ -2276,6 +2276,139 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     };
     requestAnimationFrame(step);
   }
+    window._tolyaEggActive = false;
+  function launchTolyaTrashEgg(fromAdmin = false) {
+    if (window._tolyaEggActive && !fromAdmin) return;
+    window._tolyaEggActive = true;
+    const cnv = document.createElement('canvas');
+    cnv.style.cssText = 'position:fixed;inset:0;z-index:995;pointer-events:auto;touch-action:none;';
+    cnv.width = window.innerWidth; cnv.height = window.innerHeight;
+    document.body.appendChild(cnv);
+    const ctxC = cnv.getContext('2d');
+
+    const bottleColors = ['#16a34a', '#92400e', '#2563eb', '#9333ea', '#db2777', '#0891b2', '#ca8a04', '#dc2626'];
+    const trashEmojis = ['🥫', '👞', '🦴', '🍎', '🥡', '🗞️'];
+    const spriteBank = [];
+
+    const makeCanSprite = (labelCol) => {
+      const sp = document.createElement('canvas'); sp.width = 64; sp.height = 64;
+      const s = sp.getContext('2d'); s.translate(32, 32);
+      s.fillStyle = '#9ca3af'; s.strokeStyle = '#374151'; s.lineWidth = 2.5;
+      s.fillRect(-15, -20, 30, 40); s.strokeRect(-15, -20, 30, 40);
+      s.fillStyle = labelCol; s.fillRect(-14, -8, 28, 16);
+      s.fillStyle = '#e5e7eb'; s.fillRect(-13, -18, 5, 36);
+      return sp;
+    };
+    const makeBottleSprite = (col) => {
+      const sp = document.createElement('canvas'); sp.width = 64; sp.height = 64;
+      const s = sp.getContext('2d'); s.translate(32, 32);
+      s.fillStyle = col; s.strokeStyle = '#0f172a'; s.lineWidth = 2.2;
+      s.beginPath(); s.roundRect(-11, -6, 22, 28, 6); s.fill(); s.stroke();
+      s.fillRect(-5, -23, 10, 18); s.strokeRect(-5, -23, 10, 18);
+      s.fillStyle = 'rgba(255,255,255,0.32)'; s.fillRect(-7, -3, 3, 21);
+      return sp;
+    };
+    const makeEmojiSprite = (em) => {
+      const sp = document.createElement('canvas'); sp.width = 64; sp.height = 64;
+      const s = sp.getContext('2d'); s.font = '42px system-ui, sans-serif';
+      s.textAlign = 'center'; s.textBaseline = 'middle'; s.fillText(em, 32, 34);
+      return sp;
+    };
+
+    spriteBank.push(makeCanSprite('#dc2626'), makeCanSprite('#2563eb'), makeCanSprite('#16a34a'));
+    bottleColors.forEach(c => spriteBank.push(makeBottleSprite(c), makeBottleSprite(c)));
+    trashEmojis.forEach(e => spriteBank.push(makeEmojiSprite(e)));
+
+    const rBase = Math.max(18, Math.min(24, Math.floor(Math.min(cnv.width, cnv.height) / 36)));
+    const count = Math.max(55, Math.min(105, Math.floor(((cnv.width * (cnv.height / 3.4)) * 0.65) / (Math.PI * rBase * rBase))));
+
+    const bodies = Array.from({ length: count }, () => {
+      const r = rBase * (0.9 + Math.random() * 0.28);
+      const sp = spriteBank[Math.floor(Math.random() * spriteBank.length)];
+      return {
+        x: r + Math.random() * (cnv.width - r * 2),
+        y: -r - Math.random() * 480,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 2 + Math.random() * 4.5,
+        r, sp,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.075
+      };
+    });
+
+    let grabbed = null, lastMx = 0, lastMy = 0;
+    const getPt = (e) => (e.touches && e.touches.length) ? e.touches[0] : e;
+    const onDown = (e) => {
+      const p = getPt(e);
+      for (let i = bodies.length - 1; i >= 0; i--) {
+        const b = bodies[i];
+        if (Math.hypot(p.clientX - b.x, p.clientY - b.y) <= b.r + 10) {
+          grabbed = b; lastMx = p.clientX; lastMy = p.clientY; b.vx = 0; b.vy = 0;
+          if (e.cancelable) e.preventDefault();
+          break;
+        }
+      }
+    };
+    const onMove = (e) => {
+      if (!grabbed) return;
+      const p = getPt(e);
+      grabbed.vx = (p.clientX - lastMx) * 0.9;
+      grabbed.vy = (p.clientY - lastMy) * 0.9;
+      grabbed.x = p.clientX; grabbed.y = p.clientY;
+      lastMx = p.clientX; lastMy = p.clientY;
+      if (e.cancelable) e.preventDefault();
+    };
+    const onUp = () => { grabbed = null; };
+    cnv.addEventListener('mousedown', onDown); cnv.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp); window.addEventListener('touchend', onUp);
+
+    const t0 = Date.now();
+    const step = () => {
+      const floorActive = (Date.now() - t0) < 10000;
+      if (!floorActive) { grabbed = null; cnv.style.pointerEvents = 'none'; }
+      if (!floorActive && bodies.every(b => b.y - b.r > cnv.height + 50)) {
+        window.removeEventListener('mousemove', onMove); window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('mouseup', onUp); window.removeEventListener('touchend', onUp);
+        cnv.remove(); window._tolyaEggActive = false; return;
+      }
+      ctxC.clearRect(0, 0, cnv.width, cnv.height);
+      const len = bodies.length;
+      for (let i = 0; i < len; i++) {
+        const b = bodies[i];
+        if (b !== grabbed) { b.vy += floorActive ? 0.45 : 0.65; b.vx *= 0.985; b.x += b.vx; b.y += b.vy; b.rot += b.vrot; }
+        if (floorActive) {
+          if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.7; }
+          if (b.x + b.r > cnv.width) { b.x = cnv.width - b.r; b.vx = -Math.abs(b.vx) * 0.7; }
+          if (b.y + b.r > cnv.height) { b.y = cnv.height - b.r; b.vy = -Math.abs(b.vy) * 0.45; b.vx *= 0.9; b.vrot *= 0.8; }
+          if (b.y - b.r < 0 && b === grabbed) b.y = b.r;
+        }
+      }
+      for (let i = 0; i < len; i++) {
+        const a = bodies[i];
+        for (let j = i + 1; j < len; j++) {
+          const b = bodies[j], dx = b.x - a.x, dy = b.y - a.y, minDist = a.r + b.r;
+          if (Math.abs(dx) >= minDist || Math.abs(dy) >= minDist) continue;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          if (dist < minDist) {
+            const ov = (minDist - dist) * 0.5, nx = dx / dist, ny = dy / dist;
+            if (a !== grabbed) { a.x -= nx * ov; a.y -= ny * ov; }
+            if (b !== grabbed) { b.x += nx * ov; b.y += ny * ov; }
+            const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (vn < 0) { const imp = -1.4 * vn * 0.5; if (a !== grabbed) { a.vx -= imp * nx; a.vy -= imp * ny; } if (b !== grabbed) { b.vx += imp * nx; b.vy += imp * ny; } }
+          }
+        }
+      }
+      for (let i = 0; i < len; i++) {
+        const b = bodies[i], sz = b.r * 2.5;
+        ctxC.save(); ctxC.translate(b.x, b.y); ctxC.rotate(b.rot);
+        ctxC.drawImage(b.sp, -sz / 2, -sz / 2, sz, sz);
+        ctxC.restore();
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   window.EASTER_EGG_REGISTRY = [
     { cmd: 'nodefall', lbl: '📦 Nodefall' },
     { cmd: 'minesraft', lbl: '🐑 Minesraft' },
@@ -2378,6 +2511,7 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     else if (cmd === 'game' || cmd === 'games') { launchAutumnLeafGif('games'); }
     else if (cmd === 'money talks' || cmd === 'money') { if (typeof launchMoneyTalksEgg === 'function') launchMoneyTalksEgg(fromAdmin); }
     else if (cmd === 'so clicky!' || cmd === 'so clicky' || cmd === 'clicky') { launchSoClickyEgg(fromAdmin); }
+    else if (cmd === 'tolya' || cmd === 'толя') { launchTolyaTrashEgg(fromAdmin); }
     else if (cmd === 'more text!' || cmd === 'more text') { if (fromAdmin || (el && el.closest && el.closest('.float-text'))) launchMoreTextEgg(); }
     else if (cmd === 'ghost') { launchGhost6Sec(); }
     else if (cmd === 'salute') { playFestiveFanfare(); launchSalute(); showEasterAchievement('🎆 Salute!'); }
