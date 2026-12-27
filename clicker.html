@@ -60,80 +60,78 @@
   .tolya-speech:hover::after { background: #fef08a; }
 </style></head><body>
 <div id="clicker-admin-modal" style="position:fixed;inset:0;z-index:1800;background:rgba(0,0,0,0.78);display:none;align-items:center;justify-content:center;padding:16px;">
-  <div style="background:#181a24;border:2px solid #8b5cf6;border-radius:16px;padding:18px;width:min(380px,100%);color:#fff;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,0.9);">
-    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;color:#c4b5fd;">
-      <span>👑 Админ-панель Кликера</span>
-      <span id="c-admin-close" style="cursor:pointer;font-size:20px;line-height:1;">×</span>
-    </div>
-    <div style="font-size:11px;color:#9ca3af;">Быстрое изменение монет:</div>
+  <div style="background:#181a24;border:2px solid #8b5cf6;border-radius:16px;padding:18px;width:min(380px,100%);color:#fff;display:flex;flex-direction:column;gap:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;color:#c4b5fd;"><span>👑 Админ-панель Кликера</span><span id="c-admin-close" style="cursor:pointer;font-size:20px;">×</span></div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
-      <button type="button" class="nav-btn c-add-coin" data-val="100" style="justify-content:center;">+100</button>
-      <button type="button" class="nav-btn c-add-coin" data-val="1000" style="justify-content:center;">+1 000</button>
-      <button type="button" class="nav-btn c-add-coin" data-val="50000" style="justify-content:center;">+50 000</button>
-      <button type="button" class="nav-btn c-add-coin" data-val="1000000" style="justify-content:center;">+1M</button>
-      <button type="button" class="nav-btn c-add-coin" data-val="-1000" style="justify-content:center;background:#7f1d1d;">-1 000</button>
-      <button type="button" id="c-reset-coins" class="nav-btn" style="justify-content:center;background:#991b1b;">Обнулить</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="100">+100</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="1000">+1 000</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="50000">+50 000</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="1000000">+1M</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="-1000" style="background:#7f1d1d;">-1 000</button>
+      <button type="button" id="c-reset-coins" class="nav-btn" style="background:#991b1b;">Обнулить</button>
     </div>
     <div style="display:flex;gap:6px;">
-      <input type="number" id="c-custom-coin-inp" placeholder="Своя сумма (можно -)" style="flex:1;background:#11131c;border:1px solid #444b66;border-radius:8px;padding:7px 10px;color:#fff;font-size:12px;outline:none;">
-      <button type="button" id="c-custom-coin-btn" class="nav-btn" style="background:#10b981;border-color:#34d399;color:#111;">Применить</button>
+      <input type="number" id="c-custom-coin-inp" placeholder="Своя сумма" style="flex:1;background:#11131c;border:1px solid #444b66;border-radius:8px;padding:7px;color:#fff;font-size:12px;">
+      <button type="button" id="c-custom-coin-btn" class="nav-btn" style="background:#10b981;color:#111;">ОК</button>
     </div>
-        <div style="font-size:11px;color:#f472b6;font-weight:bold;margin-top:4px;">🎉 Глобальный Праздник X2 (для всех):</div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
-      <button type="button" class="nav-btn c-start-x2" data-mins="1" style="justify-content:center;background:#be185d;">1 мин</button>
-      <button type="button" class="nav-btn c-start-x2" data-mins="15" style="justify-content:center;background:#be185d;">15 мин</button>
-      <button type="button" class="nav-btn c-start-x2" data-mins="60" style="justify-content:center;background:#be185d;">1 час</button>
-      <button type="button" class="nav-btn c-start-x2" data-mins="360" style="justify-content:center;background:#be185d;">6 часов</button>
-      <button type="button" class="nav-btn c-start-x2" data-mins="1440" style="justify-content:center;background:#be185d;">24 часа</button>
-      <button type="button" id="c-stop-x2" class="nav-btn" style="justify-content:center;background:#374151;">Стоп X2</button>
+      <button type="button" class="nav-btn c-start-x2" data-mins="1" style="background:#be185d;">X2 1м</button>
+      <button type="button" class="nav-btn c-start-x2" data-mins="15" style="background:#be185d;">X2 15м</button>
+      <button type="button" class="nav-btn c-start-x2" data-mins="60" style="background:#be185d;">X2 1ч</button>
+      <button type="button" class="nav-btn c-start-x2" data-mins="360" style="background:#be185d;">X2 6ч</button>
+      <button type="button" class="nav-btn c-start-x2" data-mins="1440" style="background:#be185d;">X2 24ч</button>
+      <button type="button" id="c-stop-x2" class="nav-btn" style="background:#374151;">Стоп X2</button>
     </div>
-    <div style="font-size:11px;color:#9ca3af;margin-top:4px;">Изменить уровни по веткам (0–999):</div>
-    <div style="display:flex;flex-direction:column;gap:5px;">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;">
-        <span>⏱️ КД:</span>
-        <div style="display:flex;gap:3px;">
-          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="-100" style="padding:3px 6px;background:#7f1d1d;">-100</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="-10" style="padding:3px 6px;background:#7f1d1d;">-10</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="-1" style="padding:3px 6px;background:#7f1d1d;">-1</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="1" style="padding:3px 6px;">+1</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="10" style="padding:3px 6px;">+10</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="100" style="padding:3px 6px;">+100</button>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;">
-        <span>👷 Толя:</span>
-        <div style="display:flex;gap:3px;">
-          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="-100" style="padding:3px 6px;background:#7f1d1d;">-100</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="-10" style="padding:3px 6px;background:#7f1d1d;">-10</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="-1" style="padding:3px 6px;background:#7f1d1d;">-1</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="1" style="padding:3px 6px;">+1</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="10" style="padding:3px 6px;">+10</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="100" style="padding:3px 6px;">+100</button>
-        </div>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;">
-        <span>💤 АФК:</span>
-        <div style="display:flex;gap:3px;">
-          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="-100" style="padding:3px 6px;background:#7f1d1d;">-100</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="-10" style="padding:3px 6px;background:#7f1d1d;">-10</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="-1" style="padding:3px 6px;background:#7f1d1d;">-1</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="1" style="padding:3px 6px;">+1</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="10" style="padding:3px 6px;">+10</button>
-          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="100" style="padding:3px 6px;">+100</button>
-        </div>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px;">
-      <button type="button" class="nav-btn c-set-lvl" data-lvl="0" style="justify-content:center;">Все Lv.0</button>
-      <button type="button" class="nav-btn c-set-lvl" data-lvl="1" style="justify-content:center;">Все Lv.1</button>
-      <button type="button" class="nav-btn c-set-lvl" data-lvl="10" style="justify-content:center;">Все Lv.10</button>
-      <button type="button" class="nav-btn c-set-lvl" data-lvl="999" style="justify-content:center;background:#b45309;">Все 999</button>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+      <button type="button" class="nav-btn c-set-lvl" data-lvl="0">Lv.0</button>
+      <button type="button" class="nav-btn c-set-lvl" data-lvl="1">Lv.1</button>
+      <button type="button" class="nav-btn c-set-lvl" data-lvl="10">Lv.10</button>
+      <button type="button" class="nav-btn c-set-lvl" data-lvl="999" style="background:#b45309;">Lv.999</button>
     </div>
   </div>
 </div>
-<div class="tolya-worker" id="tolya-worker"><div class="tolya-speech" id="tolya-speech" title="Нажми, чтобы закрыть"></div><img id="tolya-img" class="tolya-sprite" src="tolya_front.png" alt="Толя" onerror="this.style.display='none';document.getElementById('tolya-fallback').style.display='block';"><div id="tolya-fallback" style="display:none;font-size:48px;">👷</div><div class="tolya-tag" id="tolya-tag">Толя Lv.1</div></div></div>
-<div class="skin-switcher" id="skin-switcher" style="display:none;"><button type="button" class="skin-pill active" data-skin="coin_default.png" id="sk-def">🪙 Классика</button><button type="button" class="skin-pill" data-skin="coin_soulless.png" id="sk-ai">🤖 Бездушный скин</button><button type="button" class="skin-pill" data-skin="coin_soulful.png" id="sk-hand">❤️ Душевный скин</button></div>
-<div class="upgrades-box" id="upgrades-grid"></div><script type="module">
+<div class="topbar" style="flex-wrap:wrap;">
+  <a href="index.html" class="nav-btn" id="back-board-btn">← На доску</a>
+  <div id="user-area" class="user-pill"><button type="button" class="nav-btn" id="login-google-btn" style="background:#2563eb;">Google</button><button type="button" class="nav-btn" id="login-github-btn" style="background:#24292e;">GitHub</button></div>
+  <div style="display:flex;gap:5px;flex-wrap:wrap;">
+    <button type="button" class="nav-btn" id="clicker-admin-btn" style="display:none;background:#7c3aed;">👑</button>
+    <button type="button" class="nav-btn" id="gyro-btn" style="border-color:#fbbf24;color:#fde68a;">🧊 3D</button>
+    <button type="button" class="nav-btn" id="manual-save-btn">💾</button>
+    <button type="button" class="nav-btn" id="sfx-toggle-btn">🔊</button>
+    <a href="shop.html" class="nav-btn" id="go-shop-btn" style="background:#f59e0b;color:#111;">🛒 Магазин</a>
+  </div>
+</div>
+<div class="slogan-banner" id="slogan-txt">🔥 Мы не хомяки — мы реально даём вам повод стараться!</div>
+<div id="x2-event-banner" style="display:none;width:min(560px,calc(100vw - 20px));margin-top:8px;padding:7px 14px;text-align:center;background:linear-gradient(90deg,#7c3aed,#ec4899,#f59e0b);border-radius:10px;font-size:12px;font-weight:900;color:#fff;">🎉 ПРАЗДНИК X2! Все монеты удвоены (<span id="x2-timer-txt">00:00</span>)</div>
+<div id="ac-warn-banner" style="display:none;width:min(560px,calc(100vw - 20px));margin-top:8px;padding:8px 14px;text-align:center;background:#dc2626;border:1.5px solid #fca5a5;border-radius:10px;font-size:12px;font-weight:900;color:#fff;">⚠️ Пожалуйста, не используйте автокликер! Возврат через: <span id="ac-timer-txt">00:30</span></div>
+<div class="balance-box">
+  <div style="font-size:12px;color:#fbbf24;font-weight:bold;">🪙 KOLASKA COINS <span id="cloud-sync-badge" style="font-size:10px;color:#9ca3af;">(локально)</span></div>
+  <div class="balance-val" id="coins-display">0</div>
+  <div class="stats-sub"><span id="stat-tap">+1 / клик</span><span id="stat-cd">КД: 10.00с</span><span id="stat-cps">👷 Толя не нанят</span></div>
+</div>
+<div class="coin-stage" style="height:290px;">
+  <div class="coin-3d" id="main-coin" style="margin-bottom:24px;">
+    <div class="coin-face">
+      <img id="coin-img" src="coin_default.png" alt="KOLASKA Coin">
+      <img id="coin-top-shine" src="coin_default.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:4;opacity:0.18;">
+      <div class="coin-cooldown-pie" id="coin-pie"></div>
+      <div class="coin-glare" id="coin-glare"></div>
+    </div>
+  </div>
+  <div class="tolya-worker" id="tolya-worker" style="left:-28px;bottom:-6px;">
+    <div class="tolya-speech" id="tolya-speech"></div>
+    <img id="tolya-img" class="tolya-sprite" src="tolya_front.png" alt="Толя" onerror="this.style.display='none';document.getElementById('tolya-fallback').style.display='block';">
+    <div id="tolya-fallback" style="display:none;font-size:48px;">👷</div>
+    <div class="tolya-tag" id="tolya-tag">Толя Lv.1</div>
+  </div>
+</div>
+<div class="skin-switcher" id="skin-switcher" style="display:none;">
+  <button type="button" class="skin-pill active" data-skin="coin_default.png" id="sk-def">🪙 Классика</button>
+  <button type="button" class="skin-pill" data-skin="coin_soulless.png" id="sk-ai">🤖 Бездушный скин</button>
+  <button type="button" class="skin-pill" data-skin="coin_soulful.png" id="sk-hand">❤️ Душевный скин</button>
+</div>
+<div class="upgrades-box" id="upgrades-grid"></div>
+<script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
   import { getAuth, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
   import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
@@ -621,7 +619,7 @@
       const ti = document.getElementById('tolya-img');
       setTolyaPoseDirect('hit');
       if (ti) {
-        ti.style.transform = 'translateX(38px) rotate(12deg) scaleX(1.07) scaleY(0.94)';
+        ti.style.transform = 'translate(34px, -14px) rotate(13deg) scaleX(1.07) scaleY(0.94)';
         setTimeout(() => {
           setTolyaPoseDirect('side');
           ti.style.transform = 'translateX(4px) rotate(-6deg) scaleX(0.97) scaleY(1.03)';

@@ -5105,7 +5105,7 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     myUserDoc = null;
     if (u) {
       unsubMyUserDoc = onSnapshot(doc(db, 'users', u.uid), (snap) => {
-        myUserDoc = snap.exists() ? snap.data() : null; const pillEl = document.getElementById('header-coins-pill'); if (pillEl) pillEl.textContent = '🪙 ' + Math.floor((myUserDoc && myUserDoc.coins) || 0).toLocaleString() + ' ↗'; if (myUserDoc && myUserDoc.bannedUntil && myUserDoc.bannedUntil > Date.now() && u.uid !== CREATOR_UID) { alert(isRuLang ? '🔨 Ваш аккаунт заблокирован администратором.' : '🔨 Your account is banned.'); signOut(auth); return; } renderFriendsUI(); handleIncomingInvite(myUserDoc);
+        myUserDoc = snap.exists() ? snap.data() : null; if (myUserDoc && myUserDoc.nickname) { myProfileData = myUserDoc; userInfo.textContent = '👤 ' + getMyDisplayLabel(); if (typeof syncSettingsAvatarDisplay === 'function') syncSettingsAvatarDisplay(); } const pillEl = document.getElementById('header-coins-pill'); if (pillEl) pillEl.textContent = '🪙 ' + Math.floor((myUserDoc && myUserDoc.coins) || 0).toLocaleString() + ' ↗'; if (myUserDoc && myUserDoc.bannedUntil && myUserDoc.bannedUntil > Date.now() && u.uid !== CREATOR_UID) { alert(isRuLang ? '🔨 Ваш аккаунт заблокирован администратором.' : '🔨 Your account is banned.'); signOut(auth); return; } renderFriendsUI(); handleIncomingInvite(myUserDoc);
         syncCreatorUI();
       });
       if (u.uid === CREATOR_UID) { startAdminReportsListener();
