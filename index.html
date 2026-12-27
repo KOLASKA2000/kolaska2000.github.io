@@ -79,13 +79,13 @@
   .sticker-resize { bottom: -7px; right: -7px; width: 14px; height: 14px; background: #3b82f6; border: 2px solid #fff; border-radius: 3px; cursor: nwse-resize; }
   .sticker-del { top: -10px; right: -10px; width: 18px; height: 18px; background: #ef4444; border: 1px solid #fff; border-radius: 50%; color: #fff; font-size: 12px; font-weight: bold; cursor: pointer; }
 
-  .node { position: absolute; min-width: 160px; min-height: 100px; z-index: 6; background: #2b2b36; border: 2px solid #ef4444; border-radius: 8px; color: #ffffff; display: flex; flex-direction: column; box-shadow: 0 6px 16px rgba(0,0,0,0.35); resize: both; overflow: hidden; }
+  .node { position: absolute; width: 240px; min-width: 160px; min-height: 100px; z-index: 6; box-sizing: border-box; background: #2b2b36; border: 2px solid #ef4444; border-radius: 8px; color: #ffffff; display: flex; flex-direction: column; box-shadow: 0 6px 16px rgba(0,0,0,0.35); overflow: hidden; }
   .node.selected { outline: 2px dashed rgba(255,255,255,0.6); outline-offset: 3px; }
   .node.drag-over { outline: 3px solid #10b981; outline-offset: 2px; }
   .node-header { height: 24px; background: rgba(0,0,0,0.25); cursor: move; display: flex; justify-content: space-between; align-items: center; padding: 0 8px; flex-shrink: 0; }
   .port { width: 12px; height: 12px; background: #fff; border-radius: 50%; cursor: crosshair; border: 2px solid #000; }
   .port:hover { transform: scale(1.3); background: #10b981; } .port.editing-active { background: #10b981 !important; } body.is-connecting .port:not(.active-port) { display: none !important; } body.is-connecting .node:not(.source-node) .node-header { cursor: crosshair !important; outline: 1px dashed #10b981; } body.is-connecting.allow-body-pin .node:not(.source-node), body.is-connecting.allow-body-pin .node:not(.source-node) * { cursor: crosshair !important; } body.is-connecting.allow-body-pin .node:not(.source-node) { outline: 2px dashed #10b981 !important; } body.link-tool-active:not(.allow-body-pin) .node .node-header, body.link-tool-active.allow-body-pin .node, body.link-tool-active .sticker { cursor: crosshair !important; outline: 2px dashed #38bdf8 !important; } body.link-tool-active.allow-body-pin .node * { cursor: crosshair !important; }
-  .node-content { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 8px; outline: none; user-select: text; cursor: text; overflow-y: auto; }
+  .node-content { padding: 10px; flex: 1; display: flex; flex-direction: column; gap: 8px; outline: none; user-select: text; cursor: text; overflow-y: auto; overflow-x: hidden; word-break: break-word; }
   .node-content img { max-width: 100%; border-radius: 4px; pointer-events: none; }
   /* Навигационные маркеры на холсте */
   .map-marker { position: absolute; width: 34px; height: 34px; transform: translate(-50%, -50%); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 45; transition: box-shadow 0.2s, transform 0.15s; }
@@ -154,14 +154,16 @@
     scrollbar-width: thin;
     scrollbar-color: var(--sb-thumb) transparent;
   }
-  .node-content::-webkit-scrollbar { width: 5px; height: 5px; }
-  .node-content::-webkit-scrollbar-track { background: transparent; }
-  .node-content::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 99px; }
-  .node-content::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); }
+  .node:not(.selected) .node-content { scrollbar-width: none; }
+  .node:not(.selected) .node-content::-webkit-scrollbar { display: none; }
+  .node.selected .node-content::-webkit-scrollbar { width: 5px; height: 5px; }
+  .node.selected .node-content::-webkit-scrollbar-track { background: transparent; }
+  .node.selected .node-content::-webkit-scrollbar-thumb { background: var(--sb-thumb); border-radius: 99px; }
+  .node.selected .node-content::-webkit-scrollbar-thumb:hover { background: var(--sb-thumb-hover); }
   body.hide-node-scroll .node-content { scrollbar-width: none; }
   body.hide-node-scroll .node-content::-webkit-scrollbar { display: none; }
   #viewport { touch-action: none; }
-  .node-touch-resize { display: none; position: absolute; right: 0; bottom: 0; width: 22px; height: 22px; cursor: nwse-resize; z-index: 12; background: linear-gradient(135deg, transparent 50%, rgba(255,255,255,0.45) 50%); border-bottom-right-radius: 6px; }
+  .node-touch-resize { display: block; position: absolute; right: 0; bottom: 0; width: 18px; height: 18px; cursor: nwse-resize; z-index: 12; background: linear-gradient(135deg, transparent 52%, rgba(255,255,255,0.35) 52%); border-bottom-right-radius: 6px; opacity: 0.45; transition: opacity 0.15s; } .node-touch-resize:hover, .node-touch-resize:active, body.is-touch .node-touch-resize { opacity: 1; }
   body.is-touch .node-touch-resize { display: block; }
   #hand-mode-btn { position: fixed; bottom: 22px; right: 20px; z-index: 180; width: 50px; height: 50px; border-radius: 50%; background: #10b981; color: #fff; border: 2px solid transparent; font-size: 22px; display: none; align-items: center; justify-content: center; box-shadow: 0 6px 20px rgba(0,0,0,0.55); padding: 0; transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s; }
   #hand-mode-btn.active-mode { border-color: #ffffff; outline: 2px solid #ffffff; box-shadow: 0 0 16px rgba(255,255,255,0.75); transform: scale(1.07); }
@@ -203,7 +205,8 @@
   .conf-inp:focus { border-color: #3b82f6; }
   .conf-user-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 5px 7px; background: rgba(255,255,255,0.04); border-radius: 6px; font-size: 12px; }
   .conf-snap-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 4px 7px; background: rgba(255,255,255,0.03); border-radius: 5px; font-size: 11px; }
-  #settings-modal { display: none; flex-direction: column; }
+  #settings-modal { display: none; flex-direction: column; max-height: calc(100vh - 80px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  #settings-modal::-webkit-scrollbar { display: none; }
   .opt-group { display: flex; flex-direction: column; gap: 6px; order: 0; transition: order 0.2s; }
   .opt-group.has-active-slider { order: 5; background: rgba(255,255,255,0.03); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(59,130,246,0.28); }
   #cloud-sync-box { order: 10; }
@@ -217,6 +220,15 @@
   .god-eggs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .god-egg-btn { background: #2b2b36; border: 1px solid #4b5563; color: #fff; font-size: 11px; padding: 6px 4px; border-radius: 6px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .god-egg-btn:hover { background: #d97706; border-color: #fbbf24; }
+  #flappy-canvas { max-width: 90vw; max-height: 68vh; }
+  @media (max-width: 768px) {
+    #mines-grid { grid-template-columns: repeat(9, min(33px, 9.1vw)) !important; gap: 2px !important; }
+    #mines-grid button { width: min(33px, 9.1vw) !important; height: min(33px, 9.1vw) !important; font-size: 13px !important; }
+  }
+  body.free-node-size .node { min-width: 38px !important; min-height: 24px !important; }
+  .node-reset-size { display: none; width: 15px; height: 15px; align-items: center; justify-content: center; cursor: pointer; opacity: 0.24; color: #ffffff; transition: opacity 0.18s, transform 0.18s; margin-left: auto; margin-right: 6px; flex-shrink: 0; }
+  body.show-node-reset .node.selected .node-reset-size { display: flex; }
+  .node-reset-size:hover { opacity: 0.92; transform: scale(1.15); filter: drop-shadow(0 0 4px rgba(255,255,255,0.65)); }
 </style>
 </head>
 <body>
@@ -229,11 +241,7 @@
     <button id="add-sticker-btn" style="background:#059669;">+ Sticker</button>
     <button id="draw-btn" style="background:#d97706;">✏️</button>
     <button id="erase-btn" style="background:#78716c;">🧹</button>
-    <label><span data-i18n="bg">Bg:</span> <input type="color" id="bg-color" value="#1e1e24"></label>
-    <label><span data-i18n="node">Node:</span> <input type="color" id="node-bg" value="#2b2b36"></label>
-    <label><span data-i18n="border">Border:</span> <input type="color" id="node-border" value="#ef4444"></label>
-    <label><span data-i18n="text">Text:</span> <input type="color" id="node-text" value="#ffffff"></label>
-    <label><span data-i18n="line">Line:</span> <input type="color" id="line-color" value="#ef4444"></label>
+
     <select id="line-style" style="padding:4px; border-radius:4px;"><option value="thread" data-i18n="thread">Thread</option><option value="chain" data-i18n="chain">Chain</option></select><button id="link-tool-btn" style="background:#991b1b;" title="Connect any two points">🧵</button>
     <button id="live-board-btn" style="background:#b91c1c;" title="Live Board">📌</button>
     <input type="color" id="global-pin-color" value="#ef4444" style="display:none;" title="Pin Color">
@@ -245,7 +253,7 @@
     <input type="file" id="import-upload" accept=".json" style="display:none">
     <button id="import-btn" style="background:#6366f1;">📂 Load</button>
     <button id="clear-btn" style="background:#dc2626;">Clear</button>
-    <button id="snake-btn" style="background:#10b981;">🐍</button>
+    <button id="snake-btn" style="background:#10b981;" title="Mini-games">🎮</button>
     <button id="gravity-btn" style="background:#e11d48;">💥</button>
     <button id="conf-btn" style="background:#475569;" title="Conference">📋</button><button id="creator-btn" title="Creator Panel">👑</button><button id="settings-btn" style="background:#4b5563;">⚙️</button>
   </div>
@@ -255,6 +263,29 @@
   
     <label class="settings-row" id="touch-hand-opt-row" style="display:none;"><span data-i18n="handBtnOptLabel">Кнопка «Палец» (двигать холст)</span><input type="checkbox" id="chk-hand-btn"></label>
   <label class="settings-row"><span data-i18n="physLabel">Живая физика ниток</span><input type="checkbox" id="chk-physics" checked></label>
+    <button type="button" id="toggle-boards-btn" style="background:#0284c7; width:100%; padding:8px; order:7;">🗂️ Доска 1</button>
+  <div id="boards-panel" style="display:none; flex-direction:column; gap:6px; padding:9px; background:rgba(0,0,0,0.32); border-radius:8px; border:1px solid #0284c7; order:7;">
+    <button type="button" id="add-board-slot-btn" style="background:#10b981; width:100%; padding:6px; font-size:15px;">+</button>
+    <div id="boards-slots-list" style="display:flex; flex-direction:column; gap:5px; max-height:170px; overflow-y:auto;"></div>
+  </div>
+  <button type="button" id="toggle-customizer-btn" style="width:100%; padding:8px; order:8; transition:background 0.25s, border-color 0.25s, color 0.25s;" data-i18n="customizerBtn">🎨 Кастомизация</button>
+  <div id="customizer-panel" style="display:none; flex-direction:column; gap:8px; padding:10px; background:rgba(0,0,0,0.32); border-radius:8px; border:1px solid #6366f1; order:8;">
+    <div style="display:flex; justify-content:space-between; font-size:11px; color:#a5b4fc;"><span data-i18n="themeSelectLbl">Стиль оформления доски:</span><span id="themes-count-badge" style="color:#fbbf24; font-weight:bold;">2 / 5</span></div>
+    <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; background:#181820; padding:5px 8px; border-radius:7px; border:1px solid #444;">
+      <button type="button" class="step-btn" id="theme-prev-btn">◀</button>
+      <span id="theme-current-name" style="font-weight:bold; font-size:13px; color:#fff; text-align:center; flex:1;">Стандартный</span>
+      <button type="button" class="step-btn" id="theme-next-btn">▶</button>
+    </div>
+    <div id="custom-colors-grid" style="display:none; grid-template-columns:1fr 1fr; gap:6px; margin-top:2px;">
+      <label class="si-col-item"><span data-i18n="bg">Фон:</span> <input type="color" id="bg-color" value="#1e1e24"></label>
+      <label class="si-col-item"><span data-i18n="node">Нод:</span> <input type="color" id="node-bg" value="#2b2b36"></label>
+      <label class="si-col-item"><span data-i18n="border">Обводка:</span> <input type="color" id="node-border" value="#ef4444"></label>
+      <label class="si-col-item"><span data-i18n="text">Текст:</span> <input type="color" id="node-text" value="#ffffff"></label>
+      <label class="si-col-item" style="grid-column:span 2;"><span data-i18n="line">Нить:</span> <input type="color" id="line-color" value="#ef4444"></label>
+    </div>
+  </div>
+  <label class="settings-row"><span data-i18n="freeNodeSizeLabel">Свободный размер нодов (без лимитов)</span><input type="checkbox" id="chk-free-node-size"></label>
+  <label class="settings-row"><span data-i18n="nodeResetBtnLabel">Кнопка сброса размера нода</span><input type="checkbox" id="chk-node-reset-btn"></label>
   <div class="opt-group" id="grp-smooth-zoom"><label class="settings-row"><span data-i18n="smoothZoomLabel">Плавный зум</span><input type="checkbox" id="chk-smooth-zoom" checked></label>
   <div id="smooth-zoom-box" style="display:flex; flex-direction:column; gap:6px; padding:6px 10px; background:rgba(0,0,0,0.25); border-radius:6px; border:1px solid #3f3f4e;">
     <div style="font-size:12px; color:#ccc;"><span data-i18n="smoothZoomText">Плавность зума:</span> <b id="smooth-zoom-val">30</b>%</div>
@@ -287,7 +318,10 @@
       <button type="button" id="btn-login-github" style="background:#24292f; color:#ffffff; border:1px solid #555; padding:7px; display:flex; align-items:center; justify-content:center; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="#ffffff" style="flex-shrink:0;"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14 0 1.55-.01 2.79-.01 3.17 0 .31.21.67.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg><span>Войти через GitHub</span></button>
     </div>
     <div id="auth-logged-in" style="display:none; flex-direction:column; gap:6px;">
-      <div id="auth-user-info" style="font-size:12px; color:#34d399; word-break:break-all;"></div>
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+        <div id="auth-user-info" style="font-size:12px; color:#34d399; word-break:break-all; font-weight:bold;"></div>
+        <button type="button" id="btn-edit-profile" style="background:#4b5563; padding:3px 7px; font-size:11px;" title="Edit Profile">✏️</button>
+      </div>
       <div id="cloud-sync-status" style="font-size:11px; color:#9ca3af;">Готово</div>
       <div style="display:flex; gap:6px;">
         <button type="button" id="btn-cloud-force-save" style="background:#10b981; flex:1; font-size:11px;">⬆ Сохранить</button>
@@ -386,7 +420,7 @@
     </div>
   </div>
 </div>
-<canvas id="snow-canvas"></canvas><div id="ee-toast"></div><button type="button" id="hand-mode-btn" >👆</button><div id="watermark">by KOLASKA2000</div>
+<canvas id="space-stars-canvas" style="position:fixed;inset:0;z-index:1;pointer-events:none;display:none;"></canvas><canvas id="snow-canvas"></canvas><div id="ee-toast"></div><button type="button" id="hand-mode-btn" >👆</button><div id="watermark">by KOLASKA2000</div>
 <div id="conf-modal">
   <div class="conf-head"><span id="conf-modal-title">📋 Конференция</span><span id="conf-close" style="cursor:pointer; font-size:18px; padding:0 4px;">×</span></div>
   <div id="conf-need-auth" class="conf-card" style="display:none; text-align:center;">
@@ -431,9 +465,10 @@
         <span style="font-family:monospace; font-weight:bold; color:#93c5fd;" id="conf-cur-code"></span>
         <span id="conf-role-badge" style="font-size:11px; padding:2px 7px; border-radius:99px; background:#374151;"></span>
       </div>
-      <div style="display:flex; gap:6px;">
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
         <button type="button" id="conf-copy-active-link" style="flex:1; background:#8b5cf6; font-size:11px;" data-i18n="confCopyLink">🔗 Скопировать ссылку</button>
         <button type="button" id="conf-back-personal" style="background:#4b5563; font-size:11px;" data-i18n="personalBoardTab">🏠 Личная доска</button>
+        <button type="button" id="conf-exit-room-btn" style="background:#dc2626; font-size:11px;" data-i18n="confExitRoomBtn">🚪 Выйти</button>
       </div>
     </div>
     <div id="conf-admin-box" class="conf-card" style="display:none; border-color:#d97706;">
@@ -448,6 +483,7 @@
         <input type="file" id="conf-merge-json-inp" accept=".json" style="display:none;">
         <button type="button" id="conf-import-json" style="flex:1; background:#6366f1; font-size:11px;" data-i18n="confMergeJson">📂 Вставить .json</button>
       </div>
+      <button type="button" id="conf-unban-all-btn" style="display:none; background:#059669; font-size:11px; padding:5px 8px;">🔓 Снять все баны</button>
       <div style="font-size:11px; color:#9ca3af; margin-top:2px;" data-i18n="confHistoryLbl">Откат сохранений:</div>
       <div id="conf-snapshots-list" style="display:flex; flex-direction:column; gap:4px; max-height:115px; overflow-y:auto;"></div>
     </div>
@@ -465,7 +501,7 @@
   </div>
   <div class="conf-card">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-      <span style="font-weight:bold; color:#fbbf24; font-size:12px;" data-i18n="godEggsTitle">✨ Пульт пасхалок (23)</span>
+      <span style="font-weight:bold; color:#fbbf24; font-size:12px;" data-i18n="godEggsTitle">✨ Пульт пасхалок (24)</span>
       <label class="settings-row" style="font-size:11px;"><span data-i18n="godAllConfChk">👥 Для всех в конференции</span><input type="checkbox" id="god-all-conf-chk"></label>
     </div>
     <div class="god-eggs-grid" id="god-main-eggs"></div>
@@ -488,6 +524,81 @@
     <div id="god-vip-active-list" style="display:flex; flex-direction:column; gap:4px; margin-top:2px;"></div>
   </div>
 </div>
+<div id="games-dropdown" style="position:fixed; top:60px; z-index:260; background:rgba(28,28,36,0.97); border:1px solid #10b981; border-radius:10px; padding:8px; display:none; flex-direction:column; gap:6px; min-width:165px; box-shadow:0 8px 25px rgba(0,0,0,0.7);">
+  <button type="button" id="launch-snake-game" style="background:#10b981; text-align:left; padding:7px 10px;">🐍 Змейка</button>
+  <button type="button" id="launch-mines-game" style="background:#3b82f6; text-align:left; padding:7px 10px;">💣 Сапёр</button>
+  <button type="button" id="launch-flappy-game" style="background:#f59e0b; text-align:left; padding:7px 10px;">🐦 Flappy Kolaska</button>
+</div>
+<div id="mines-overlay" style="position:fixed; inset:0; z-index:510; display:none; flex-direction:column; align-items:center; justify-content:center; background:rgba(0,0,0,0.65); gap:10px;">
+  <div style="background:#1e1e26; border:2px solid #3b82f6; border-radius:12px; padding:14px; display:flex; flex-direction:column; align-items:center; gap:10px; box-shadow:0 12px 35px rgba(0,0,0,0.8);">
+    <div style="display:flex; justify-content:space-between; align-items:center; width:100%; color:#fff; font-weight:bold; font-size:14px;">
+      <span id="mines-hud">💣 10</span>
+      <div style="display:flex; gap:6px;">
+        <button type="button" id="mines-flag-mode" style="background:#4b5563; padding:4px 8px; font-size:12px;">🚩</button>
+        <button type="button" id="mines-restart-btn" style="background:#3b82f6; padding:4px 8px; font-size:12px;">🔄</button>
+        <button type="button" id="mines-close-btn" style="background:#dc2626; padding:4px 8px; font-size:12px;">✖</button>
+      </div>
+    </div>
+    <div id="mines-grid" style="display:grid; grid-template-columns:repeat(9, 32px); gap:3px; user-select:none;"></div>
+  </div>
+</div>
+<div id="flappy-overlay" style="position:fixed; inset:0; z-index:510; display:none; flex-direction:column; align-items:center; justify-content:center; background:rgba(0,0,0,0.65); gap:10px;">
+  <div style="display:flex; align-items:center; gap:14px; color:#fff; font-family:monospace; font-size:18px; font-weight:bold;">
+    <span id="flappy-hud">🐦 0</span>
+    <button type="button" id="flappy-close-btn" style="background:#dc2626; padding:5px 10px;">✖</button>
+  </div>
+  <canvas id="flappy-canvas" width="340" height="460" style="border:2px solid #f59e0b; border-radius:10px; background:#181820; cursor:pointer; touch-action:manipulation;"></canvas>
+</div>
+<div id="profile-setup-modal" style="position:fixed; inset:0; z-index:600; background:rgba(0,0,0,0.78); display:none; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#1e1e26; border:2px solid #3b82f6; border-radius:14px; padding:18px; width:min(360px, 100%); color:#fff; display:flex; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,0.85);">
+    <div style="display:flex; justify-content:space-between; align-items:center; font-weight:bold; font-size:15px;">
+      <span id="prof-modal-title">🪪 Настройка профиля</span>
+      <span id="prof-modal-close" style="cursor:pointer; font-size:18px; display:none;">×</span>
+    </div>
+    <div style="font-size:11px; color:#9ca3af;" data-i18n="profNickHint">Отображаемый ник (на любом языке):</div>
+    <input type="text" id="prof-nick-inp" class="conf-inp" maxlength="24" placeholder="Например: Максим / 马塞尔">
+    <div style="font-size:11px; color:#9ca3af;" data-i18n="profHandleHint">Уникальный @айди (латиница, цифры, _):</div>
+    <div style="display:flex; align-items:center; background:#18181f; border:1px solid #555; border-radius:6px; padding-left:9px;">
+      <span style="color:#60a5fa; font-weight:bold;">@</span>
+      <input type="text" id="prof-handle-inp" style="flex:1; background:transparent; border:none; color:#fff; padding:7px 8px; font-size:12px; outline:none;" maxlength="20" placeholder="kolaska_pro">
+    </div>
+    <div id="prof-err-msg" style="color:#f87171; font-size:12px; display:none;"></div>
+    <button type="button" id="prof-save-btn" style="background:#10b981; padding:9px; font-size:13px;" data-i18n="profSaveBtn">✓ Сохранить профиль</button>
+  </div>
+</div>
+<div id="create-board-modal" style="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:560; background:#1e1e26; border:2px solid #ef4444; border-radius:14px; padding:18px; width:min(360px, calc(100vw - 24px)); color:#fff; display:none; flex-direction:column; gap:10px; box-shadow:0 20px 50px rgba(0,0,0,0.88);">
+  <div class="conf-head"><span data-i18n="newBoardTitle">✨ Создать новую доску</span><span id="cb-close" style="cursor:pointer; font-size:18px; padding:0 4px;">×</span></div>
+  <div style="font-size:11px; color:#9ca3af;" data-i18n="newBoardNameLbl">Название слоя:</div>
+  <div style="display:flex; gap:6px; position:relative;">
+    <input type="text" id="cb-name-inp" class="conf-inp" maxlength="24" placeholder="Например: Идеи 🚀">
+    <button type="button" id="cb-emoji-btn" style="background:#374151; padding:6px 10px; font-size:15px;">😊</button>
+  </div>
+  <div id="cb-emoji-pop" style="display:none; grid-template-columns:repeat(6, 1fr); gap:4px; background:#14141b; border:1px solid #4b5563; border-radius:8px; padding:6px;"></div>
+  <div class="si-colors">
+    <label class="si-col-item"><span data-i18n="cbGrad1">Градиент 1</span><input type="color" id="cb-c1" value="#2b2b36"></label>
+    <label class="si-col-item"><span data-i18n="cbGrad2">Градиент 2</span><input type="color" id="cb-c2" value="#ef4444"></label>
+    <label class="si-col-item"><span data-i18n="cbBord1">Обводка 1</span><input type="color" id="cb-b1" value="#ef4444"></label>
+    <label class="si-col-item"><span data-i18n="cbBord2">Обводка 2</span><input type="color" id="cb-b2" value="#3b82f6"></label>
+  </div>
+  <div id="cb-preview-box" style="padding:8px 12px; border-radius:8px; text-align:center; font-weight:bold; font-size:13px;">Предпросмотр слоя</div>
+  <button type="button" id="cb-create-ok" style="padding:9px; font-size:13px;" data-i18n="cbCreateOkBtn">✓ Создать доску</button>
+</div>
+
+<div id="del-board-modal" style="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:570; background:#1e1e26; border:2px solid #ef4444; border-radius:14px; padding:18px; width:min(340px, calc(100vw - 24px)); color:#fff; display:none; flex-direction:column; gap:12px; box-shadow:0 20px 55px rgba(0,0,0,0.9); text-align:center;">
+  <div style="font-size:15px; font-weight:bold;" data-i18n="delBoardTitle">⚠️ Удаление доски</div>
+  <div id="del-board-msg" style="font-size:13px; color:#e5e7eb;"></div>
+  <div style="display:flex; gap:8px;">
+    <button type="button" id="del-board-cancel" style="flex:1; background:#4b5563; padding:8px;" data-i18n="cancelBtn">Отмена</button>
+    <button type="button" id="del-board-confirm" disabled style="flex:1; background:#dc2626; padding:8px; opacity:0.5; cursor:not-allowed;">ОК (3)</button>
+  </div>
+</div>
+<div id="secret11-modal" style="position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); z-index:998; background:rgba(20,20,28,0.98); border:2px solid #a855f7; border-radius:16px; padding:22px 20px; width:min(380px, calc(100vw - 24px)); color:#fff; text-align:center; display:none; flex-direction:column; gap:14px; box-shadow:0 20px 60px rgba(0,0,0,0.92);">
+  <div id="s11-question" style="font-size:16px; font-weight:bold; color:#e9d5ff;">Ты правда хочешь ещё досок?</div>
+  <div style="display:flex; gap:10px;">
+    <button type="button" id="s11-yes-btn" style="flex:1; background:linear-gradient(135deg,#10b981,#059669); padding:10px; font-size:14px;">Yes, yeah</button>
+    <button type="button" id="s11-no-btn" style="flex:1; background:linear-gradient(135deg,#ef4444,#dc2626); padding:10px; font-size:14px;">NO PLEASE</button>
+  </div>
+</div>
 <div id="snake-overlay"><div id="snake-hud"></div><canvas id="snake-canvas" width="400" height="400"></canvas><div id="snake-dpad"><div></div><button type="button" class="dpad-btn" id="dpad-up">▲</button><div></div><button type="button" class="dpad-btn" id="dpad-left">◀</button><button type="button" class="dpad-btn" id="dpad-exit">✖</button><button type="button" class="dpad-btn" id="dpad-right">▶</button><div></div><button type="button" class="dpad-btn" id="dpad-down">▼</button><div></div></div></div>
 <div id="viewport"><div id="world"><svg id="drawings"></svg><svg id="connections"></svg><div id="remote-cursors"></div></div></div>
 <script>
@@ -507,7 +618,7 @@
       req.onerror = () => res(false);
     });
   }
-  function idbGet() {
+  function idbGet() { if (location.protocol === "file:") { try { const ls = localStorage.getItem(STORAGE_KEY); if (ls) return Promise.resolve(ls); } catch {} }
     return new Promise((res) => {
       const req = indexedDB.open(DB_NAME, 1);
       req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
@@ -521,7 +632,13 @@
     });
   }
 
-  const isRu = navigator.language && navigator.language.toLowerCase().startsWith('ru');
+    window._capturedConsoleLogs = new Array();
+  const _pushErrLog = (msg) => { window._capturedConsoleLogs.push('[' + new Date().toLocaleTimeString() + '] ' + String(msg).slice(0, 240)); if (window._capturedConsoleLogs.length > 15) window._capturedConsoleLogs.shift(); };
+  window.addEventListener('error', (e) => _pushErrLog(e.message + ' (line ' + e.lineno + ')'));
+  window.addEventListener('unhandledrejection', (e) => _pushErrLog('Promise: ' + (e.reason && e.reason.message ? e.reason.message : e.reason)));
+  const _origConsoleErr = console.error;
+  console.error = function(...args) { _pushErrLog(args.join(' ')); _origConsoleErr.apply(console, args); };
+const isRu = navigator.language && navigator.language.toLowerCase().startsWith('ru');
   const T = isRu ? {
     title: 'Моя доска идей', addNode: '+ Нод', addFText: '+ Текст', addSticker: '+ Картинка',
     bg: 'Фон:', node: 'Нод:', border: 'Обводка:', text: 'Текст:', line: 'Нить:',
@@ -532,8 +649,8 @@
     note: 'Текст', selectFirst: 'Сначала кликните на нужный нод!',
     badFile: 'Не удалось прочитать файл резервной копии.',
     confirmClear: 'Удалить всё и очистить доску?', filePrefix: 'доска-идей',
-    gameOver: 'Игра окончена! Счёт: ', handBtnOptLabel: 'Кнопка «Палец» (двигать холст)', handBtnTitle: 'Режим руки (двигать только холст)', creatorModeLbl: '👑 Режим Создателя', creatorPanelTitle: '👑 Панель Создателя', godRegLbl: 'Зарегистрировано', godOnlineLbl: 'Онлайн сейчас', godEggsTitle: '✨ Пульт пасхалок (23)', godAllConfChk: '👥 Для всех в конференции', godTargetTitle: '🎯 Применить к конкретному человеку в комнате:', godVipTitle: '💎 Выдать VIP участнику конференции', godVipTempChk: '⏱️ Выдать на время', godDaysLbl: 'Дни', godHoursLbl: 'Часы', godMinsLbl: 'Минуты', godVipGiveBtn: '💎 Выдать VIP', godVipGiveBtn: '💎 Выдать VIP', cloudOptTitle: '☁️ Облако (необязательно)', personalBoardTab: '🏠 Личная доска', confBoardTab: '👥 Конференция', confNeedLogin: 'Для создания или входа в конференцию войдите в аккаунт Google или GitHub.', confGoLogin: 'Войти в аккаунт', confCreateBtn: '+ Создать', confJoinBtn: '🔗 Присоединиться', confCodeLbl: '9-значный код комнаты:', confLinkLbl: 'Ссылка-приглашение:', confSetPassChk: 'Задать пароль', confSeedChk: 'Перенести текущие объекты с доски', confStartBtn: '🚀 Запустить конференцию', confEnterCodeLbl: 'Введите 9-значный код или ссылку:', confPassReq: '🔒 Эта конференция защищена паролем:', confConnectBtn: 'Войти на доску', confCopyLink: '🔗 Скопировать ссылку', confAdminTitle: '👑 Панель администратора', confHideSnakeLbl: '🐍 Убрать змейку у всех участников', confSavePassBtn: 'Пароль', confMergeMine: '📥 Вставить со своей доски', confMergeJson: '📂 Вставить .json', confHistoryLbl: 'Откат сохранений:', confMembersLbl: 'Участники онлайн:', physLabel: 'Живая физика ниток', smoothZoomLabel: 'Плавный зум', smoothZoomText: 'Плавность зума:', dblClickLabel: 'Создавать нод двойным кликом', nodeAlphaOptLabel: 'Прозрачность текста в нодах', hideScrollLabel: 'Скрывать скроллбар (листать колёсиком)', siFontSize: 'Размер текста:', siImgScale: 'Размер картинок:', siTextStroke: 'Обводка текста', siColText: 'Текст', siColStroke: 'Обводка', siColBg: 'Фон', siColHeader: 'Козырёк/Рамка', siContentAlpha: 'Прозрачность:', siOpacity: 'Прозрачность:', siHue: 'Тон (оттенок):', siUseBg: 'Фон позади текста', siBgColor: 'Цвет фона:', siBgAlpha: 'Прозрачность фона:', dragTiltLabel: 'Покачивание при перетаскивании', tiltForceText: 'Сила покачивания:', edgePanLabel: 'Сдвиг камеры у краёв экрана', edgePushText: 'Скорость сдвига:',
-    headerPinLabel: 'Цеплять только за шапку нода', drawTopLabel: 'Рисунки поверх нодов', ctxMenuAllLabel: 'Системное меню ПКМ везде',
+    gameOver: 'Игра окончена! Счёт: ', handBtnOptLabel: 'Кнопка «Палец» (двигать холст)', handBtnTitle: 'Режим руки (двигать только холст)', creatorModeLbl: '👑 Режим Создателя', creatorPanelTitle: '👑 Панель Создателя', godRegLbl: 'Зарегистрировано', godOnlineLbl: 'Онлайн сейчас', godEggsTitle: '✨ Пульт пасхалок (24)', godAllConfChk: '👥 Для всех в конференции', godTargetTitle: '🎯 Применить к конкретному человеку в комнате:', godVipTitle: '💎 Выдать VIP участнику конференции', godVipTempChk: '⏱️ Выдать на время', godDaysLbl: 'Дни', godHoursLbl: 'Часы', godMinsLbl: 'Минуты', godVipGiveBtn: '💎 Выдать VIP', godVipGiveBtn: '💎 Выдать VIP', cloudOptTitle: '☁️ Облако (необязательно)', personalBoardTab: '🏠 Личная доска', confBoardTab: '👥 Конференция', confNeedLogin: 'Для создания или входа в конференцию войдите в аккаунт Google или GitHub.', confGoLogin: 'Войти в аккаунт', confCreateBtn: '+ Создать', confJoinBtn: '🔗 Присоединиться', confCodeLbl: '9-значный код комнаты:', confLinkLbl: 'Ссылка-приглашение:', confSetPassChk: 'Задать пароль', confSeedChk: 'Перенести текущие объекты с доски', confStartBtn: '🚀 Запустить конференцию', confEnterCodeLbl: 'Введите 9-значный код или ссылку:', confPassReq: '🔒 Эта конференция защищена паролем:', confConnectBtn: 'Войти на доску', confCopyLink: '🔗 Скопировать ссылку', confExitRoomBtn: '🚪 Выйти', confAdminTitle: '👑 Панель администратора', confHideSnakeLbl: '🐍 Убрать змейку у всех участников', confSavePassBtn: 'Пароль', confMergeMine: '📥 Вставить со своей доски', confMergeJson: '📂 Вставить .json', confHistoryLbl: 'Откат сохранений:', confMembersLbl: 'Участники онлайн:', physLabel: 'Живая физика ниток', smoothZoomLabel: 'Плавный зум', smoothZoomText: 'Плавность зума:', dblClickLabel: 'Создавать нод двойным кликом', nodeAlphaOptLabel: 'Прозрачность текста в нодах', hideScrollLabel: 'Скрывать скроллбар (листать колёсиком)', siFontSize: 'Размер текста:', siImgScale: 'Размер картинок:', siTextStroke: 'Обводка текста', siColText: 'Текст', siColStroke: 'Обводка', siColBg: 'Фон', siColHeader: 'Козырёк/Рамка', siContentAlpha: 'Прозрачность:', siOpacity: 'Прозрачность:', siHue: 'Тон (оттенок):', siUseBg: 'Фон позади текста', siBgColor: 'Цвет фона:', siBgAlpha: 'Прозрачность фона:', dragTiltLabel: 'Покачивание при перетаскивании', tiltForceText: 'Сила покачивания:', edgePanLabel: 'Сдвиг камеры у краёв экрана', edgePushText: 'Скорость сдвига:',
+    headerPinLabel: 'Цеплять только за шапку нода', drawTopLabel: 'Рисунки поверх нодов', ctxMenuAllLabel: 'Системное меню ПКМ везде', freeNodeSizeLabel: 'Свободный размер нодов (без лимитов)', nodeResetBtnLabel: 'Кнопка сброса размера нода', customizerBtn: '🎨 Кастомизация', boardWord: 'Доска', newBoardTitle: '✨ Создать новую доску', newBoardNameLbl: 'Название слоя:', cbGrad1: 'Градиент 1', cbGrad2: 'Градиент 2', cbBord1: 'Обводка 1', cbBord2: 'Обводка 2', cbCreateOkBtn: '✓ Создать доску', delBoardTitle: '⚠️ Удаление доски', cancelBtn: 'Отмена', delBoardConfirm: 'Удалить эту доску?', themeSelectLbl: 'Стиль оформления доски:', resetColorsBtn: '🎨 Сбросить цвета по умолчанию',
     autoJsonLabel: 'Автосохранение в .json', intervalText: 'Каждые:', minText: 'мин.', clickToPlace: 'Нажмите на экран для добавления маркера', showMkNames: 'Названия маркеров', showMkCircles: 'Кружки маркеров', mkInner: 'Внутр. ось', mkOuter: 'Внешн. ось', mkBg: 'Фон', mkText: 'Текст', mkAlpha: 'Прозрачность:', confirmDelMk: 'Точно удалить этот маркер?'
   } : {
     title: 'Idea Board', addNode: '+ Node', addFText: '+ Text', addSticker: '+ Sticker',
@@ -545,8 +662,8 @@
     note: 'Text', selectFirst: 'Click a node first!',
     badFile: 'Failed to read backup file.',
     confirmClear: 'Delete everything and clear the board?', filePrefix: 'idea-board',
-    gameOver: 'Game Over! Score: ', handBtnOptLabel: 'Hand button (pan-only mode)', handBtnTitle: 'Hand mode (pan canvas only)', creatorModeLbl: '👑 Creator Mode', creatorPanelTitle: '👑 Creator Panel', godRegLbl: 'Registered Users', godOnlineLbl: 'Online Now', godEggsTitle: '✨ Easter Eggs Remote (23)', godAllConfChk: '👥 For everyone in conference', godTargetTitle: '🎯 Trigger on a specific person in room:', godVipTitle: '💎 Grant VIP to conference member', godVipTempChk: '⏱️ Grant temporarily', godDaysLbl: 'Days', godHoursLbl: 'Hours', godMinsLbl: 'Minutes', godVipGiveBtn: '💎 Grant VIP', godVipGiveBtn: '💎 Grant VIP', cloudOptTitle: '☁️ Cloud (optional)', personalBoardTab: '🏠 Personal Board', confBoardTab: '👥 Conference', confNeedLogin: 'Sign in with Google or GitHub to create or join a conference.', confGoLogin: 'Sign In', confCreateBtn: '+ Create', confJoinBtn: '🔗 Join', confCodeLbl: '9-character room code:', confLinkLbl: 'Invite link:', confSetPassChk: 'Set password', confSeedChk: 'Copy current board objects into room', confStartBtn: '🚀 Launch Conference', confEnterCodeLbl: 'Enter 9-character code or link:', confPassReq: '🔒 This conference is password-protected:', confConnectBtn: 'Join Board', confCopyLink: '🔗 Copy Invite Link', confAdminTitle: '👑 Admin Panel', confHideSnakeLbl: '🐍 Hide Snake from all participants', confSavePassBtn: 'Password', confMergeMine: '📥 Insert from my board', confMergeJson: '📂 Insert .json', confHistoryLbl: 'Rollback saves:', confMembersLbl: 'Online participants:', physLabel: 'Live rope physics', smoothZoomLabel: 'Smooth zoom', smoothZoomText: 'Zoom smoothness:', dblClickLabel: 'Double-click to add node', nodeAlphaOptLabel: 'Node text opacity option', hideScrollLabel: 'Hide scrollbar (wheel scroll)', siFontSize: 'Font size:', siImgScale: 'Image scale:', siTextStroke: 'Text outline', siColText: 'Text', siColStroke: 'Outline', siColBg: 'Background', siColHeader: 'Header/Border', siContentAlpha: 'Opacity:', siOpacity: 'Opacity:', siHue: 'Hue tone:', siUseBg: 'Text background', siBgColor: 'Bg color:', siBgAlpha: 'Bg opacity:', dragTiltLabel: 'Drag sway animation', tiltForceText: 'Sway strength:', edgePanLabel: 'Edge screen panning', edgePushText: 'Edge pan speed:',
-    headerPinLabel: 'Pin to node header only', drawTopLabel: 'Drawings above nodes', ctxMenuAllLabel: 'Browser right-click menu everywhere',
+    gameOver: 'Game Over! Score: ', handBtnOptLabel: 'Hand button (pan-only mode)', handBtnTitle: 'Hand mode (pan canvas only)', creatorModeLbl: '👑 Creator Mode', creatorPanelTitle: '👑 Creator Panel', godRegLbl: 'Registered Users', godOnlineLbl: 'Online Now', godEggsTitle: '✨ Easter Eggs Remote (24)', godAllConfChk: '👥 For everyone in conference', godTargetTitle: '🎯 Trigger on a specific person in room:', godVipTitle: '💎 Grant VIP to conference member', godVipTempChk: '⏱️ Grant temporarily', godDaysLbl: 'Days', godHoursLbl: 'Hours', godMinsLbl: 'Minutes', godVipGiveBtn: '💎 Grant VIP', godVipGiveBtn: '💎 Grant VIP', cloudOptTitle: '☁️ Cloud (optional)', personalBoardTab: '🏠 Personal Board', confBoardTab: '👥 Conference', confNeedLogin: 'Sign in with Google or GitHub to create or join a conference.', confGoLogin: 'Sign In', confCreateBtn: '+ Create', confJoinBtn: '🔗 Join', confCodeLbl: '9-character room code:', confLinkLbl: 'Invite link:', confSetPassChk: 'Set password', confSeedChk: 'Copy current board objects into room', confStartBtn: '🚀 Launch Conference', confEnterCodeLbl: 'Enter 9-character code or link:', confPassReq: '🔒 This conference is password-protected:', confConnectBtn: 'Join Board', confCopyLink: '🔗 Copy Invite Link', confExitRoomBtn: '🚪 Leave', confAdminTitle: '👑 Admin Panel', confHideSnakeLbl: '🐍 Hide Snake from all participants', confSavePassBtn: 'Password', confMergeMine: '📥 Insert from my board', confMergeJson: '📂 Insert .json', confHistoryLbl: 'Rollback saves:', confMembersLbl: 'Online participants:', physLabel: 'Live rope physics', smoothZoomLabel: 'Smooth zoom', smoothZoomText: 'Zoom smoothness:', dblClickLabel: 'Double-click to add node', nodeAlphaOptLabel: 'Node text opacity option', hideScrollLabel: 'Hide scrollbar (wheel scroll)', siFontSize: 'Font size:', siImgScale: 'Image scale:', siTextStroke: 'Text outline', siColText: 'Text', siColStroke: 'Outline', siColBg: 'Background', siColHeader: 'Header/Border', siContentAlpha: 'Opacity:', siOpacity: 'Opacity:', siHue: 'Hue tone:', siUseBg: 'Text background', siBgColor: 'Bg color:', siBgAlpha: 'Bg opacity:', dragTiltLabel: 'Drag sway animation', tiltForceText: 'Sway strength:', edgePanLabel: 'Edge screen panning', edgePushText: 'Edge pan speed:',
+    headerPinLabel: 'Pin to node header only', drawTopLabel: 'Drawings above nodes', ctxMenuAllLabel: 'Browser right-click menu everywhere', freeNodeSizeLabel: 'Free node size (no limits)', nodeResetBtnLabel: 'Node size reset button', customizerBtn: '🎨 Customization', boardWord: 'Board', newBoardTitle: '✨ Create New Board', newBoardNameLbl: 'Layer name:', cbGrad1: 'Gradient 1', cbGrad2: 'Gradient 2', cbBord1: 'Border 1', cbBord2: 'Border 2', cbCreateOkBtn: '✓ Create Board', delBoardTitle: '⚠️ Delete Board', cancelBtn: 'Cancel', delBoardConfirm: 'Delete this board?', themeSelectLbl: 'Board visual theme:', resetColorsBtn: '🎨 Reset default colors',
     autoJsonLabel: 'Auto-download .json', intervalText: 'Every:', minText: 'min', clickToPlace: 'Click on the board to place marker', showMkNames: 'Marker names', showMkCircles: 'Marker circles', mkInner: 'Inner ring', mkOuter: 'Outer ring', mkBg: 'Background', mkText: 'Text', mkAlpha: 'Opacity:', confirmDelMk: 'Are you sure you want to delete this marker?'
   };
 
@@ -1273,15 +1390,283 @@
     }, 5000);
   }
 
-  window.triggerEasterEggByName = function(cmdName) {
+  const _oldResetBtn = document.getElementById('reset-colors-btn'); if (_oldResetBtn) _oldResetBtn.onclick = () => {
+    document.body.style.backgroundColor = '#1e1e24';
+    document.getElementById('bg-color').value = '#1e1e24';
+    document.getElementById('node-bg').value = '#2b2b36';
+    document.getElementById('node-border').value = '#ef4444';
+    document.getElementById('node-text').value = '#ffffff';
+    document.getElementById('line-color').value = '#ef4444';
+    globalPinColor = '#ef4444'; globalPinInp.value = '#ef4444'; savedPinColors = {};
+    nodesMap.forEach(n => {
+      n.style.backgroundColor = '#2b2b36';
+      n.style.borderColor = '#ef4444';
+      n.style.color = '#ffffff';
+      n.dataset.headerColor = '#ef4444';
+      applyNodeVisuals(n);
+    });
+    links.forEach(l => { l.color = '#ef4444'; });
+    pinsMap.forEach(p => { p.color = '#ef4444'; if (p.el) p.el.style.setProperty('--pin-col', '#ef4444'); });
+    markDirty();
+  };
+
+  let matrixTriggerTimes = new Array(), activeMatrixLayers = 0, matrixBaseState = null;
+  function launchMatrixExperience(fromNode, fromAdmin = false) {
+    const now = Date.now();
+    matrixTriggerTimes.push(now);
+    matrixTriggerTimes = matrixTriggerTimes.filter(t => now - t <= 15000);
+
+    const isOverload = matrixTriggerTimes.length >= 5;
+    const lockForever = isOverload && fromNode && !fromAdmin;
+    if (isOverload) matrixTriggerTimes = new Array();
+
+    if (activeMatrixLayers === 0) {
+      const savedBg = document.body.style.backgroundColor || '#1e1e24';
+      const savedN = new Map(), savedL = new Map(), savedP = new Map();
+      nodesMap.forEach((n, id) => savedN.set(id, { bg: n.style.backgroundColor, border: n.style.borderColor, color: n.style.color, header: n.dataset.headerColor }));
+      links.forEach(l => savedL.set(l, l.color));
+      pinsMap.forEach((p, k) => savedP.set(k, p.color));
+      matrixBaseState = { savedBg, savedN, savedL, savedP, permanent: false };
+    }
+    if (lockForever && matrixBaseState) { matrixBaseState.permanent = true; if (window.unlockBoardTheme) window.unlockBoardTheme('cyber'); }
+    activeMatrixLayers++;
+
+    const isRedMode = !isOverload && (Math.random() < 0.10);
+    const applyTheme = (mode) => {
+      const bg = mode === 'red' ? '#120303' : '#050a05';
+      const nBg = mode === 'red' ? '#1f0707' : '#081408';
+      const col = mode === 'red' ? '#ef4444' : '#10b981';
+      const txt = mode === 'red' ? '#fca5a5' : '#34d399';
+      document.body.style.backgroundColor = bg;
+      document.getElementById('bg-color').value = bg;
+      nodesMap.forEach((n, idx) => {
+        const c = (mode === 'overload' && idx % 2 === 1) ? '#ef4444' : col;
+        const b = (mode === 'overload' && idx % 2 === 1) ? '#1f0707' : nBg;
+        const t = (mode === 'overload' && idx % 2 === 1) ? '#fca5a5' : txt;
+        n.style.backgroundColor = b; n.style.borderColor = c; n.style.color = t; n.dataset.headerColor = c; applyNodeVisuals(n);
+      });
+      links.forEach((l, i) => { l.color = (mode === 'overload' && i % 2 === 1) ? '#ef4444' : col; });
+      pinsMap.forEach(p => { p.color = col; if (p.el) p.el.style.setProperty('--pin-col', col); });
+    };
+
+    applyTheme(isOverload ? 'overload' : (isRedMode ? 'red' : 'green'));
+
+    const cnv = document.createElement('canvas');
+    cnv.style.cssText = 'position:fixed;inset:0;z-index:994;pointer-events:none;';
+    cnv.width = window.innerWidth; cnv.height = window.innerHeight;
+    document.body.appendChild(cnv);
+    const ctxM = cnv.getContext('2d');
+    const fontSize = 18;
+    const cols = Math.floor(cnv.width / fontSize) + 1;
+    const drops = Array.from({ length: cols }, () => Math.floor(Math.random() * -25));
+    const viruses = new Array('👾', '☣️', '🦠');
+    const t0 = Date.now();
+    let lastDraw = 0;
+
+    const animMatrix = (ts) => {
+      const elapsed = Date.now() - t0;
+      if (elapsed >= 5000) {
+        cnv.remove();
+        activeMatrixLayers = Math.max(0, activeMatrixLayers - 1);
+        if (isOverload) {
+          const flash = document.createElement('div');
+          flash.style.cssText = 'position:fixed;inset:0;z-index:9999;background:#ffffff;pointer-events:none;opacity:1;transition:opacity 0.75s ease-out;';
+          document.body.appendChild(flash);
+          requestAnimationFrame(() => { flash.style.opacity = '0'; });
+          setTimeout(() => flash.remove(), 800);
+          updateTransform();
+        }
+        if (activeMatrixLayers === 0 && matrixBaseState) {
+          const st = matrixBaseState;
+          matrixBaseState = null;
+          if (st.permanent) {
+            markDirty();
+          } else {
+            document.body.style.backgroundColor = st.savedBg;
+            document.getElementById('bg-color').value = rgbToHex(st.savedBg);
+            st.savedN.forEach((o, id) => {
+              const n = nodesMap.get(id);
+              if (n) { n.style.backgroundColor = o.bg; n.style.borderColor = o.border; n.style.color = o.color; n.dataset.headerColor = o.header; applyNodeVisuals(n); }
+            });
+            st.savedL.forEach((c, l) => { if (links.includes(l)) l.color = c; });
+            st.savedP.forEach((c, k) => { if (pinsMap.has(k)) { const p = pinsMap.get(k); p.color = c; if (p.el) p.el.style.setProperty('--pin-col', c); } });
+          }
+        }
+        return;
+      }
+
+      if (isOverload) {
+        const dx = (Math.random() - 0.5) * 18, dy = (Math.random() - 0.5) * 18;
+        world.style.transform = `translate(${pan.x + dx}px, ${pan.y + dy}px) scale(${scale})`;
+      }
+
+      if (ts - lastDraw > 45) {
+        lastDraw = ts;
+        ctxM.clearRect(0, 0, cnv.width, cnv.height);
+        ctxM.font = 'bold ' + fontSize + 'px monospace';
+        for (let i = 0; i < drops.length; i++) {
+          const y = drops[i] * fontSize;
+          if (y > 0) {
+            const useRed = isOverload ? (Math.random() < 0.5) : isRedMode;
+            const spawnVirus = useRed && (Math.random() < (isOverload ? 0.12 : 0.08));
+            if (spawnVirus) {
+              ctxM.fillStyle = '#ff2a2a';
+              ctxM.fillText(viruses[Math.floor(Math.random() * viruses.length)], i * fontSize - 2, y);
+            } else {
+              ctxM.fillStyle = useRed ? '#ff3b3b' : '#22c55e';
+              ctxM.fillText(Math.random() > 0.5 ? '1' : '0', i * fontSize, y);
+            }
+          }
+          if (y > cnv.height && Math.random() > 0.95) drops[i] = 0;
+          drops[i]++;
+        }
+      }
+      requestAnimationFrame(animMatrix);
+    };
+    requestAnimationFrame(animMatrix);
+  }
+
+  let moreLayersTimes = new Array();
+  function launchMoreLayersEgg(fromAdmin = false) {
+    const now = Date.now();
+    void fromAdmin;
+
+    const isInteractive10s = Math.random() < 0.01;
+    const duration = isInteractive10s ? 10000 : 5000;
+    const cnv = document.createElement('canvas');
+    cnv.style.cssText = 'position:fixed;inset:0;z-index:995;pointer-events:' + (isInteractive10s ? 'auto' : 'none') + ';';
+    cnv.width = window.innerWidth; cnv.height = window.innerHeight;
+    document.body.appendChild(cnv);
+    const ctxS = cnv.getContext('2d');
+
+    const count = isInteractive10s ? 44 : 55;
+    const bodies = Array.from({ length: count }, () => {
+      const r = 13 + Math.random() * 14;
+      const hue = Math.floor(Math.random() * 360);
+      return {
+        x: r + Math.random() * (cnv.width - r * 2),
+        y: -r - Math.random() * (isInteractive10s ? 350 : 520),
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: 1.5 + Math.random() * 3,
+        r: r,
+        isCircle: Math.random() > 0.5,
+        color: 'hsl(' + hue + ', 92%, 58%)',
+        border: 'hsl(' + hue + ', 100%, 80%)',
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.08
+      };
+    });
+
+    let grabbed = null, lastMx = 0, lastMy = 0;
+    if (isInteractive10s) {
+      const getPt = (e) => (e.touches && e.touches.length) ? e.touches.item(0) : e;
+      const onDown = (e) => {
+        const p = getPt(e);
+        for (let i = bodies.length - 1; i >= 0; i--) {
+          const b = bodies.at(i);
+          if (Math.hypot(p.clientX - b.x, p.clientY - b.y) <= b.r + 8) {
+            grabbed = b; lastMx = p.clientX; lastMy = p.clientY;
+            b.vx = 0; b.vy = 0;
+            if (e.cancelable) e.preventDefault();
+            break;
+          }
+        }
+      };
+      const onMove = (e) => {
+        if (!grabbed) return;
+        const p = getPt(e);
+        grabbed.vx = (p.clientX - lastMx) * 0.85;
+        grabbed.vy = (p.clientY - lastMy) * 0.85;
+        grabbed.x = p.clientX; grabbed.y = p.clientY;
+        lastMx = p.clientX; lastMy = p.clientY;
+        if (e.cancelable) e.preventDefault();
+      };
+      const onUp = () => { grabbed = null; };
+      cnv.addEventListener('mousedown', onDown);
+      cnv.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('mouseup', onUp);
+      window.addEventListener('touchend', onUp);
+    }
+
+    const t0 = Date.now();
+    const step = () => {
+      const elapsed = Date.now() - t0;
+      if (elapsed >= duration) { cnv.remove(); return; }
+      ctxS.clearRect(0, 0, cnv.width, cnv.height);
+
+      for (let i = 0; i < bodies.length; i++) {
+        const b = bodies.at(i);
+        if (b !== grabbed) {
+          b.vy += isInteractive10s ? 0.38 : 0.14;
+          b.vx *= isInteractive10s ? 0.985 : 0.995;
+          b.x += b.vx; b.y += b.vy;
+          b.rot += b.vrot;
+        }
+        if (isInteractive10s) {
+          if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.75; }
+          if (b.x + b.r > cnv.width) { b.x = cnv.width - b.r; b.vx = -Math.abs(b.vx) * 0.75; }
+          if (b.y + b.r > cnv.height) { b.y = cnv.height - b.r; b.vy = -Math.abs(b.vy) * 0.62; b.vx *= 0.92; b.vrot *= 0.85; }
+          if (b.y - b.r < 0 && b === grabbed) { b.y = b.r; }
+        }
+      }
+
+      if (isInteractive10s) {
+        for (let iter = 0; iter < 3; iter++) {
+          for (let i = 0; i < bodies.length; i++) {
+            for (let j = i + 1; j < bodies.length; j++) {
+              const a = bodies.at(i), b = bodies.at(j);
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy) || 0.01;
+              const minDist = a.r + b.r;
+              if (dist < minDist) {
+                const overlap = (minDist - dist) * 0.5;
+                const nx = dx / dist, ny = dy / dist;
+                if (a !== grabbed) { a.x -= nx * overlap; a.y -= ny * overlap; }
+                if (b !== grabbed) { b.x += nx * overlap; b.y += ny * overlap; }
+                const rvx = b.vx - a.vx, rvy = b.vy - a.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+                if (velAlongNormal < 0) {
+                  const imp = -1.55 * velAlongNormal * 0.5;
+                  if (a !== grabbed) { a.vx -= imp * nx; a.vy -= imp * ny; }
+                  if (b !== grabbed) { b.vx += imp * nx; b.vy += imp * ny; }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      bodies.forEach(b => {
+        ctxS.save();
+        ctxS.translate(b.x, b.y);
+        ctxS.rotate(b.rot);
+        ctxS.fillStyle = b.color;
+        ctxS.strokeStyle = b.border;
+        ctxS.lineWidth = 2;
+        if (b.isCircle) {
+          ctxS.beginPath(); ctxS.arc(0, 0, b.r, 0, Math.PI * 2); ctxS.fill(); ctxS.stroke();
+        } else {
+          ctxS.beginPath(); ctxS.roundRect(-b.r * 0.88, -b.r * 0.88, b.r * 1.76, b.r * 1.76, 5); ctxS.fill(); ctxS.stroke();
+        }
+        ctxS.restore();
+      });
+
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  window.triggerEasterEggByName = function(cmdName, fromAdmin = true) {
+    if (cmdName === 'matrix') { launchMatrixExperience(false, fromAdmin); return; }
     const dummy = document.createElement('div');
     dummy.textContent = '((' + cmdName + '))';
     const firstNode = nodesMap.values().next().value;
     if (firstNode) firstNode.appendChild(dummy);
-    checkEasterEggCommand(dummy);
+    checkEasterEggCommand(dummy, fromAdmin);
     dummy.remove();
   };
-  function checkEasterEggCommand(el) {
+  function checkEasterEggCommand(el, fromAdmin = false) {
     const txt = el.textContent || '';
     if (txt.length < 4 || !txt.includes('))')) return;
     const tail = txt.slice(-45);
@@ -1293,29 +1678,32 @@
     else if (cmd === '2027') { startSnow5Sec(); showEasterAchievement('❄️ Happy New Year 2027!'); }
     else if (cmd === 'fatal error') { launchEmojiRain(['❌', '👾', '📟', '⚠️', '🚨', '❗'], 50); } else if (cmd === 'scary') { launchEmojiRain(['💀', '🕷️', '🕸️', '🎃'], 50); showEasterAchievement('🎃 Spooky Mode!'); }
     else if (cmd === 'party' || cmd === 'paty') { const box = el.closest('.node') || el.closest('.float-text') || el; const r = box.getBoundingClientRect(); launchConfetti(r.left + r.width / 2, r.top); }
-    else if (cmd === 'i see the stars') { playFestiveFanfare(); launchStarfall(); showEasterAchievement('🌟 I See The Stars...'); }
+    else if (cmd === 'i see the stars') { playFestiveFanfare(); launchStarfall(); if (window.unlockBoardTheme) window.unlockBoardTheme('space'); showEasterAchievement('🌟 I See The Stars...'); }
     else if (cmd === 'love is') { playFestiveFanfare(); launchEmojiRain(['💘', '💝', '💖', '💗'], 50); showEasterAchievement('💘 Love Is In The Air!'); }
     else if (cmd === 'nodefall') { launchNodefall5Sec(); }
     else if (cmd === 'earthquake') { launchEarthquake3Sec(); }
     else if (cmd === 'disco') { launchDisco6Sec(); }
     else if (cmd === 'coffee') { launchEmojiRain(['☕', '🍩', '🥐', '🧁'], 45); }
-    else if (cmd === 'portal') { launchPortalTeleport(); }
-    else if (cmd === 'gold') {
+    else if (cmd === 'portal') { launchPortalTeleport(); if (window.unlockBoardTheme) window.unlockBoardTheme('space'); }
+    else if (cmd === 'gold') { if (window.unlockBoardTheme) window.unlockBoardTheme('royal');
       launchEmojiRain(['🪙', '💰', '👑', '✨'], 48);
-      const savedN = new Map(), savedL = new Map(), savedP = new Map();
-      nodesMap.forEach((n, id) => {
-        savedN.set(id, { bg: n.style.backgroundColor, border: n.style.borderColor, color: n.style.color, header: n.dataset.headerColor });
-        n.style.backgroundColor = '#2e2408'; n.style.borderColor = '#facc15'; n.style.color = '#fef08a'; n.dataset.headerColor = '#eab308'; applyNodeVisuals(n);
-      });
-      links.forEach(l => { savedL.set(l, l.color); l.color = '#facc15'; });
-      pinsMap.forEach((p, k) => { savedP.set(k, p.color); p.color = '#facc15'; if (p.el) p.el.style.setProperty('--pin-col', '#facc15'); });
-      setTimeout(() => {
-        savedN.forEach((o, id) => {
-          const n = nodesMap.get(id);
-          if (n) { n.style.backgroundColor = o.bg; n.style.borderColor = o.border; n.style.color = o.color; n.dataset.headerColor = o.header; applyNodeVisuals(n); }
-        });
-        savedL.forEach((col, l) => { if (links.includes(l)) l.color = col; });
-        savedP.forEach((col, k) => { if (pinsMap.has(k)) { const p = pinsMap.get(k); p.color = col; if (p.el) p.el.style.setProperty('--pin-col', col); } });
+      if (!window._goldBase) {
+        const savedN = new Map(), savedL = new Map(), savedP = new Map();
+        nodesMap.forEach((n, id) => savedN.set(id, { bg: n.style.backgroundColor, border: n.style.borderColor, color: n.style.color, header: n.dataset.headerColor }));
+        links.forEach(l => savedL.set(l, l.color));
+        pinsMap.forEach((p, k) => savedP.set(k, p.color));
+        window._goldBase = { savedN, savedL, savedP };
+      }
+      nodesMap.forEach(n => { n.style.backgroundColor = '#2e2408'; n.style.borderColor = '#facc15'; n.style.color = '#fef08a'; n.dataset.headerColor = '#eab308'; applyNodeVisuals(n); });
+      links.forEach(l => { l.color = '#facc15'; });
+      pinsMap.forEach(p => { p.color = '#facc15'; if (p.el) p.el.style.setProperty('--pin-col', '#facc15'); });
+      clearTimeout(window._goldTimer);
+      window._goldTimer = setTimeout(() => {
+        const base = window._goldBase; window._goldBase = null;
+        if (!base) return;
+        base.savedN.forEach((o, id) => { const n = nodesMap.get(id); if (n) { n.style.backgroundColor = o.bg; n.style.borderColor = o.border; n.style.color = o.color; n.dataset.headerColor = o.header; applyNodeVisuals(n); } });
+        base.savedL.forEach((col, l) => { if (links.includes(l)) l.color = col; });
+        base.savedP.forEach((col, k) => { if (pinsMap.has(k)) { const p = pinsMap.get(k); p.color = col; if (p.el) p.el.style.setProperty('--pin-col', col); } });
       }, 5000);
     }
     else if (cmd === 'conference') { launchEmojiRain(['👔', '💼', '🧳', '⌚', '📈', '📊', '🤝'], 52); }
@@ -1323,10 +1711,11 @@
     else if (cmd === 'glitch') { launchGlitch4Sec(); }
     else if (cmd === 'flip') { launchFlip5Sec(); }
     else if (cmd === 'cats') { launchEmojiRain(['🐱', '😺', '😸', '😻', '😼', '🐾'], 52); }
+    else if (cmd === 'more layers' || cmd === 'хочу больше слоёв!' || cmd === 'хочу больше слоев!') { launchMoreLayersEgg(fromAdmin); }
     else if (cmd === 'ghost') { launchGhost6Sec(); }
     else if (cmd === 'salute') { playFestiveFanfare(); launchSalute(); showEasterAchievement('🎆 Salute!'); }
     else if (cmd === 'barrel roll') { world.style.transition = 'transform 1.1s cubic-bezier(0.34, 1.56, 0.64, 1)'; world.style.transform = `translate(${pan.x}px, ${pan.y}px) scale(${scale}) rotate(360deg)`; playFestiveFanfare(); showEasterAchievement('🌀 Do a Barrel Roll!'); setTimeout(() => { world.style.transition = ''; updateTransform(); }, 1150); }
-    else if (cmd === 'matrix') { document.body.style.backgroundColor = '#050a05'; document.getElementById('bg-color').value = '#050a05'; nodesMap.forEach(n => { n.style.backgroundColor = '#081408'; n.style.borderColor = '#10b981'; n.style.color = '#34d399'; n.dataset.headerColor = '#10b981'; applyNodeVisuals(n); }); links.forEach(l => l.color = '#10b981'); playFestiveFanfare(); showEasterAchievement('💻 WAKE UP, NEO...'); markDirty(); }
+    else if (cmd === 'matrix') { launchMatrixExperience(!!el.closest('.node'), fromAdmin); }
     else if (cmd === 'rave') {
       const nodeEl = el.closest('.node');
       if (!nodeEl) return;
@@ -1468,7 +1857,7 @@
   const chkEdgePan = document.getElementById('chk-edge-pan'), edgePushBox = document.getElementById('edge-push-box');
   const edgeSlider = document.getElementById('edge-push-slider'), edgeValEl = document.getElementById('edge-push-val');
 
-  function startDragTilt(el, baseAngle = 0, extraScale = 1, extraTx = 0, extraTy = 0) {
+  function startDragTilt(el, baseAngle = 0, extraScale = 1, extraTx = 0, extraTy = 0, onCamShift = null) {
     const state = { ang: 0, vel: 0, prevX: null, prevY: null, curX: null, curY: null, running: true };
     if (cfg.dragTilt !== false) el.style.transformOrigin = '50% 10px';
     const loop = () => {
@@ -1483,13 +1872,23 @@
       }
       if (cfg.edgePan !== false && state.curX !== null) {
         const spd = ((cfg.edgePush ?? 50) / 50) * 9;
-        const margin = 36;
-        let movedCam = false;
-        if (state.curX < margin) { pan.x += spd; movedCam = true; }
-        else if (state.curX > window.innerWidth - margin) { pan.x -= spd; movedCam = true; }
-        if (state.curY < margin) { pan.y += spd; movedCam = true; }
-        else if (state.curY > window.innerHeight - margin) { pan.y -= spd; movedCam = true; }
-        if (movedCam) updateTransform();
+        const margin = 38;
+        let dxCam = 0, dyCam = 0;
+        if (state.curX < margin) dxCam = spd;
+        else if (state.curX > window.innerWidth - margin) dxCam = -spd;
+        if (state.curY < margin) dyCam = spd;
+        else if (state.curY > window.innerHeight - margin) dyCam = -spd;
+        if (dxCam !== 0 || dyCam !== 0) {
+          pan.x += dxCam;
+          pan.y += dyCam;
+          updateTransform();
+          if (typeof onCamShift === 'function') {
+            onCamShift(state.curX, state.curY);
+          } else {
+            el.style.left = (parseFloat(el.style.left) - dxCam / scale) + 'px';
+            el.style.top = (parseFloat(el.style.top) - dyCam / scale) + 'px';
+          }
+        }
       }
       requestAnimationFrame(loop);
     };
@@ -1602,16 +2001,194 @@
   document.getElementById('line-color').addEventListener('change', markDirty);
   document.getElementById('line-style').addEventListener('change', markDirty);
 
+  let multiBoards = null, activeBoardIdx = 0, isSwitchingBoard = false;
+
+  function extractSingleBoardPayload() {
+    const nodesData = new Array(), stickersData = new Array(), ftextsData = new Array();
+    nodesMap.forEach((el, id) => nodesData.push({ id, x: parseFloat(el.style.left), y: parseFloat(el.style.top), width: el.style.width || '', height: el.style.height || '', zIndex: el.style.zIndex || 6, bg: el.style.backgroundColor, border: el.style.borderColor, headerColor: el.dataset.headerColor || el.style.borderColor, text: el.style.color, fontSize: el.dataset.fontSize || '14', imgScale: el.dataset.imgScale || '100', stroke: el.dataset.stroke || '0', strokeColor: el.dataset.strokeColor || '#000000', contentAlpha: el.dataset.contentAlpha || '100', html: el.querySelector('.node-content').innerHTML }));
+    stickersMap.forEach((el, id) => stickersData.push({ id, x: parseFloat(el.style.left), y: parseFloat(el.style.top), width: parseFloat(el.style.width), height: parseFloat(el.style.height), zIndex: el.style.zIndex || 2, angle: parseFloat(el.dataset.angle || 0), opacity: el.dataset.opacity || '100', hue: el.dataset.hue || '0', src: el.querySelector('img').src }));
+    floatTextsMap.forEach((el, id) => ftextsData.push({ id, x: parseFloat(el.style.left), y: parseFloat(el.style.top), zIndex: el.style.zIndex || 8, fontSize: el.dataset.fontSize || '22', textColor: el.dataset.textColor || '#ffffff', stroke: el.dataset.stroke || '0', strokeColor: el.dataset.strokeColor || '#000000', hasBg: el.dataset.hasBg || '0', bgColor: el.dataset.bgColor || '#1e1e24', bgAlpha: el.dataset.bgAlpha || '75', html: el.querySelector('.ft-content').innerHTML }));
+    const cleanLinks = links.map(l => ({ from: l.from, to: l.to, color: l.color, style: l.style }));
+    pinsMap.forEach((v, k) => { savedPinColors[k] = v.color; });
+    return { bgColor: document.body.style.backgroundColor || '#1e1e24', pan: { ...pan }, scale, liveBoardMode, globalPinColor, savedPins: { ...savedPinColors }, spawnLineColor: document.getElementById('line-color').value, spawnLineStyle: document.getElementById('line-style').value, markers: [...markers], nodes: nodesData, stickers: stickersData, ftexts: ftextsData, links: cleanLinks, drawings: [...drawings] };
+  }
+
+  function ensureMultiBoardsInit() {
+    if (!Array.isArray(multiBoards) || !multiBoards.length) {
+      multiBoards = [{ name: '', data: extractSingleBoardPayload() }];
+      activeBoardIdx = 0;
+    }
+  }
+  function renderBoardsUI() {
+    ensureMultiBoardsInit();
+    const mainBtn = document.getElementById('toggle-boards-btn');
+    const listEl = document.getElementById('boards-slots-list');
+    const addBtn = document.getElementById('add-board-slot-btn');
+    if (!mainBtn || !listEl) return;
+    const curB = multiBoards.at(activeBoardIdx) || multiBoards.at(0);
+    mainBtn.textContent = '🗂️ ' + (curB.name || (T.boardWord + ' ' + (activeBoardIdx + 1)));
+    const normalCount = multiBoards.filter(b => !b.isSecret11).length;
+    if (addBtn) addBtn.style.display = normalCount >= 10 ? 'none' : 'block';
+
+    const defBg = document.getElementById('node-bg')?.value || '#2b2b36';
+    const defBd = document.getElementById('node-border')?.value || '#ef4444';
+    const curStyle = curB.style || { c1: defBg, c2: defBd, b1: defBd, b2: defBg };
+    mainBtn.style.border = '1.5px solid transparent';
+    mainBtn.style.backgroundImage = `linear-gradient(135deg, ${curStyle.c1}, ${curStyle.c2}), linear-gradient(135deg, ${curStyle.b1}, ${curStyle.b2})`;
+    mainBtn.style.backgroundOrigin = 'border-box';
+    mainBtn.style.backgroundClip = 'padding-box, border-box';
+
+    listEl.innerHTML = '';
+    multiBoards.forEach((b, i) => {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;align-items:center;gap:5px;';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const label = b.name || (T.boardWord + ' ' + (i + 1));
+      btn.textContent = (i === activeBoardIdx ? '● ' : '') + label;
+      const st = b.style || { c1: defBg, c2: defBd, b1: defBd, b2: defBg };
+      btn.style.cssText = 'flex:1;text-align:left;padding:6px 9px;font-size:12px;border:1.5px solid transparent;background-origin:border-box;background-clip:padding-box,border-box;color:#fff;';
+      btn.style.backgroundImage = `linear-gradient(135deg, ${st.c1}, ${st.c2}), linear-gradient(135deg, ${st.b1}, ${st.b2})`;
+      if (i === activeBoardIdx) btn.style.boxShadow = '0 0 10px rgba(255,255,255,0.28)';
+      btn.onclick = () => switchToBoardSlot(i);
+      row.appendChild(btn);
+
+      if (i > 0 && !b.isSecret11) {
+        const delB = document.createElement('button');
+        delB.type = 'button'; delB.textContent = '×';
+        delB.style.cssText = 'background:#dc2626;padding:5px 8px;font-size:12px;';
+        delB.onclick = (e) => { e.stopPropagation(); openDeleteBoardModal(i, label); };
+        row.appendChild(delB);
+      }
+      listEl.appendChild(row);
+    });
+  }
+  function switchToBoardSlot(targetIdx, skipSavePrev = false) {
+    ensureMultiBoardsInit();
+    if (!skipSavePrev && multiBoards.at(activeBoardIdx)) {
+      multiBoards.at(activeBoardIdx).data = extractSingleBoardPayload();
+    }
+    activeBoardIdx = Math.max(0, Math.min(targetIdx, multiBoards.length - 1));
+    const slot = multiBoards.at(activeBoardIdx);
+    const payload = { ...(slot.data || {}), cfg, multiBoards, activeBoardIdx };
+    isSwitchingBoard = true;
+    applyState(payload);
+    isSwitchingBoard = false;
+    renderBoardsUI();
+    markDirty();
+  }
+
+  document.getElementById('toggle-boards-btn').onclick = () => {
+    const p = document.getElementById('boards-panel');
+    p.style.display = p.style.display === 'flex' ? 'none' : 'flex';
+    renderBoardsUI();
+  };
+  const cbModal = document.getElementById('create-board-modal');
+  const cbNameInp = document.getElementById('cb-name-inp');
+  const cbEmojiPop = document.getElementById('cb-emoji-pop');
+  const cbPrevBox = document.getElementById('cb-preview-box');
+  const cbC1 = document.getElementById('cb-c1'), cbC2 = document.getElementById('cb-c2'), cbB1 = document.getElementById('cb-b1'), cbB2 = document.getElementById('cb-b2');
+
+  const layerEmojis = new Array('🚀','💡','🎨','🔥','⭐','🎮','📌','🧠','💎','🌈','⚡','📁','🎯','🛠️','🎵','🐱','👑','🍀');
+  layerEmojis.forEach(em => {
+    const eb = document.createElement('button'); eb.type = 'button'; eb.textContent = em;
+    eb.style.cssText = 'background:#2b2b36;padding:4px;font-size:15px;border-radius:5px;';
+    eb.onclick = () => { cbNameInp.value += em; updateCbPreview(); cbNameInp.focus(); };
+    cbEmojiPop.appendChild(eb);
+  });
+  document.getElementById('cb-emoji-btn').onclick = () => { cbEmojiPop.style.display = cbEmojiPop.style.display === 'grid' ? 'none' : 'grid'; };
+  document.getElementById('cb-close').onclick = () => { cbModal.style.display = 'none'; };
+
+  function updateCbPreview() {
+    cbPrevBox.textContent = cbNameInp.value.trim() || (T.boardWord + ' ' + (multiBoards.length + 1));
+    cbPrevBox.style.border = '2px solid transparent';
+    cbPrevBox.style.backgroundImage = `linear-gradient(135deg, ${cbC1.value}, ${cbC2.value}), linear-gradient(135deg, ${cbB1.value}, ${cbB2.value})`;
+    cbPrevBox.style.backgroundOrigin = 'border-box';
+    cbPrevBox.style.backgroundClip = 'padding-box, border-box';
+    cbModal.style.borderColor = cbB1.value;
+    const okB = document.getElementById('cb-create-ok');
+    okB.style.border = '1.5px solid transparent';
+    okB.style.backgroundImage = `linear-gradient(135deg, ${cbC1.value}, ${cbC2.value}), linear-gradient(135deg, ${cbB1.value}, ${cbB2.value})`;
+    okB.style.backgroundOrigin = 'border-box'; okB.style.backgroundClip = 'padding-box, border-box';
+  }
+  [cbNameInp, cbC1, cbC2, cbB1, cbB2].forEach(el => el.addEventListener('input', updateCbPreview));
+
+  document.getElementById('add-board-slot-btn').onclick = () => {
+    ensureMultiBoardsInit();
+    const normalCount = multiBoards.filter(b => !b.isSecret11).length;
+    if (normalCount >= 10) return;
+    const defBg = document.getElementById('node-bg')?.value || '#2b2b36';
+    const defBd = document.getElementById('node-border')?.value || '#ef4444';
+    cbC1.value = defBg; cbC2.value = defBd; cbB1.value = defBd; cbB2.value = '#3b82f6';
+    cbNameInp.value = ''; cbEmojiPop.style.display = 'none';
+    updateCbPreview();
+    cbModal.style.display = 'flex';
+  };
+
+  document.getElementById('cb-create-ok').onclick = () => {
+    ensureMultiBoardsInit();
+    multiBoards.at(activeBoardIdx).data = extractSingleBoardPayload();
+    const blank = { bgColor: '#1e1e24', pan: { x: window.innerWidth / 2, y: window.innerHeight / 2 }, scale: 1, liveBoardMode: false, globalPinColor: '#ef4444', savedPins: {}, spawnLineColor: '#ef4444', spawnLineStyle: 'thread', markers: new Array(), nodes: new Array(), stickers: new Array(), ftexts: new Array(), links: new Array(), drawings: new Array() };
+    const customName = cbNameInp.value.trim();
+    const styleObj = { c1: cbC1.value, c2: cbC2.value, b1: cbB1.value, b2: cbB2.value };
+    multiBoards.push({ name: customName, style: styleObj, data: blank });
+    cbModal.style.display = 'none';
+    switchToBoardSlot(multiBoards.length - 1, true);
+  };
+
+  let delBoardTimer = null;
+  function openDeleteBoardModal(idx, label) {
+    const dModal = document.getElementById('del-board-modal');
+    const dMsg = document.getElementById('del-board-msg');
+    const dOk = document.getElementById('del-board-confirm');
+    const borderCol = document.getElementById('node-border')?.value || '#ef4444';
+    const nodeBg = document.getElementById('node-bg')?.value || '#2b2b36';
+
+    dModal.style.border = '2px solid transparent';
+    dModal.style.backgroundImage = `linear-gradient(#1e1e26, #1e1e26), linear-gradient(135deg, ${nodeBg}, ${borderCol})`;
+    dModal.style.backgroundOrigin = 'border-box'; dModal.style.backgroundClip = 'padding-box, border-box';
+
+    dMsg.textContent = isRu ? (`Вы точно хотите удалить «${label}»?`) : (`Are you sure you want to delete "${label}"?`);
+    clearInterval(delBoardTimer);
+    let sec = 3;
+    dOk.disabled = true; dOk.style.opacity = '0.5'; dOk.style.cursor = 'not-allowed';
+    dOk.textContent = (isRu ? 'ОК (' : 'OK (') + sec + ')';
+    dModal.style.display = 'flex';
+
+    delBoardTimer = setInterval(() => {
+      sec--;
+      if (sec > 0) {
+        dOk.textContent = (isRu ? 'ОК (' : 'OK (') + sec + ')';
+      } else {
+        clearInterval(delBoardTimer);
+        dOk.disabled = false; dOk.style.opacity = '1'; dOk.style.cursor = 'pointer';
+        dOk.textContent = isRu ? 'ОК' : 'OK';
+      }
+    }, 1000);
+
+    document.getElementById('del-board-cancel').onclick = () => { clearInterval(delBoardTimer); dModal.style.display = 'none'; };
+    dOk.onclick = () => {
+      if (dOk.disabled) return;
+      clearInterval(delBoardTimer); dModal.style.display = 'none';
+      multiBoards.splice(idx, 1);
+      if (activeBoardIdx >= multiBoards.length) activeBoardIdx = multiBoards.length - 1;
+      switchToBoardSlot(activeBoardIdx, true);
+      markDirty();
+    };
+  }
   function getCurrentState() {
     const nodesData = new Array(), stickersData = new Array();
     nodesMap.forEach((el, id) => nodesData.push({ id, x: parseFloat(el.style.left), y: parseFloat(el.style.top), width: el.style.width || '', height: el.style.height || '', zIndex: el.style.zIndex || 6, bg: el.style.backgroundColor, border: el.style.borderColor, headerColor: el.dataset.headerColor || el.style.borderColor, text: el.style.color, fontSize: el.dataset.fontSize || '14', imgScale: el.dataset.imgScale || '100', stroke: el.dataset.stroke || '0', strokeColor: el.dataset.strokeColor || '#000000', contentAlpha: el.dataset.contentAlpha || '100', html: el.querySelector('.node-content').innerHTML }));
     stickersMap.forEach((el, id) => stickersData.push({ id, x: parseFloat(el.style.left), y: parseFloat(el.style.top), width: parseFloat(el.style.width), height: parseFloat(el.style.height), zIndex: el.style.zIndex || 2, angle: parseFloat(el.dataset.angle || 0), opacity: el.dataset.opacity || '100', hue: el.dataset.hue || '0', src: el.querySelector('img').src })); const ftextsData = new Array(); floatTextsMap.forEach((el, id) => ftextsData.push({ id, x: parseFloat(el.style.left), y: parseFloat(el.style.top), zIndex: el.style.zIndex || 8, fontSize: el.dataset.fontSize || '22', textColor: el.dataset.textColor || '#ffffff', stroke: el.dataset.stroke || '0', strokeColor: el.dataset.strokeColor || '#000000', hasBg: el.dataset.hasBg || '0', bgColor: el.dataset.bgColor || '#1e1e24', bgAlpha: el.dataset.bgAlpha || '75', html: el.querySelector('.ft-content').innerHTML }));
     const cleanLinks = links.map(l => ({ from: l.from, to: l.to, color: l.color, style: l.style }));
     pinsMap.forEach((v, k) => { savedPinColors[k] = v.color; });
-    return { bgColor: document.body.style.backgroundColor || '#1e1e24', pan, scale, cfg, liveBoardMode, globalPinColor, savedPins: savedPinColors, spawnLineColor: document.getElementById('line-color').value, spawnLineStyle: document.getElementById('line-style').value, markers, nodes: nodesData, stickers: stickersData, ftexts: ftextsData, links: cleanLinks, drawings };
+    const baseObj = { bgColor: document.body.style.backgroundColor || '#1e1e24', pan, scale, cfg, liveBoardMode, globalPinColor, savedPins: savedPinColors, spawnLineColor: document.getElementById('line-color').value, spawnLineStyle: document.getElementById('line-style').value, markers, nodes: nodesData, stickers: stickersData, ftexts: ftextsData, links: cleanLinks, drawings };
+    if (!isSwitchingBoard) { ensureMultiBoardsInit(); multiBoards.at(activeBoardIdx).data = JSON.parse(JSON.stringify(baseObj)); delete multiBoards.at(activeBoardIdx).data.cfg; }
+    return { ...baseObj, multiBoards, activeBoardIdx };
   }
 
   function applyState(state) {
+    if (!isSwitchingBoard && Array.isArray(state.multiBoards) && state.multiBoards.length) { multiBoards = state.multiBoards; activeBoardIdx = Math.max(0, Math.min(state.activeBoardIdx || 0, multiBoards.length - 1)); const curSlot = multiBoards.at(activeBoardIdx); if (curSlot && curSlot.data && Array.isArray(curSlot.data.nodes)) { state = { ...curSlot.data, cfg: state.cfg || cfg, multiBoards, activeBoardIdx }; } }
     if (gravityActive) toggleGravity(false);
     const prevRopes = new Map(links.map(l => [`${l.from.type}:${l.from.id}->${l.to.type}:${l.to.id}`, l.rope]));
     const nextNodeIds = new Set((state.nodes || new Array()).map(n => n.id));
@@ -1668,7 +2245,7 @@
     globalPinInp.style.display = liveBoardMode ? 'inline-block' : 'none';
     if (liveBoardMode) rebuildBoardPins();
 
-    selectAllClear(); saveNow(false);
+    selectAllClear(); renderBoardsUI(); saveNow(false);
   }
   function rgbToHex(col) { if (col.startsWith('#')) return col; const m = col.match(/\d+/g); return m ? '#' + m.slice(0, 3).map(x => (+x).toString(16).padStart(2, '0')).join('') : '#1e1e24'; }
   function markDirty() { if (gravityActive) return; isDirty = true; clearTimeout(fastSaveT); fastSaveT = setTimeout(() => saveNow(false), 600); }
@@ -1776,10 +2353,15 @@
         };
         window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp); return;
       }
-      const startX = e.clientX / scale - parseFloat(el.style.left), startY = e.clientY / scale - parseFloat(el.style.top);
-      const baseA = parseFloat(el.dataset.angle || 0), tilt = startDragTilt(el, baseA, 1, 0, 0);
+      const grabStkX = (e.clientX - pan.x) / scale - parseFloat(el.style.left);
+      const grabStkY = (e.clientY - pan.y) / scale - parseFloat(el.style.top);
+      const syncStkPos = (cx, cy) => {
+        el.style.left = ((cx - pan.x) / scale - grabStkX) + 'px';
+        el.style.top = ((cy - pan.y) / scale - grabStkY) + 'px';
+      };
+      const baseA = parseFloat(el.dataset.angle || 0), tilt = startDragTilt(el, baseA, 1, 0, 0, syncStkPos);
       const onMove = (ev) => {
-        el.style.left = (ev.clientX / scale - startX) + 'px'; el.style.top = (ev.clientY / scale - startY) + 'px';
+        syncStkPos(ev.clientX, ev.clientY);
         if (tilt) tilt.update(ev.clientX, ev.clientY, el.getBoundingClientRect());
       };
       const onUp = () => {
@@ -2146,7 +2728,17 @@
     const port = document.createElement('div'); port.className = 'port';
     const del = document.createElement('span'); del.className = 'node-del'; del.textContent = '×'; del.style.cursor = 'pointer';
     del.onclick = (e) => { e.stopPropagation(); links = links.filter(l => !(l.from.type === 'node' && l.from.id === id) && !(l.to.type === 'node' && l.to.id === id)); nodesMap.delete(id); node.remove(); if (liveBoardMode) rebuildBoardPins(); markDirty(); };
-    header.append(port, del);
+    const resetSizeBtn = document.createElement('span');
+    resetSizeBtn.className = 'node-reset-size';
+    resetSizeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M3 10C5.5 16.5 13 18 18.5 13.5L21 16V8.5H13.5L16 11C12 14 7 13.5 4.5 9.5C4 8.7 2.6 9 3 10Z" fill="currentColor"/></svg>';
+    resetSizeBtn.onmousedown = (e) => e.stopPropagation();
+    resetSizeBtn.onclick = (e) => {
+      e.stopPropagation();
+      node.style.width = '240px';
+      node.style.height = '';
+      markDirty();
+    };
+    header.append(port, resetSizeBtn, del);
 
     const content = document.createElement('div'); content.className = 'node-content'; content.contentEditable = true;
     content.dataset.placeholder = T.note;
@@ -2163,19 +2755,28 @@
     const leftGrip = document.createElement('div'); leftGrip.className = 'node-side-grip left';
     const rightGrip = document.createElement('div'); rightGrip.className = 'node-side-grip right';
     const touchRes = document.createElement('div'); touchRes.className = 'node-touch-resize';
-    touchRes.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) return;
-      e.preventDefault(); e.stopPropagation();
-      const t = e.touches[0], sw = node.offsetWidth, sh = node.offsetHeight, sx = t.clientX, sy = t.clientY;
-      const onTM = (ev) => {
-        if (!ev.touches.length) return;
-        node.style.width = Math.max(160, sw + (ev.touches[0].clientX - sx) / scale) + 'px';
-        node.style.height = Math.max(100, sh + (ev.touches[0].clientY - sy) / scale) + 'px';
+    const startNodeResize = (clientX, clientY, isTouch) => {
+      const sw = node.offsetWidth, sh = node.offsetHeight;
+      node.dataset.resizing = '1';
+      const onMove = (ev) => {
+        const pt = isTouch ? (ev.touches && ev.touches[0]) : ev;
+        if (!pt) return;
+        if (isTouch) ev.preventDefault();
+        const minW = cfg.freeNodeSize ? 38 : 160, minH = cfg.freeNodeSize ? 24 : 100;
+        node.style.width = Math.max(minW, Math.round(sw + (pt.clientX - clientX) / scale)) + 'px';
+        node.style.height = Math.max(minH, Math.round(sh + (pt.clientY - clientY) / scale)) + 'px';
       };
-      const onTE = () => { window.removeEventListener('touchmove', onTM); window.removeEventListener('touchend', onTE); markDirty(); };
-      window.addEventListener('touchmove', onTM, { passive: false });
-      window.addEventListener('touchend', onTE);
-    }, { passive: false });
+      const onEnd = () => {
+        delete node.dataset.resizing;
+        window.removeEventListener(isTouch ? 'touchmove' : 'mousemove', onMove);
+        window.removeEventListener(isTouch ? 'touchend' : 'mouseup', onEnd);
+        markDirty();
+      };
+      window.addEventListener(isTouch ? 'touchmove' : 'mousemove', onMove, isTouch ? { passive: false } : false);
+      window.addEventListener(isTouch ? 'touchend' : 'mouseup', onEnd);
+    };
+    touchRes.addEventListener('mousedown', (e) => { if (e.button === 0) { e.preventDefault(); e.stopPropagation(); startNodeResize(e.clientX, e.clientY, false); } });
+    touchRes.addEventListener('touchstart', (e) => { if (e.touches.length === 1) { e.preventDefault(); e.stopPropagation(); startNodeResize(e.touches[0].clientX, e.touches[0].clientY, true); } }, { passive: false });
     node.append(header, content, leftGrip, rightGrip, touchRes); world.appendChild(node); nodesMap.set(id, node); applyNodeVisuals(node);
     node.addEventListener('mousedown', (e) => {
       if (linkToolActive && !e.target.classList.contains('node-del')) { e.preventDefault(); e.stopPropagation(); handleFreeLinkClick('node', id, node, e.clientX, e.clientY, e.target); return; }
@@ -2201,12 +2802,17 @@
         };
         window.addEventListener('mousemove', onMove); window.addEventListener('mouseup', onUp); return;
       }
-      isDragging = true; dragOffset = { x: e.clientX / scale - parseFloat(node.style.left), y: e.clientY / scale - parseFloat(node.style.top) };
-      const tilt = startDragTilt(node, 0, 1, 0, 0);
+      isDragging = true;
+      const grabX = (e.clientX - pan.x) / scale - parseFloat(node.style.left);
+      const grabY = (e.clientY - pan.y) / scale - parseFloat(node.style.top);
+      const syncNodePos = (cx, cy) => {
+        node.style.left = ((cx - pan.x) / scale - grabX) + 'px';
+        node.style.top = ((cy - pan.y) / scale - grabY) + 'px';
+      };
+      const tilt = startDragTilt(node, 0, 1, 0, 0, syncNodePos);
       const onDragMove = (ev) => {
         if (!isDragging) return;
-        node.style.left = (ev.clientX / scale - dragOffset.x) + 'px';
-        node.style.top = (ev.clientY / scale - dragOffset.y) + 'px';
+        syncNodePos(ev.clientX, ev.clientY);
         if (tilt) tilt.update(ev.clientX, ev.clientY);
       };
       const onDragUp = () => {
@@ -2215,7 +2821,7 @@
       };
       window.addEventListener('mousemove', onDragMove); window.addEventListener('mouseup', onDragUp);
     }));
-    new ResizeObserver(() => { if (!skipSave) markDirty(); }).observe(node);
+
 
     port.addEventListener('click', (e) => {
       e.stopPropagation();
@@ -2442,6 +3048,194 @@
       snake.forEach((p, i) => { ctx.fillStyle = i === 0 ? '#34d399' : '#10b981'; ctx.fillRect(p.x * grid + 1, p.y * grid + 1, grid - 2, grid - 2); });
     }, 110);
   };
+  const gamesDrop = document.getElementById('games-dropdown');
+  const gamePadBtn = document.getElementById('snake-btn');
+  const startSnakeOriginal = gamePadBtn.onclick;
+  document.getElementById('launch-snake-game').textContent = isRu ? '🐍 Змейка' : '🐍 Snake';
+  document.getElementById('launch-mines-game').textContent = isRu ? '💣 Сапёр' : '💣 Minesweeper';
+
+  const chkMiniGames = document.getElementById('chk-minigames');
+  const chkGameSnake = document.getElementById('chk-game-snake');
+  const chkGameMines = document.getElementById('chk-game-mines');
+  const chkGameFlappy = document.getElementById('chk-game-flappy');
+  const miniGamesSubBox = document.getElementById('minigames-sub-box');
+  const grpMiniGames = document.getElementById('grp-minigames');
+
+  window.syncMiniGamesUI = function() {
+    const masterOn = cfg.miniGames !== false;
+    const sOn = cfg.gameSnake !== false;
+    const mOn = cfg.gameMines !== false;
+    const fOn = cfg.gameFlappy !== false;
+
+    if (chkMiniGames) chkMiniGames.checked = masterOn;
+    if (chkGameSnake) chkGameSnake.checked = sOn;
+    if (chkGameMines) chkGameMines.checked = mOn;
+    if (chkGameFlappy) chkGameFlappy.checked = fOn;
+    if (miniGamesSubBox) miniGamesSubBox.style.display = masterOn ? 'flex' : 'none';
+    if (grpMiniGames) grpMiniGames.classList.toggle('has-active-slider', masterOn);
+
+    const bSnake = document.getElementById('launch-snake-game');
+    const bMines = document.getElementById('launch-mines-game');
+    const bFlappy = document.getElementById('launch-flappy-game');
+    if (bSnake) bSnake.style.display = sOn ? 'block' : 'none';
+    if (bMines) bMines.style.display = mOn ? 'block' : 'none';
+    if (bFlappy) bFlappy.style.display = fOn ? 'block' : 'none';
+
+    const enabled = new Array();
+    if (sOn) enabled.push({ icon: '🐍', run: () => startSnakeOriginal() });
+    if (mOn) enabled.push({ icon: '💣', run: () => startMinesweeper() });
+    if (fOn) enabled.push({ icon: '🐦', run: () => startFlappyKolaska() });
+
+    if (!masterOn || enabled.length === 0 || window._confGamesLocked) {
+      gamePadBtn.style.display = 'none';
+      if (gamesDrop) gamesDrop.style.display = 'none';
+    } else {
+      gamePadBtn.style.display = '';
+      if (enabled.length === 1) {
+        gamePadBtn.textContent = enabled.at(0).icon;
+        gamePadBtn._singleGameRun = enabled.at(0).run;
+      } else {
+        gamePadBtn.textContent = '🎮';
+        gamePadBtn._singleGameRun = null;
+      }
+    }
+  };
+
+  if (chkMiniGames) chkMiniGames.onchange = () => { cfg.miniGames = chkMiniGames.checked; syncMiniGamesUI(); markDirty(); };
+  if (chkGameSnake) chkGameSnake.onchange = () => { cfg.gameSnake = chkGameSnake.checked; syncMiniGamesUI(); markDirty(); };
+  if (chkGameMines) chkGameMines.onchange = () => { cfg.gameMines = chkGameMines.checked; syncMiniGamesUI(); markDirty(); };
+  if (chkGameFlappy) chkGameFlappy.onchange = () => { cfg.gameFlappy = chkGameFlappy.checked; syncMiniGamesUI(); markDirty(); };
+
+  const _origUpdGames = updateSettingsUI;
+  updateSettingsUI = function() { _origUpdGames(); syncMiniGamesUI(); };
+
+  gamePadBtn.onclick = (e) => {
+    e.stopPropagation();
+    if (gamePadBtn._singleGameRun) {
+      gamesDrop.style.display = 'none';
+      gamePadBtn._singleGameRun();
+      return;
+    }
+    const isOpen = gamesDrop.style.display === 'flex';
+    if (isOpen) { gamesDrop.style.display = 'none'; return; }
+    const r = gamePadBtn.getBoundingClientRect();
+    gamesDrop.style.left = Math.min(window.innerWidth - 180, Math.max(10, r.left - 40)) + 'px';
+    gamesDrop.style.top = (r.bottom + 8) + 'px';
+    gamesDrop.style.display = 'flex';
+  };
+  document.addEventListener('mousedown', (e) => { if (gamesDrop && !e.target.closest('#games-dropdown') && e.target !== gamePadBtn) gamesDrop.style.display = 'none'; });
+  document.getElementById('launch-snake-game').onclick = () => { gamesDrop.style.display = 'none'; startSnakeOriginal(); };
+
+  const minesOv = document.getElementById('mines-overlay'), minesGrid = document.getElementById('mines-grid'), minesHud = document.getElementById('mines-hud'), minesFlagBtn = document.getElementById('mines-flag-mode');
+  let minesFlagOnly = false;
+  minesFlagBtn.onclick = () => { minesFlagOnly = !minesFlagOnly; minesFlagBtn.classList.toggle('active-mode', minesFlagOnly); };
+  document.getElementById('mines-close-btn').onclick = () => { minesOv.style.display = 'none'; };
+
+  function startMinesweeper() {
+    gamesDrop.style.display = 'none'; minesOv.style.display = 'flex';
+    const SIZE = 9, MINES = 10;
+    let board = Array.from({ length: SIZE * SIZE }, () => ({ mine: false, open: false, flag: false, count: 0 }));
+    let placed = 0, over = false;
+    while (placed < MINES) {
+      const idx = Math.floor(Math.random() * board.length);
+      if (!board.at(idx).mine) { board.at(idx).mine = true; placed++; }
+    }
+    const dirs = new Array(-1, 0, 1);
+    board.forEach((cell, i) => {
+      if (cell.mine) return;
+      const r = Math.floor(i / SIZE), c = i % SIZE;
+      dirs.forEach(dr => dirs.forEach(dc => {
+        if (!dr && !dc) return;
+        const nr = r + dr, nc = c + dc;
+        if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && board.at(nr * SIZE + nc).mine) cell.count++;
+      }));
+    });
+    const numCols = new Array('', '#60a5fa', '#34d399', '#f87171', '#c084fc', '#fbbf24', '#22d3ee', '#fff', '#9ca3af');
+    const renderMines = () => {
+      const flagsLeft = MINES - board.filter(c => c.flag).length;
+      if (!over) minesHud.textContent = '💣 ' + flagsLeft;
+      minesGrid.innerHTML = '';
+      board.forEach((cell, i) => {
+        const b = document.createElement('button'); b.type = 'button';
+        b.style.cssText = 'width:32px;height:32px;padding:0;font-size:14px;border-radius:5px;background:' + (cell.open ? '#181820' : '#333342') + ';border:1px solid ' + (cell.open ? '#2d2d3a' : '#555') + ';color:' + (numCols.at(cell.count) || '#fff') + ';';
+        if (cell.open) b.textContent = cell.mine ? '💥' : (cell.count || '');
+        else if (cell.flag) b.textContent = '🚩';
+        b.oncontextmenu = (e) => { e.preventDefault(); if (!over && !cell.open) { cell.flag = !cell.flag; renderMines(); } };
+        b.onclick = () => {
+          if (over || cell.open) return;
+          if (minesFlagOnly) { cell.flag = !cell.flag; renderMines(); return; }
+          if (cell.flag) return;
+          const reveal = (idx) => {
+            const cur = board.at(idx); if (!cur || cur.open || cur.flag) return;
+            cur.open = true;
+            if (cur.count === 0 && !cur.mine) {
+              const r = Math.floor(idx / SIZE), c = idx % SIZE;
+              dirs.forEach(dr => dirs.forEach(dc => { const nr = r + dr, nc = c + dc; if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) reveal(nr * SIZE + nc); }));
+            }
+          };
+          if (cell.mine) { over = true; board.forEach(c => { if (c.mine) c.open = true; }); minesHud.textContent = isRu ? '💥 Бум! Проигрыш' : '💥 Boom! Game Over'; }
+          else { reveal(i); if (board.filter(c => !c.mine && !c.open).length === 0) { over = true; minesHud.textContent = isRu ? '🏆 Победа!' : '🏆 You Win!'; } }
+          renderMines();
+        };
+        minesGrid.appendChild(b);
+      });
+    };
+    renderMines();
+  }
+  document.getElementById('launch-mines-game').onclick = startMinesweeper;
+  document.getElementById('mines-restart-btn').onclick = startMinesweeper;
+
+  const flappyOv = document.getElementById('flappy-overlay'), flappyCnv = document.getElementById('flappy-canvas'), flappyCtx = flappyCnv.getContext('2d'), flappyHud = document.getElementById('flappy-hud');
+  let flappyRaf = null;
+  function stopFlappy() { cancelAnimationFrame(flappyRaf); flappyRaf = null; flappyOv.style.display = 'none'; }
+  document.getElementById('flappy-close-btn').onclick = stopFlappy;
+
+  function startFlappyKolaska() {
+    gamesDrop.style.display = 'none'; flappyOv.style.display = 'flex'; cancelAnimationFrame(flappyRaf);
+    let birdY = 210, birdV = 0, pipes = new Array(), frame = 0, score = 0, dead = false;
+    flappyHud.textContent = '🐦 0';
+    const flap = (e) => { if (e) e.preventDefault(); if (dead) { startFlappyKolaska(); return; } birdV = -6.8; };
+    flappyCnv.onmousedown = flap; flappyCnv.ontouchstart = flap;
+
+    const loop = () => {
+      if (flappyOv.style.display !== 'flex') return;
+      const curBg = document.body.style.backgroundColor || '#1e1e24';
+      const curNodeBg = document.getElementById('node-bg').value || '#2b2b36';
+      const curBorder = document.getElementById('node-border').value || '#ef4444';
+      flappyCnv.style.background = curBg;
+      flappyCnv.style.borderColor = curBorder;
+      flappyCtx.clearRect(0, 0, 340, 460);
+      if (!dead) {
+        frame++; birdV += 0.36; birdY += birdV;
+        if (frame % 95 === 0) pipes.push({ x: 350, gapY: 90 + Math.random() * 210, passed: false });
+        pipes.forEach(p => {
+          p.x -= 2.6;
+          if (!p.passed && p.x + 46 < 75) { p.passed = true; score++; flappyHud.textContent = '🐦 ' + score; }
+          if (75 + 13 > p.x && 75 - 13 < p.x + 46 && (birdY - 13 < p.gapY - 58 || birdY + 13 > p.gapY + 58)) dead = true;
+        });
+        pipes = pipes.filter(p => p.x > -60);
+        if (birdY < 12 || birdY > 448) dead = true;
+      }
+      pipes.forEach(p => {
+        flappyCtx.fillStyle = curNodeBg; flappyCtx.strokeStyle = curBorder; flappyCtx.lineWidth = 2;
+        flappyCtx.fillRect(p.x, 0, 46, p.gapY - 58); flappyCtx.strokeRect(p.x, 0, 46, p.gapY - 58);
+        flappyCtx.fillRect(p.x, p.gapY + 58, 46, 460 - (p.gapY + 58)); flappyCtx.strokeRect(p.x, p.gapY + 58, 46, 460 - (p.gapY + 58));
+      });
+      flappyCtx.fillStyle = '#f59e0b'; flappyCtx.beginPath(); flappyCtx.arc(75, birdY, 14, 0, Math.PI * 2); flappyCtx.fill();
+      flappyCtx.fillStyle = '#fff'; flappyCtx.beginPath(); flappyCtx.arc(80, birdY - 4, 4, 0, Math.PI * 2); flappyCtx.fill();
+      flappyCtx.fillStyle = '#000'; flappyCtx.beginPath(); flappyCtx.arc(81, birdY - 4, 2, 0, Math.PI * 2); flappyCtx.fill();
+      if (dead) {
+        flappyCtx.fillStyle = 'rgba(0,0,0,0.65)'; flappyCtx.fillRect(0, 185, 340, 85);
+        flappyCtx.fillStyle = '#fff'; flappyCtx.font = 'bold 18px sans-serif'; flappyCtx.textAlign = 'center';
+        flappyCtx.fillText((isRu ? 'Игра окончена! Счёт: ' : 'Game Over! Score: ') + score, 170, 222);
+        flappyCtx.font = '13px sans-serif'; flappyCtx.fillStyle = '#fbbf24';
+        flappyCtx.fillText(isRu ? 'Нажми, чтобы сыграть снова' : 'Tap to play again', 170, 248);
+      }
+      flappyRaf = requestAnimationFrame(loop);
+    };
+    flappyRaf = requestAnimationFrame(loop);
+  }
+  document.getElementById('launch-flappy-game').onclick = startFlappyKolaska;
   const bindDpad = (id, fn) => {
     const btn = document.getElementById(id);
     if (!btn) return;
@@ -2607,6 +3401,210 @@
       if (t && e.target && e.target.closest && e.target.closest('[contenteditable="true"]')) e.target.closest('[contenteditable="true"]').focus();
     }
   });
+  const BOARD_THEMES = [
+    { id: 'default', ru: 'Стандартный', en: 'Default', unlockedByDefault: true, palette: { bg: '#1e1e24', nodeBg: '#2b2b36', border: '#ef4444', text: '#ffffff', line: '#ef4444' } },
+    { id: 'custom', ru: 'Пользовательский', en: 'Custom', unlockedByDefault: true, palette: null },
+    { id: 'space', ru: '🌌 Космос', en: '🌌 Deep Space', unlockedByDefault: false, palette: { bg: '#090d16', nodeBg: '#111827', border: '#38bdf8', text: '#f0f9ff', line: '#38bdf8' } },
+    { id: 'cyber', ru: '💻 Кибер-матрица', en: '💻 Cyber Matrix', unlockedByDefault: false, palette: { bg: '#050a05', nodeBg: '#0a190a', border: '#10b981', text: '#a7f3d0', line: '#10b981' } },
+    { id: 'royal', ru: '👑 Золото Императора', en: '👑 Royal Gold', unlockedByDefault: false, palette: { bg: '#141006', nodeBg: '#261d08', border: '#facc15', text: '#fef08a', line: '#facc15' } }
+  ];
+  window.unlockBoardTheme = function(themeId) {
+    if (!Array.isArray(cfg.unlockedThemes)) cfg.unlockedThemes = ['default', 'custom'];
+    if (!cfg.unlockedThemes.includes(themeId)) {
+      cfg.unlockedThemes.push(themeId);
+      syncSpaceThemeStars(theme.id === "space"); syncCustomizerUI();
+      markDirty();
+      const th = BOARD_THEMES.find(t => t.id === themeId);
+      if (th) {
+        const toast = document.getElementById('ee-toast');
+        if (toast) {
+          toast.textContent = (isRu ? '🎨 Открыт секретный стиль: ' : '🎨 Secret theme unlocked: ') + (isRu ? th.ru : th.en);
+          toast.classList.add('show');
+          clearTimeout(eeToastTimer);
+          eeToastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+        }
+      }
+    }
+  };
+  window.BOARD_THEMES = BOARD_THEMES;
+  if (!cfg.activeTheme) cfg.activeTheme = 'default';
+  if (!cfg.customPalette) cfg.customPalette = { bg: '#1e1e24', nodeBg: '#2b2b36', border: '#ef4444', text: '#ffffff', line: '#ef4444' };
+  if (!Array.isArray(cfg.unlockedThemes)) cfg.unlockedThemes = ['default', 'custom'];
+
+  function getAvailableThemes() {
+    return BOARD_THEMES.filter(t => t.unlockedByDefault || (Array.isArray(cfg.unlockedThemes) && cfg.unlockedThemes.includes(t.id)));
+  }
+
+  let spaceStarsRaf = null;
+  function syncSpaceThemeStars(isSpace) {
+    const cnv = document.getElementById('space-stars-canvas');
+    if (!cnv) return;
+    if (!isSpace) {
+      cnv.style.display = 'none';
+      if (spaceStarsRaf) { cancelAnimationFrame(spaceStarsRaf); spaceStarsRaf = null; }
+      return;
+    }
+    cnv.style.display = 'block';
+    cnv.width = window.innerWidth; cnv.height = window.innerHeight;
+    const ctxSt = cnv.getContext('2d');
+    const stars = Array.from({ length: 95 }, () => ({
+      rx: Math.random(),
+      ry: Math.random(),
+      r: 0.9 + Math.random() * 2.1,
+      phase: Math.random() * Math.PI * 2,
+      spd: 0.02 + Math.random() * 0.035,
+      warm: Math.random() > 0.25
+    }));
+    const drawStars = () => {
+      if (cnv.style.display !== 'block') return;
+      if (cnv.width !== window.innerWidth || cnv.height !== window.innerHeight) {
+        cnv.width = window.innerWidth; cnv.height = window.innerHeight;
+      }
+      ctxSt.clearRect(0, 0, cnv.width, cnv.height);
+      stars.forEach(s => {
+        s.phase += s.spd;
+        const alpha = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(s.phase));
+        const x = s.rx * cnv.width, y = s.ry * cnv.height;
+        ctxSt.save();
+        ctxSt.globalAlpha = alpha;
+        ctxSt.fillStyle = s.warm ? '#facc15' : '#fef08a';
+        ctxSt.shadowColor = '#facc15';
+        ctxSt.shadowBlur = s.r * 5;
+        ctxSt.beginPath();
+        ctxSt.arc(x, y, s.r, 0, Math.PI * 2);
+        ctxSt.fill();
+        ctxSt.restore();
+      });
+      spaceStarsRaf = requestAnimationFrame(drawStars);
+    };
+    if (!spaceStarsRaf) spaceStarsRaf = requestAnimationFrame(drawStars);
+  }
+  function applyBoardThemeById(themeId, saveAfter = true) {
+    const avail = getAvailableThemes();
+    const theme = avail.find(t => t.id === themeId) || avail.at(0);
+    cfg.activeTheme = theme.id;
+    const pal = theme.id === 'custom' ? (cfg.customPalette || { bg: '#1e1e24', nodeBg: '#2b2b36', border: '#ef4444', text: '#ffffff', line: '#ef4444' }) : theme.palette;
+
+    document.body.style.backgroundColor = pal.bg;
+    document.getElementById('bg-color').value = pal.bg;
+    document.getElementById('node-bg').value = pal.nodeBg;
+    document.getElementById('node-border').value = pal.border;
+    document.getElementById('node-text').value = pal.text;
+    document.getElementById('line-color').value = pal.line;
+    globalPinColor = pal.line; globalPinInp.value = pal.line; savedPinColors = {};
+
+    nodesMap.forEach(n => {
+      n.style.backgroundColor = pal.nodeBg;
+      n.style.borderColor = pal.border;
+      n.style.color = pal.text;
+      n.dataset.headerColor = pal.border;
+      applyNodeVisuals(n);
+    });
+    links.forEach(l => { l.color = pal.line; });
+    pinsMap.forEach(p => { p.color = pal.line; if (p.el) p.el.style.setProperty('--pin-col', pal.line); });
+
+    syncSpaceThemeStars(theme.id === "space"); syncCustomizerUI();
+    if (saveAfter) markDirty();
+  }
+
+  function syncCustomizerUI() {
+    const avail = getAvailableThemes();
+    const theme = avail.find(t => t.id === cfg.activeTheme) || avail.at(0);
+    const nameEl = document.getElementById('theme-current-name');
+    const gridEl = document.getElementById('custom-colors-grid');
+    if (nameEl && theme) nameEl.textContent = isRu ? theme.ru : theme.en; const cntB = document.getElementById("themes-count-badge"); if (cntB) cntB.textContent = avail.length + " / " + BOARD_THEMES.length;
+    if (gridEl && theme) {
+      gridEl.style.display = theme.id === 'custom' ? 'grid' : 'none';
+      if (theme.id === 'custom' && cfg.customPalette) {
+        document.getElementById('bg-color').value = cfg.customPalette.bg;
+        document.getElementById('node-bg').value = cfg.customPalette.nodeBg;
+        document.getElementById('node-border').value = cfg.customPalette.border;
+        document.getElementById('node-text').value = cfg.customPalette.text;
+        document.getElementById('line-color').value = cfg.customPalette.line;
+      }
+    }
+  }
+
+  const toggleCustBtn = document.getElementById('toggle-customizer-btn');
+  const custPanel = document.getElementById('customizer-panel');
+  if (toggleCustBtn && custPanel) {
+    toggleCustBtn.onclick = () => {
+      const open = custPanel.style.display === 'flex';
+      custPanel.style.display = open ? 'none' : 'flex';
+      syncSpaceThemeStars(theme.id === "space"); syncCustomizerUI();
+    };
+  }
+  document.getElementById('theme-prev-btn').onclick = () => {
+    const avail = getAvailableThemes();
+    const idx = Math.max(0, avail.findIndex(t => t.id === cfg.activeTheme));
+    const next = avail.at((idx - 1 + avail.length) % avail.length);
+    applyBoardThemeById(next.id, true);
+  };
+  document.getElementById('theme-next-btn').onclick = () => {
+    const avail = getAvailableThemes();
+    const idx = Math.max(0, avail.findIndex(t => t.id === cfg.activeTheme));
+    const next = avail.at((idx + 1) % avail.length);
+    applyBoardThemeById(next.id, true);
+  };
+
+  function saveCustomColorChange(key, val) {
+    if (!cfg.customPalette) cfg.customPalette = { bg: '#1e1e24', nodeBg: '#2b2b36', border: '#ef4444', text: '#ffffff', line: '#ef4444' };
+    cfg.customPalette[key] = val;
+    markDirty();
+  }
+  document.getElementById('bg-color').addEventListener('input', (e) => saveCustomColorChange('bg', e.target.value));
+  document.getElementById('node-bg').addEventListener('input', (e) => saveCustomColorChange('nodeBg', e.target.value));
+  document.getElementById('node-border').addEventListener('input', (e) => saveCustomColorChange('border', e.target.value));
+  document.getElementById('node-text').addEventListener('input', (e) => saveCustomColorChange('text', e.target.value));
+  document.getElementById('line-color').addEventListener('input', (e) => saveCustomColorChange('line', e.target.value));
+
+  function syncCustomizerBtnColors() {
+    const btn = document.getElementById('toggle-customizer-btn');
+    const panel = document.getElementById('customizer-panel');
+    const borderCol = document.getElementById('node-border')?.value || '#ef4444';
+    const nodeBg = document.getElementById('node-bg')?.value || '#2b2b36';
+    const bBtn = document.getElementById('toggle-boards-btn');
+    const bPanel = document.getElementById('boards-panel');
+    const hex = borderCol.replace('#', '');
+    const r = parseInt(hex.substring(0, 2), 16) || 0, g = parseInt(hex.substring(2, 4), 16) || 0, b = parseInt(hex.substring(4, 6), 16) || 0;
+    const txtCol = (0.299 * r + 0.587 * g + 0.114 * b) > 185 ? '#111827' : '#ffffff';
+    [btn, bBtn].forEach(el => {
+      if (!el) return;
+      el.style.border = '1.5px solid transparent';
+      el.style.backgroundImage = `linear-gradient(135deg, ${nodeBg}, ${borderCol}), linear-gradient(135deg, ${borderCol}, ${nodeBg})`;
+      el.style.backgroundOrigin = 'border-box';
+      el.style.backgroundClip = 'padding-box, border-box';
+      el.style.color = txtCol;
+    });
+    const addSlotBtn = document.getElementById('add-board-slot-btn');
+    if (addSlotBtn) {
+      addSlotBtn.style.border = '1.5px solid transparent';
+      addSlotBtn.style.backgroundImage = `linear-gradient(135deg, ${borderCol}, ${nodeBg}), linear-gradient(135deg, ${nodeBg}, ${borderCol})`;
+      addSlotBtn.style.backgroundOrigin = 'border-box';
+      addSlotBtn.style.backgroundClip = 'padding-box, border-box';
+      addSlotBtn.style.color = txtCol;
+    }
+    if (panel) panel.style.borderColor = borderCol;
+    if (bPanel) bPanel.style.borderColor = borderCol;
+  }
+  const _origSyncCustUI = syncCustomizerUI;
+  syncCustomizerUI = function() { _origSyncCustUI(); syncCustomizerBtnColors(); };
+  document.getElementById('node-border').addEventListener('input', syncCustomizerBtnColors);
+  document.getElementById('node-bg').addEventListener('input', syncCustomizerBtnColors);
+  syncSpaceThemeStars(cfg.activeTheme === "space"); const _origUpdateSettingsCust = updateSettingsUI;
+  updateSettingsUI = function() { _origUpdateSettingsCust(); syncCustomizerUI(); };
+  const chkFreeSize = document.getElementById('chk-free-node-size');
+  const chkNodeReset = document.getElementById('chk-node-reset-btn');
+  function syncNodeSizeOptsUI() {
+    if (chkFreeSize) chkFreeSize.checked = !!cfg.freeNodeSize;
+    if (chkNodeReset) chkNodeReset.checked = !!cfg.showNodeReset;
+    document.body.classList.toggle('free-node-size', !!cfg.freeNodeSize);
+    document.body.classList.toggle('show-node-reset', !!cfg.showNodeReset);
+  }
+  if (chkFreeSize) chkFreeSize.onchange = () => { cfg.freeNodeSize = chkFreeSize.checked; syncNodeSizeOptsUI(); markDirty(); };
+  if (chkNodeReset) chkNodeReset.onchange = () => { cfg.showNodeReset = chkNodeReset.checked; syncNodeSizeOptsUI(); markDirty(); };
+  const _origUpdSizeOpts = updateSettingsUI;
+  updateSettingsUI = function() { _origUpdSizeOpts(); syncNodeSizeOptsUI(); };
   function syncSliderGroupsOrder() {
     const pairs = [
       ['grp-smooth-zoom', 'chk-smooth-zoom'],
@@ -2629,7 +3627,7 @@
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
   import { getAuth, signInWithPopup, GoogleAuthProvider, GithubAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-  import { getFirestore, doc, setDoc, getDoc, updateDoc, onSnapshot, collection, deleteDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+  import { getFirestore, doc, setDoc, getDoc, getDocs, query, where, updateDoc, onSnapshot, collection, deleteDoc, arrayUnion, arrayRemove } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
   const firebaseConfig = {
     apiKey: "AIzaSyDRtyc2RjkYpcNNXrhGLpL-T3mwZjl_1FQ",
@@ -2693,12 +3691,13 @@
     }
   }
   function applySnakeLock(hideForGuests) {
-    if (!snakeBtnEl) return;
     const mustHide = !!(activeRoomId && hideForGuests && !isMeAdmin());
-    snakeBtnEl.style.display = mustHide ? 'none' : '';
+    window._confGamesLocked = mustHide;
+    if (typeof window.syncMiniGamesUI === 'function') window.syncMiniGamesUI();
+    else if (snakeBtnEl) snakeBtnEl.style.display = mustHide ? 'none' : '';
     if (mustHide && typeof snakeTimer !== 'undefined' && snakeTimer) {
       if (typeof stopSnake === 'function') stopSnake(false);
-      alert(isRuLang ? '👑 Админ конференции убрал змейку — пора работать над идеями!' : '👑 Admin hid Snake — time to brainstorm!');
+      alert(isRuLang ? '👑 Админ конференции убрал мини-игры — пора работать над идеями!' : '👑 Admin hid mini-games — time to brainstorm!');
     }
   }
   function refreshGenFields() {
@@ -2729,6 +3728,15 @@
     const adminBox = document.getElementById('conf-admin-box');
     adminBox.style.display = admin ? 'flex' : 'none';
     if (admin) {
+      const unbanBtn = document.getElementById('conf-unban-all-btn');
+      if (unbanBtn) {
+        const permCnt = Array.isArray(roomMeta.kicked) ? roomMeta.kicked.length : 0;
+        const tempCnt = roomMeta.tempBans ? Object.values(roomMeta.tempBans).filter(t => t > Date.now()).length : 0;
+        const totBans = permCnt + tempCnt;
+        unbanBtn.style.display = totBans > 0 ? 'block' : 'none';
+        unbanBtn.textContent = (isRuLang ? '🔓 Снять все баны (' : '🔓 Unban all (') + totBans + ')';
+        unbanBtn.onclick = () => updateDoc(doc(db, 'rooms', activeRoomId), { kicked: new Array(), tempBans: {} });
+      }
       document.getElementById('conf-hide-snake-chk').checked = !!roomMeta.hideSnake;
       document.getElementById('conf-admin-pass-inp').placeholder = roomMeta.password ? (isRuLang ? 'Пароль стоит (новый или пусто=снять)' : 'Password set (new or empty=remove)') : (isRuLang ? 'Задать пароль комнаты...' : 'Set room password...');
       const snapList = document.getElementById('conf-snapshots-list'); snapList.innerHTML = '';
@@ -2768,13 +3776,28 @@
         const opBtn = document.createElement('button'); opBtn.type = 'button'; opBtn.textContent = isMOp ? '-OP' : '+OP';
         opBtn.style.cssText = 'background:' + (isMOp ? '#6b7280' : '#d97706') + ';padding:2px 6px;font-size:10px;';
         opBtn.onclick = () => updateDoc(doc(db, 'rooms', activeRoomId), { ops: isMOp ? arrayRemove(m.uid) : arrayUnion(m.uid) });
-        const kickBtn = document.createElement('button'); kickBtn.type = 'button'; kickBtn.textContent = '🚫';
-        kickBtn.style.cssText = 'background:#dc2626;padding:2px 6px;font-size:10px;';
+        const kickBtn = document.createElement('button'); kickBtn.type = 'button'; kickBtn.textContent = '👢';
+        kickBtn.title = isRuLang ? 'Выгнать (кик)' : 'Kick';
+        kickBtn.style.cssText = 'background:#f59e0b;padding:2px 5px;font-size:10px;';
         kickBtn.onclick = async () => {
+          await updateDoc(doc(db, 'rooms', activeRoomId), { ['kickedOnce.' + m.uid]: Date.now() });
+          await deleteDoc(doc(db, 'rooms', activeRoomId, 'cursors', m.uid)).catch(() => {});
+        };
+        const tempBanBtn = document.createElement('button'); tempBanBtn.type = 'button'; tempBanBtn.textContent = '⏳';
+        tempBanBtn.title = isRuLang ? 'Бан на 5 минут' : 'Ban 5 min';
+        tempBanBtn.style.cssText = 'background:#ea580c;padding:2px 5px;font-size:10px;';
+        tempBanBtn.onclick = async () => {
+          await updateDoc(doc(db, 'rooms', activeRoomId), { ['tempBans.' + m.uid]: Date.now() + 300000, ops: arrayRemove(m.uid) });
+          await deleteDoc(doc(db, 'rooms', activeRoomId, 'cursors', m.uid)).catch(() => {});
+        };
+        const permBanBtn = document.createElement('button'); permBanBtn.type = 'button'; permBanBtn.textContent = '🔨';
+        permBanBtn.title = isRuLang ? 'Бан навсегда' : 'Permanent ban';
+        permBanBtn.style.cssText = 'background:#dc2626;padding:2px 5px;font-size:10px;';
+        permBanBtn.onclick = async () => {
           await updateDoc(doc(db, 'rooms', activeRoomId), { kicked: arrayUnion(m.uid), ops: arrayRemove(m.uid) });
           await deleteDoc(doc(db, 'rooms', activeRoomId, 'cursors', m.uid)).catch(() => {});
         };
-        btns.append(opBtn, kickBtn); row.appendChild(btns);
+        btns.append(opBtn, kickBtn, tempBanBtn, permBanBtn); row.appendChild(btns);
       }
       list.appendChild(row);
     });
@@ -2791,12 +3814,17 @@
     if (currentUser) await pullFromCloud(currentUser);
   }
   async function subscribeToRoom(code) {
-    stopRoomListeners(); activeRoomId = code; updateUrlParam(code); lastRemoteData = '';
+    stopRoomListeners(); activeRoomId = code; window._roomJoinedAt = Date.now(); updateUrlParam(code); lastRemoteData = '';
     let initialRoomSync = true;
     unsubRoom = onSnapshot(doc(db, 'rooms', code), async (snap) => {
       if (!snap.exists()) { alert(isRuLang ? 'Конференция закрыта.' : 'Conference closed.'); await leaveConferenceToPersonal(); return; }
       roomMeta = snap.data();
-      if (Array.isArray(roomMeta.kicked) && roomMeta.kicked.includes(currentUser.uid)) { alert(isRuLang ? '🚫 Вы исключены из конференции.' : '🚫 Removed from conference.'); await leaveConferenceToPersonal(); return; }
+      const nowMs = Date.now();
+      const myKickTs = roomMeta.kickedOnce && roomMeta.kickedOnce[currentUser.uid];
+      const myTempBanUntil = roomMeta.tempBans && roomMeta.tempBans[currentUser.uid];
+      if (myKickTs && myKickTs > (window._roomJoinedAt || 0)) { alert(isRuLang ? '👢 Вы были выгнаны из конференции.' : '👢 You were kicked from the conference.'); await leaveConferenceToPersonal(); return; }
+      if (myTempBanUntil && myTempBanUntil > nowMs) { const mLeft = Math.max(1, Math.ceil((myTempBanUntil - nowMs) / 60000)); alert(isRuLang ? ('⏳ Вы забанены в этой комнате ещё на ' + mLeft + ' мин.') : ('⏳ You are banned for ' + mLeft + ' more min.')); await leaveConferenceToPersonal(); return; }
+      if (Array.isArray(roomMeta.kicked) && roomMeta.kicked.includes(currentUser.uid)) { alert(isRuLang ? '🔨 Вы забанены в этой конференции навсегда.' : '🔨 You are permanently banned from this conference.'); await leaveConferenceToPersonal(); return; }
       syncTopNavUI(); applySnakeLock(roomMeta.hideSnake);
       if (confModal.style.display === 'flex') openConfModal();
       if (roomMeta.data && (initialRoomSync || roomMeta.data !== lastRemoteData)) {
@@ -2839,7 +3867,9 @@
     const snap = await getDoc(doc(db, 'rooms', code));
     if (!snap.exists()) { errEl.textContent = isRuLang ? 'Конференция не найдена' : 'Conference not found'; errEl.style.display = 'block'; return; }
     const data = snap.data();
-    if (Array.isArray(data.kicked) && data.kicked.includes(currentUser.uid)) { errEl.textContent = isRuLang ? 'Доступ запрещён' : 'Access denied'; errEl.style.display = 'block'; return; }
+    const tBan = data.tempBans && data.tempBans[currentUser.uid];
+    if (tBan && tBan > Date.now()) { const mLeft = Math.max(1, Math.ceil((tBan - Date.now()) / 60000)); errEl.textContent = isRuLang ? ('⏳ Бан ещё на ' + mLeft + ' мин.') : ('⏳ Banned for ' + mLeft + ' min'); errEl.style.display = 'block'; return; }
+    if (Array.isArray(data.kicked) && data.kicked.includes(currentUser.uid)) { errEl.textContent = isRuLang ? '🔨 Вы забанены навсегда' : '🔨 Permanently banned'; errEl.style.display = 'block'; return; }
     if (data.password && data.password.length > 0 && data.hostId !== currentUser.uid) {
       if (passAttempt === null) { pendingJoinCode = code; passBox.style.display = 'flex'; document.getElementById('conf-join-pass-inp').focus(); return; }
       if (passAttempt !== data.password) { errEl.textContent = isRuLang ? 'Неверный пароль' : 'Wrong password'; errEl.style.display = 'block'; return; }
@@ -2884,14 +3914,14 @@
     currentUser = user;
     if (user) {
       outBox.style.display = 'none'; inBox.style.display = 'flex';
-      if (guestTitle) guestTitle.style.display = 'none'; if (modeTabs) modeTabs.style.display = 'flex';
+      if (guestTitle) guestTitle.style.display = 'none'; if (modeTabs) modeTabs.style.display = 'flex'; const sb = document.getElementById('settings-social-box'); if (sb) sb.style.display = 'flex';
       userInfo.textContent = '👤 ' + (user.displayName || user.email || 'Account'); syncTopNavUI();
       const urlRoom = new URLSearchParams(location.search).get('room');
       if (urlRoom) { document.getElementById('conf-join-input').value = urlRoom; openConfModal('join'); await tryJoinRoomByInput(urlRoom, null); }
       else await pullFromCloud(user);
     } else {
       stopRoomListeners(); activeRoomId = null; roomMeta = null; outBox.style.display = 'flex'; inBox.style.display = 'none';
-      if (guestTitle) guestTitle.style.display = 'block'; if (modeTabs) modeTabs.style.display = 'none'; syncTopNavUI();
+      if (guestTitle) guestTitle.style.display = 'block'; if (modeTabs) modeTabs.style.display = 'none'; const sb = document.getElementById('settings-social-box'); if (sb) sb.style.display = 'none'; syncTopNavUI();
     }
   });
   confBtn.onclick = (e) => { e.stopPropagation(); openConfModal(); };
@@ -2939,7 +3969,7 @@
   const sendCursorPos = (cx, cy) => {
     if (!activeRoomId || !currentUser || Date.now() - lastCursorPush < 130) return;
     lastCursorPush = Date.now();
-    setDoc(doc(db, 'rooms', activeRoomId, 'cursors', currentUser.uid), { x: Math.round((cx - pan.x) / scale), y: Math.round((cy - pan.y) / scale), name: (currentUser.displayName || currentUser.email || 'User').slice(0, 18), color: myCursorColor, ts: Date.now() }).catch(() => {});
+    setDoc(doc(db, 'rooms', activeRoomId, 'cursors', currentUser.uid), { x: Math.round((cx - pan.x) / scale), y: Math.round((cy - pan.y) / scale), name: getMyShortNick().slice(0, 20), color: myCursorColor, ts: Date.now() }).catch(() => {});
   };
   window.addEventListener('mousemove', (e) => sendCursorPos(e.clientX, e.clientY));
   window.addEventListener('touchmove', (e) => { if (e.touches.length) sendCursorPos(e.touches.item(0).clientX, e.touches.item(0).clientY); }, { passive: true });
@@ -2980,7 +4010,8 @@
     { cmd: 'dvd', lbl: '📀 DVD' },
     { cmd: 'glitch', lbl: '📺 Glitch' },
     { cmd: 'flip', lbl: '🙃 Flip 180' },
-    { cmd: 'cats', lbl: '🐱 Cats' }
+    { cmd: 'cats', lbl: '🐱 Cats' },
+    { cmd: 'more layers', lbl: '🟪 Layers!' }
   ];
 
   let myUserDoc = null, unsubMyUserDoc = null;
@@ -3206,10 +4237,10 @@
     myUserDoc = null;
     if (u) {
       unsubMyUserDoc = onSnapshot(doc(db, 'users', u.uid), (snap) => {
-        myUserDoc = snap.exists() ? snap.data() : null;
+        myUserDoc = snap.exists() ? snap.data() : null; if (myUserDoc && myUserDoc.bannedUntil && myUserDoc.bannedUntil > Date.now() && u.uid !== CREATOR_UID) { alert(isRuLang ? '🔨 Ваш аккаунт заблокирован администратором.' : '🔨 Your account is banned.'); signOut(auth); return; } renderFriendsUI(); handleIncomingInvite(myUserDoc);
         syncCreatorUI();
       });
-      if (u.uid === CREATOR_UID) {
+      if (u.uid === CREATOR_UID) { startAdminReportsListener();
         onSnapshot(collection(db, 'users'), (qs) => {
           const listEl = document.getElementById('god-vip-active-list');
           if (!listEl) return;
@@ -3237,6 +4268,259 @@
   });
   setInterval(() => { if (currentUser && !isCreatorUser()) syncCreatorUI(); }, 10000);
 
+  const profModal = document.getElementById('profile-setup-modal');
+  const profNickInp = document.getElementById('prof-nick-inp');
+  const profHandleInp = document.getElementById('prof-handle-inp');
+  const profErrMsg = document.getElementById('prof-err-msg');
+  const profCloseBtn = document.getElementById('prof-modal-close');
+  let myProfileData = null;
+
+  function getMyDisplayLabel() {
+    if (myProfileData && myProfileData.nickname) {
+      return myProfileData.handle ? (myProfileData.nickname + ' (@' + myProfileData.handle + ')') : myProfileData.nickname;
+    }
+    return (currentUser && (currentUser.displayName || currentUser.email)) || 'User';
+  }
+  function getMyShortNick() {
+    return (myProfileData && myProfileData.nickname) || (currentUser && (currentUser.displayName || currentUser.email)) || 'User';
+  }
+
+  function openProfileModal(canClose = false) {
+    if (!currentUser) return;
+    profErrMsg.style.display = 'none';
+    profCloseBtn.style.display = canClose ? 'inline' : 'none';
+    document.getElementById('prof-modal-title').textContent = canClose
+      ? (isRuLang ? '✏️ Редактировать профиль' : '✏️ Edit Profile')
+      : (isRuLang ? '🪪 Регистрация профиля' : '🪪 Complete Profile');
+    profNickInp.value = (myProfileData && myProfileData.nickname) || currentUser.displayName || '';
+    profHandleInp.value = (myProfileData && myProfileData.handle) || '';
+    profModal.style.display = 'flex';
+  }
+
+  profCloseBtn.onclick = () => { profModal.style.display = 'none'; };
+  document.getElementById('btn-edit-profile').onclick = () => openProfileModal(true);
+
+  document.getElementById('prof-save-btn').onclick = async () => {
+    if (!currentUser) return;
+    profErrMsg.style.display = 'none';
+    const nick = profNickInp.value.trim();
+    const rawHandle = profHandleInp.value.trim().replace(/^@+/, '').toLowerCase();
+    if (nick.length < 1) {
+      profErrMsg.textContent = isRuLang ? 'Введи отображаемый ник!' : 'Enter a display nickname!';
+      profErrMsg.style.display = 'block'; return;
+    }
+    if (!/^[a-z0-9_]{3,20}$/.test(rawHandle)) {
+      profErrMsg.textContent = isRuLang ? '@айди должен быть 3-20 символов (латиница, цифры или _)' : '@handle must be 3-20 chars (a-z, 0-9, _)';
+      profErrMsg.style.display = 'block'; return;
+    }
+    const q = query(collection(db, 'users'), where('handle', '==', rawHandle));
+    const snap = await getDocs(q);
+    let taken = false;
+    snap.forEach(d => { if (d.id !== currentUser.uid) taken = true; });
+    if (taken) {
+      profErrMsg.textContent = isRuLang ? ('❌ @' + rawHandle + ' уже занят другим игроком!') : ('❌ @' + rawHandle + ' is already taken!');
+      profErrMsg.style.display = 'block'; return;
+    }
+    await setDoc(doc(db, 'users', currentUser.uid), {
+      nickname: nick,
+      nickLower: nick.toLowerCase(),
+      handle: rawHandle,
+      name: nick,
+      lastSeen: Date.now()
+    }, { merge: true });
+    myProfileData = { ...(myProfileData || {}), nickname: nick, handle: rawHandle };
+    userInfo.textContent = '👤 ' + getMyDisplayLabel();
+    profModal.style.display = 'none';
+  };
+
+  const friendsModal = document.getElementById('friends-modal'), msgsModal = document.getElementById('messages-modal');
+  let reportTargetUser = null, allUsersCache = new Array(), onlinePresenceMap = new Map(), unsubAllUsers = null, unsubAllPresence = null, lastHandledInviteTs = Date.now();
+  document.getElementById('open-friends-btn').onclick = () => { document.getElementById('settings-modal').style.display = 'none'; friendsModal.style.display = 'flex'; if (typeof renderFriendsUI === 'function') renderFriendsUI(); };
+  document.getElementById('friends-close').onclick = () => { friendsModal.style.display = 'none'; };
+  document.getElementById('toggle-add-friend-btn').onclick = () => { const p = document.getElementById('add-friend-panel'); p.style.display = p.style.display === 'flex' ? 'none' : 'flex'; };
+  document.getElementById('open-msgs-btn').onclick = () => { document.getElementById('settings-modal').style.display = 'none'; msgsModal.style.display = 'flex'; renderMessagesInbox(); };
+  document.getElementById('msgs-close').onclick = () => { msgsModal.style.display = 'none'; };
+  window.openReportDialog = function(targetObj = null) {
+    if (myUserDoc && myUserDoc.mutedUntil && myUserDoc.mutedUntil > Date.now()) return alert(isRuLang ? '🔇 У вас мут, отправка жалоб временно недоступна.' : '🔇 You are muted.');
+    reportTargetUser = targetObj; document.getElementById('settings-modal').style.display = 'none';
+    document.getElementById('report-target-badge').textContent = targetObj ? ((isRuLang ? 'Жалоба на игрока: ' : 'Reporting player: ') + targetObj.nick + (targetObj.handle ? ' (@' + targetObj.handle + ')' : '')) : (isRuLang ? 'Обращение: Баг / Проблема на сайте' : 'Report: Site bug / issue');
+    document.getElementById('report-reason-sel').value = targetObj ? 'toxic' : 'bugs'; document.getElementById('report-text-inp').value = '';
+    document.getElementById('report-modal').style.display = 'flex';
+  };
+  document.getElementById('open-report-btn').onclick = () => window.openReportDialog(null);
+  document.getElementById('report-close').onclick = () => { document.getElementById('report-modal').style.display = 'none'; };
+  async function inviteFriendToMyCanvas(friendUid) {
+    if (!currentUser) return;
+    let targetRoom = activeRoomId;
+    if (!targetRoom) {
+      targetRoom = gen9Code(); const initJson = JSON.stringify(getCurrentState());
+      await setDoc(doc(db, 'rooms', targetRoom), { hostId: currentUser.uid, hostName: getMyShortNick().slice(0, 20), isPublic: false, partyTitle: '', ops: new Array(), kicked: new Array(), password: '', hideSnake: false, data: initJson, snapshots: new Array({ ts: Date.now(), by: getMyShortNick().slice(0, 14), data: initJson }), updatedBy: currentUser.uid, updatedAt: Date.now() });
+      await subscribeToRoom(targetRoom);
+    }
+    await updateDoc(doc(db, 'users', friendUid), { boardInvite: { room: targetRoom, fromUid: currentUser.uid, fromLabel: getMyDisplayLabel(), ts: Date.now() } });
+    alert(isRuLang ? '📨 Приглашение на холст отправлено другу!' : '📨 Canvas invite sent!');
+  }
+  async function sendCoinsToFriend(friendUid, friendNick) {
+    if (!currentUser) return;
+    const myCoins = (myUserDoc && typeof myUserDoc.coins === 'number') ? myUserDoc.coins : 0;
+    const amt = parseInt(prompt(isRuLang ? (`Ваш баланс: 🪙 ${myCoins}\nСколько KOLASKA Coins перевести для ${friendNick}?`) : (`Balance: 🪙 ${myCoins}\nAmount for ${friendNick}:`)) || '0', 10);
+    if (!amt || amt <= 0) return;
+    if (amt > myCoins) return alert(isRuLang ? 'Недостаточно KOLASKA Coins!' : 'Not enough KOLASKA Coins!');
+    const fSnap = await getDoc(doc(db, 'users', friendUid));
+    const fCoins = (fSnap.exists() && typeof fSnap.data().coins === 'number') ? fSnap.data().coins : 0;
+    await updateDoc(doc(db, 'users', currentUser.uid), { coins: myCoins - amt });
+    await updateDoc(doc(db, 'users', friendUid), { coins: fCoins + amt, inbox: arrayUnion({ ts: Date.now(), text: (isRuLang ? `💸 ${getMyDisplayLabel()} перевёл вам 🪙 ${amt} KOLASKA Coins!` : `💸 ${getMyDisplayLabel()} sent you 🪙 ${amt} KOLASKA Coins!`) }) });
+    alert(isRuLang ? `✅ Переведено 🪙 ${amt}!` : `✅ Sent 🪙 ${amt}!`);
+  }
+  function renderGlobalPlayerSearch() {
+    const resBox = document.getElementById('global-player-results'), inp = document.getElementById('global-player-search-inp');
+    if (!resBox || !inp || !currentUser) return;
+    const raw = inp.value.trim().toLowerCase(); resBox.innerHTML = ''; if (!raw) return;
+    const myFriends = (myUserDoc && Array.isArray(myUserDoc.friends)) ? myUserDoc.friends : new Array();
+    const myBlocked = (myUserDoc && Array.isArray(myUserDoc.blocked)) ? myUserDoc.blocked : new Array();
+    const isHandle = raw.startsWith('@'), q = raw.replace(/^@+/, ''); if (!q) return;
+    allUsersCache.filter(u => {
+      if (u.uid === currentUser.uid) return false;
+      const h = (u.handle || '').toLowerCase(), n = (u.nickname || u.name || '').toLowerCase();
+      return isHandle ? (h === q || h.startsWith(q)) : (n.includes(q) || h.includes(q));
+    }).slice(0, 10).forEach(u => {
+      const row = document.createElement('div'); row.className = 'conf-user-row';
+      const nick = u.nickname || u.name || 'User';
+      row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;">👤 <b>${nick}</b><span style="color:#60a5fa;font-size:11px;">${u.handle ? ' @' + u.handle : ''}</span></span>`;
+      const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:3px;flex-shrink:0;';
+      const addB = document.createElement('button'); addB.type = 'button'; addB.textContent = myFriends.includes(u.uid) ? '✓' : '+'; addB.style.cssText = 'background:#10b981;padding:3px 7px;font-size:11px;';
+      addB.onclick = async () => { await updateDoc(doc(db, 'users', u.uid), { friendRequests: arrayUnion(currentUser.uid) }); addB.textContent = '⏳'; addB.disabled = true; };
+      const blkB = document.createElement('button'); blkB.type = 'button'; blkB.textContent = myBlocked.includes(u.uid) ? '🔓' : '🚫'; blkB.style.cssText = 'background:#4b5563;padding:3px 6px;font-size:11px;';
+      blkB.onclick = () => updateDoc(doc(db, 'users', currentUser.uid), { blocked: myBlocked.includes(u.uid) ? arrayRemove(u.uid) : arrayUnion(u.uid), friends: arrayRemove(u.uid) });
+      const repB = document.createElement('button'); repB.type = 'button'; repB.textContent = '🚨'; repB.style.cssText = 'background:#dc2626;padding:3px 6px;font-size:11px;';
+      repB.onclick = () => window.openReportDialog({ uid: u.uid, nick, handle: u.handle || '' });
+      btns.append(addB, blkB, repB); row.appendChild(btns); resBox.appendChild(row);
+    });
+  }
+  document.getElementById('global-player-search-inp').oninput = renderGlobalPlayerSearch;
+  document.getElementById('my-friend-filter-inp').oninput = () => { if (typeof renderFriendsUI === 'function') renderFriendsUI(); };
+  function renderMessagesInbox() {
+    const box = document.getElementById('msgs-list-box'); if (!box) return; box.innerHTML = '';
+    const msgs = (myUserDoc && Array.isArray(myUserDoc.inbox)) ? myUserDoc.inbox.slice().reverse() : new Array();
+    if (!msgs.length) { box.innerHTML = `<div style="color:#6b7280;font-size:11px;text-align:center;padding:10px;">${isRuLang ? 'Сообщений пока нет' : 'No messages yet'}</div>`; return; }
+    msgs.forEach(m => { const d = document.createElement('div'); d.className = 'conf-snap-row'; const t = new Date(m.ts || Date.now()).toLocaleTimeString(new Array(), { hour: '2-digit', minute: '2-digit' }); d.innerHTML = `<span>${m.text}</span><span style="color:#9ca3af;font-size:10px;">${t}</span>`; box.appendChild(d); });
+  }
+  document.getElementById('report-send-btn').onclick = async () => {
+    if (!currentUser) return;
+    const reason = document.getElementById('report-reason-sel').value, text = document.getElementById('report-text-inp').value.trim();
+    if (!text && !reportTargetUser) return alert(isRuLang ? 'Опишите проблему!' : 'Please describe the issue!');
+    const logs = Array.isArray(window._capturedConsoleLogs) ? window._capturedConsoleLogs.slice(-10) : new Array();
+    await setDoc(doc(db, 'reports', 'rep_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)), {
+      senderUid: currentUser.uid, senderLabel: getMyDisplayLabel(), targetUid: reportTargetUser ? reportTargetUser.uid : null,
+      targetLabel: reportTargetUser ? (reportTargetUser.nick + (reportTargetUser.handle ? ' (@' + reportTargetUser.handle + ')' : '')) : 'Site / Bug',
+      reason, text: text || '(Без текста)', consoleErrors: logs, ts: Date.now()
+    });
+    document.getElementById('report-modal').style.display = 'none';
+    alert(isRuLang ? '✅ Жалоба отправлена администратору!' : '✅ Report submitted!');
+  };
+  let adminTargetUid = null;
+  window.openAdminPunishUser = function(uid) {
+    if (!isCreatorUser() || !uid) return; adminTargetUid = uid;
+    const u = allUsersCache.find(x => x.uid === uid) || { uid, nickname: uid };
+    const isBanned = u.bannedUntil && u.bannedUntil > Date.now(), isMuted = u.mutedUntil && u.mutedUntil > Date.now();
+    document.getElementById('admin-usr-info').innerHTML = `<b>👤 ${u.nickname || u.name}</b> ${u.handle ? '(@' + u.handle + ')' : ''}<br>UID: <span style="font-family:monospace;font-size:10px;">${uid}</span><br>Статус: ${isBanned ? '🔨 ЗАБАНЕН' : '✅ Активен'} | ${isMuted ? '🔇 В МУТЕ' : '🔊 Голос есть'}`;
+    document.getElementById('admin-user-modal').style.display = 'flex';
+  };
+  document.getElementById('admin-usr-close').onclick = () => { document.getElementById('admin-user-modal').style.display = 'none'; };
+  function getPunishUntilMs() { const u = document.getElementById('admin-punish-unit').value; return u === 'inf' ? 4102444800000 : (Date.now() + Math.max(1, parseInt(document.getElementById('admin-punish-num').value || '1', 10)) * parseInt(u, 10)); }
+  document.getElementById('admin-do-ban').onclick = async () => { if (isCreatorUser() && adminTargetUid) { await updateDoc(doc(db, 'users', adminTargetUid), { bannedUntil: getPunishUntilMs() }); alert('🔨 Бан выдан!'); window.openAdminPunishUser(adminTargetUid); } };
+  document.getElementById('admin-do-mute').onclick = async () => { if (isCreatorUser() && adminTargetUid) { await updateDoc(doc(db, 'users', adminTargetUid), { mutedUntil: getPunishUntilMs() }); alert('🔇 Мут выдан!'); window.openAdminPunishUser(adminTargetUid); } };
+  document.getElementById('admin-do-unban').onclick = async () => { if (isCreatorUser() && adminTargetUid) { await updateDoc(doc(db, 'users', adminTargetUid), { bannedUntil: 0 }); alert('🔓 Бан снят!'); window.openAdminPunishUser(adminTargetUid); } };
+  document.getElementById('admin-do-unmute').onclick = async () => { if (isCreatorUser() && adminTargetUid) { await updateDoc(doc(db, 'users', adminTargetUid), { mutedUntil: 0 }); alert('🔊 Мут снят!'); window.openAdminPunishUser(adminTargetUid); } };
+  const adminRepModal = document.getElementById('admin-reports-modal');
+  document.getElementById('god-open-reports-btn').onclick = () => { creatorModal.style.display = 'none'; adminRepModal.style.display = 'flex'; };
+  document.getElementById('admin-rep-close').onclick = () => { adminRepModal.style.display = 'none'; };
+  let unsubReportsAdmin = null;
+  function startAdminReportsListener() {
+    if (unsubReportsAdmin) unsubReportsAdmin();
+    unsubReportsAdmin = onSnapshot(collection(db, 'reports'), (qs) => {
+      const btn = document.getElementById('god-open-reports-btn'), list = document.getElementById('admin-reports-list');
+      if (btn) btn.textContent = '🚨 Жалобы (' + qs.size + ')'; if (!list) return; list.innerHTML = '';
+      const arr = new Array(); qs.forEach(d => arr.push({ id: d.id, ...d.data() })); arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+      const rNames = { bugs: '🐞 Баги/Эксплойты', scam: '💸 Мошенничество', toxic: '🤬 Оскорбления', other: '📝 Другое' };
+      arr.forEach(r => {
+        const card = document.createElement('div'); card.className = 'conf-card';
+        const head = document.createElement('div'); head.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;';
+        const sLink = document.createElement('span'); sLink.style.cssText = 'color:#60a5fa;cursor:pointer;text-decoration:underline;font-weight:bold;'; sLink.textContent = r.senderLabel || 'Sender'; sLink.onclick = () => window.openAdminPunishUser(r.senderUid);
+        const arrow = document.createElement('span'); arrow.textContent = ' ➔ '; head.append(sLink, arrow);
+        if (r.targetUid) { const tLink = document.createElement('span'); tLink.style.cssText = 'color:#f87171;cursor:pointer;text-decoration:underline;font-weight:bold;'; tLink.textContent = r.targetLabel || 'Target'; tLink.onclick = () => window.openAdminPunishUser(r.targetUid); head.appendChild(tLink); }
+        else { const bLbl = document.createElement('span'); bLbl.style.color = '#fbbf24'; bLbl.textContent = '🐞 Баг сайта'; head.appendChild(bLbl); }
+        const delR = document.createElement('button'); delR.type = 'button'; delR.textContent = '✓'; delR.style.cssText = 'background:#374151;padding:2px 6px;font-size:10px;margin-left:auto;'; delR.onclick = () => deleteDoc(doc(db, 'reports', r.id)); head.appendChild(delR);
+        const body = document.createElement('div'); body.innerHTML = `<div style="color:#9ca3af;font-size:10px;">${new Date(r.ts || Date.now()).toLocaleString()} • <b>${rNames[r.reason] || r.reason}</b></div><div style="margin-top:4px;color:#fff;">${r.text}</div>`;
+        card.append(head, body);
+        if (Array.isArray(r.consoleErrors) && r.consoleErrors.length) {
+          const errBox = document.createElement('pre'); errBox.style.cssText = 'margin:4px 0 0;padding:6px;background:#0f0f14;border:1px solid #7f1d1d;border-radius:5px;color:#fca5a5;font-size:10px;white-space:pre-wrap;max-height:90px;overflow-y:auto;';
+          errBox.textContent = 'Авто-логи ошибок консоли:\n' + r.consoleErrors.join('\n'); card.appendChild(errBox);
+        }
+        list.appendChild(card);
+      });
+    });
+  }
+  function renderFriendsUI() {
+    if (!currentUser) return;
+    const wEl = document.getElementById('my-wallet-mini'); if (wEl) wEl.textContent = '🪙 ' + ((myUserDoc && typeof myUserDoc.coins === 'number') ? myUserDoc.coins : 0);
+    const reqs = (myUserDoc && Array.isArray(myUserDoc.friendRequests)) ? myUserDoc.friendRequests : new Array();
+    const friends = (myUserDoc && Array.isArray(myUserDoc.friends)) ? myUserDoc.friends : new Array();
+    const favs = (myUserDoc && Array.isArray(myUserDoc.favFriends)) ? myUserDoc.favFriends : new Array();
+    const reqCard = document.getElementById('friend-requests-card'), reqList = document.getElementById('friend-requests-list');
+    if (reqCard && reqList) {
+      reqCard.style.display = reqs.length > 0 ? 'flex' : 'none'; reqList.innerHTML = '';
+      reqs.forEach(uid => {
+        const u = allUsersCache.find(x => x.uid === uid) || { uid, nickname: uid.slice(0, 6), handle: '' };
+        const row = document.createElement('div'); row.className = 'conf-user-row'; row.innerHTML = `<span>👤 ${u.nickname || u.name}${u.handle ? ' (@' + u.handle + ')' : ''}</span>`;
+        const box = document.createElement('div'); box.style.cssText = 'display:flex;gap:4px;';
+        const acc = document.createElement('button'); acc.type = 'button'; acc.textContent = '✓'; acc.style.cssText = 'background:#10b981;padding:3px 8px;font-size:11px;';
+        acc.onclick = async () => { await updateDoc(doc(db, 'users', currentUser.uid), { friends: arrayUnion(uid), friendRequests: arrayRemove(uid) }); await updateDoc(doc(db, 'users', uid), { friends: arrayUnion(currentUser.uid) }); };
+        const dec = document.createElement('button'); dec.type = 'button'; dec.textContent = '×'; dec.style.cssText = 'background:#dc2626;padding:3px 8px;font-size:11px;';
+        dec.onclick = () => updateDoc(doc(db, 'users', currentUser.uid), { friendRequests: arrayRemove(uid) });
+        box.append(acc, dec); row.appendChild(box); reqList.appendChild(row);
+      });
+    }
+    const box = document.getElementById('friends-list-box'); if (!box) return; box.innerHTML = '';
+    const filterQ = (document.getElementById('my-friend-filter-inp')?.value || '').trim().toLowerCase().replace(/^@+/, '');
+    const sorted = friends.slice().sort((a, b) => (favs.includes(b) ? 1 : 0) - (favs.includes(a) ? 1 : 0)), now = Date.now();
+    sorted.forEach(uid => {
+      const u = allUsersCache.find(x => x.uid === uid) || { uid, nickname: uid.slice(0, 6), handle: '' };
+      const nick = u.nickname || u.name || 'User', h = (u.handle || '').toLowerCase();
+      if (filterQ && !nick.toLowerCase().includes(filterQ) && !h.includes(filterQ)) return;
+      const isFav = favs.includes(uid), isOnline = (now - (onlinePresenceMap.get(uid) || 0)) < 45000;
+      const row = document.createElement('div'); row.className = 'conf-user-row';
+      row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;">${isOnline ? '🟢' : '⚪'} <b>${nick}</b><span style="color:#9ca3af;font-size:10px;">${u.handle ? ' @' + u.handle : ''}</span></span>`;
+      const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:3px;flex-shrink:0;';
+      const favB = document.createElement('button'); favB.type = 'button'; favB.textContent = isFav ? '⭐' : '☆'; favB.style.cssText = 'background:' + (isFav ? '#b45309' : '#374151') + ';padding:3px 5px;font-size:10px;';
+      favB.onclick = () => updateDoc(doc(db, 'users', currentUser.uid), { favFriends: isFav ? arrayRemove(uid) : arrayUnion(uid) });
+      const invB = document.createElement('button'); invB.type = 'button'; invB.textContent = '📨'; invB.style.cssText = 'background:#6366f1;padding:3px 6px;font-size:10px;';
+      invB.onclick = () => inviteFriendToMyCanvas(uid);
+      const payB = document.createElement('button'); payB.type = 'button'; payB.textContent = '💸'; payB.style.cssText = 'background:#059669;padding:3px 6px;font-size:10px;';
+      payB.onclick = () => sendCoinsToFriend(uid, nick);
+      const repB = document.createElement('button'); repB.type = 'button'; repB.textContent = '🚨'; repB.style.cssText = 'background:#dc2626;padding:3px 5px;font-size:10px;';
+      repB.onclick = () => window.openReportDialog({ uid, nick, handle: u.handle || '' });
+      btns.append(favB, invB, payB, repB); row.appendChild(btns); box.appendChild(row);
+    });
+    if (!box.children.length) box.innerHTML = `<div style="font-size:11px;color:#6b7280;text-align:center;padding:8px;">${isRuLang ? 'Список пуст' : 'Empty list'}</div>`;
+  }
+  function handleIncomingInvite(ud) {
+    if (!ud || !ud.boardInvite || !ud.boardInvite.room || ud.boardInvite.ts <= lastHandledInviteTs) return;
+    lastHandledInviteTs = ud.boardInvite.ts;
+    const toast = document.getElementById('board-invite-toast'), txt = document.getElementById('board-invite-text'); if (!toast || !txt) return;
+    txt.textContent = isRuLang ? (`📨 ${ud.boardInvite.fromLabel} зовёт тебя на свой холст!`) : (`📨 ${ud.boardInvite.fromLabel} invited you to their canvas!`);
+    toast.style.display = 'flex';
+    document.getElementById('board-invite-accept').onclick = async () => { toast.style.display = 'none'; friendsModal.style.display = 'none'; await subscribeToRoom(ud.boardInvite.room); };
+    document.getElementById('board-invite-decline').onclick = () => { toast.style.display = 'none'; };
+  }
+  onAuthStateChanged(auth, (u) => {
+    if (unsubAllUsers) { unsubAllUsers(); unsubAllUsers = null; }
+    if (unsubAllPresence) { unsubAllPresence(); unsubAllPresence = null; }
+    if (u) {
+      unsubAllUsers = onSnapshot(collection(db, 'users'), (qs) => { allUsersCache = new Array(); qs.forEach(d => allUsersCache.push({ uid: d.id, ...d.data() })); renderFriendsUI(); renderGlobalPlayerSearch(); });
+      unsubAllPresence = onSnapshot(collection(db, 'presence'), (qs) => { onlinePresenceMap.clear(); qs.forEach(d => onlinePresenceMap.set(d.id, d.data().ts || 0)); renderFriendsUI(); });
+    }
+  });
   let lastCloudSync = 0;
   setInterval(() => {
     const delay = activeRoomId ? 550 : 3000;
