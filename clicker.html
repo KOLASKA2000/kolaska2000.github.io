@@ -216,9 +216,23 @@
     if (u.key === 'autoLvl') return Math.floor(1000 * Math.pow(1.0085, l) + l * 35);
     return Math.floor(1500 * Math.pow(1.008, l) + l * 45);
   }
+  let sharedAudioCtx = null;
   function playTapSound() {
     if (!sfxOn) return;
-    try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ctx = new AC(), now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(540, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.075); g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.085); osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.09); } catch {}
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!sharedAudioCtx) sharedAudioCtx = new AC();
+      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+      const ctx = sharedAudioCtx, now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(540, now);
+      osc.frequency.exponentialRampToValueAtTime(980, now + 0.075);
+      g.gain.setValueAtTime(0.055, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.09);
+    } catch {}
   }
   document.getElementById('sfx-toggle-btn').onclick = (e) => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? '🔊' : '🔇'; }; const msBtn = document.getElementById('manual-save-btn'); if (msBtn) msBtn.onclick = () => { if (!currentUser) { alert(isRu ? 'Войдите в аккаунт для облачного сохранения!' : 'Sign in to save to cloud!'); return; } pushToCloudNow(); };
   const coinImgEl = document.getElementById('coin-img');
@@ -402,8 +416,86 @@
     pop.style.left = e.clientX + 'px'; pop.style.top = e.clientY + 'px'; document.body.appendChild(pop);
     setTimeout(() => pop.remove(), 760); renderUI(); saveProgress(false);
   });
-  setInterval(() => { const auto = getAutoPerSec(); if (auto > 0) { state.coins += auto * 0.25; renderUI(); } }, 250);
-  setInterval(() => saveProgress(false), 5000);
+  ['front', 'side', 'hit'].forEach(p => { const pre = new Image(); pre.src = 'tolya_' + p + '.png'; });
+  let lastTolyaHit = Date.now(), tolyaPose = 'front', tolyaAnimLockUntil = 0;
+
+  function setTolyaPoseDirect(pose) {
+    if (tolyaPose === pose) return;
+    tolyaPose = pose;
+    const ti = document.getElementById('tolya-img');
+    if (ti) ti.src = 'tolya_' + pose + '.png';
+  }
+
+  setInterval(() => {
+    const interval = getTolyaIntervalMs();
+    if (interval <= 0) return;
+    const now = Date.now();
+    const elapsed = now - lastTolyaHit;
+
+    if (elapsed >= interval) {
+      lastTolyaHit = now;
+      state.coins += 1;
+      tolyaAnimLockUntil = now + 260;
+
+      const ti = document.getElementById('tolya-img');
+      setTolyaPoseDirect('hit');
+      if (ti) {
+        ti.style.transform = 'translateX(38px) rotate(12deg) scaleX(1.07) scaleY(0.94)';
+        setTimeout(() => {
+          setTolyaPoseDirect('side');
+          ti.style.transform = 'translateX(4px) rotate(-6deg) scaleX(0.97) scaleY(1.03)';
+          setTimeout(() => {
+            ti.style.transform = 'translateX(0px) rotate(0deg) scale(1, 1)';
+            if (getTolyaIntervalMs() > 1150) {
+              setTimeout(() => {
+                if (Date.now() >= tolyaAnimLockUntil) {
+                  ti.style.transform = 'scaleX(1.15) scaleY(0.85)';
+                  setTimeout(() => {
+                    setTolyaPoseDirect('front');
+                    ti.style.transform = 'translateX(0px) rotate(0deg) scale(1, 1)';
+                  }, 75);
+                }
+              }, 110);
+            }
+          }, 110);
+        }, 180);
+      }
+
+      clickRotY = 22; clickRotX = 6; clickScale = 0.95; updateCoinTransform();
+      setTimeout(() => { clickRotX = 0; clickRotY = 0; clickScale = 1; updateCoinTransform(); }, 110);
+      const rect = coinEl.getBoundingClientRect();
+      const pop = document.createElement('div'); pop.className = 'float-pop'; pop.textContent = '+1';
+      pop.style.fontSize = '18px'; pop.style.left = (rect.left + 45) + 'px'; pop.style.top = (rect.top + 55) + 'px';
+      document.body.appendChild(pop); setTimeout(() => pop.remove(), 650);
+      renderUI(); saveProgress(false);
+    } else if (now >= tolyaAnimLockUntil && tolyaPose === 'front' && elapsed >= interval * 0.6) {
+      const ti = document.getElementById('tolya-img');
+      tolyaAnimLockUntil = now + 150;
+      if (ti) ti.style.transform = 'scaleX(1.15) scaleY(0.85)';
+      setTimeout(() => {
+        setTolyaPoseDirect('side');
+        if (ti) ti.style.transform = 'translateX(0px) rotate(0deg) scale(1, 1)';
+      }, 75);
+    }
+  }, 50);
+
+  function checkOfflineEarnings() {
+    const intervalSec = getAfkIntervalSec();
+    if (intervalSec <= 0 || !state.lastSeenTs) return;
+    const elapsedSec = Math.floor((Date.now() - state.lastSeenTs) / 1000);
+    if (elapsedSec < intervalSec) return;
+    const cappedSec = Math.min(elapsedSec, 12 * 3600);
+    const earned = Math.floor(cappedSec / intervalSec);
+    state.lastSeenTs = Date.now();
+    if (earned > 0) {
+      state.coins += earned;
+      saveProgress(true);
+      setTimeout(() => {
+        alert(isRu ? ('💤 Пока тебя не было, Толя настучал +' + earned.toLocaleString() + ' KOLASKA Coins!') : ('💤 While you were away, Tolya hammered +' + earned.toLocaleString() + ' KOLASKA Coins!'));
+      }, 350);
+    }
+  }
+  checkOfflineEarnings();
   document.getElementById('login-google-btn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => {}); if (document.getElementById('login-github-btn')) document.getElementById('login-github-btn').onclick = () => signInWithPopup(auth, new GithubAuthProvider()).catch(() => {});
   onAuthStateChanged(auth, (u) => {
     currentUser = u; if (!u) return;
