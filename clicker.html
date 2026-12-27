@@ -29,7 +29,82 @@
   .upg-buy:disabled { background: #374151; color: #9ca3af; cursor: not-allowed; }
   .float-pop { position: fixed; pointer-events: none; font-weight: 900; font-size: 22px; color: #fde047; text-shadow: 0 2px 8px rgba(0,0,0,0.85); z-index: 999; animation: popUp 0.75s ease-out forwards; }
   @keyframes popUp { 0% { opacity: 1; transform: translate(-50%, 0) scale(0.9); } 100% { opacity: 0; transform: translate(-50%, -75px) scale(1.25); } }
+  .tolya-worker {
+    position: absolute; left: -54px; bottom: 2px; z-index: 15; display: none; flex-direction: column; align-items: center;
+    pointer-events: none; transform-origin: bottom center;
+  }
+  .tolya-sprite {
+    height: 155px; width: auto; object-fit: contain; filter: drop-shadow(0 8px 14px rgba(0,0,0,0.85));
+    transform-origin: bottom center; transition: transform 0.095s cubic-bezier(0.25, 1.35, 0.45, 1);
+  }
+  .tolya-tag {
+    background: rgba(17, 24, 39, 0.92); border: 1px solid #f59e0b; color: #fde68a;
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; margin-top: -6px;
+  }
 </style></head><body>
+<div id="clicker-admin-modal" style="position:fixed;inset:0;z-index:1800;background:rgba(0,0,0,0.78);display:none;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#181a24;border:2px solid #8b5cf6;border-radius:16px;padding:18px;width:min(380px,100%);color:#fff;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 50px rgba(0,0,0,0.9);">
+    <div style="display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:15px;color:#c4b5fd;">
+      <span>👑 Админ-панель Кликера</span>
+      <span id="c-admin-close" style="cursor:pointer;font-size:20px;line-height:1;">×</span>
+    </div>
+    <div style="font-size:11px;color:#9ca3af;">Быстрое изменение монет:</div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;">
+      <button type="button" class="nav-btn c-add-coin" data-val="100" style="justify-content:center;">+100</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="1000" style="justify-content:center;">+1 000</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="50000" style="justify-content:center;">+50 000</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="1000000" style="justify-content:center;">+1M</button>
+      <button type="button" class="nav-btn c-add-coin" data-val="-1000" style="justify-content:center;background:#7f1d1d;">-1 000</button>
+      <button type="button" id="c-reset-coins" class="nav-btn" style="justify-content:center;background:#991b1b;">Обнулить</button>
+    </div>
+    <div style="display:flex;gap:6px;">
+      <input type="number" id="c-custom-coin-inp" placeholder="Своя сумма (можно -)" style="flex:1;background:#11131c;border:1px solid #444b66;border-radius:8px;padding:7px 10px;color:#fff;font-size:12px;outline:none;">
+      <button type="button" id="c-custom-coin-btn" class="nav-btn" style="background:#10b981;border-color:#34d399;color:#111;">Применить</button>
+    </div>
+    <div style="font-size:11px;color:#9ca3af;margin-top:4px;">Изменить уровни по веткам (0–999):</div>
+    <div style="display:flex;flex-direction:column;gap:5px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;">
+        <span>⏱️ КД:</span>
+        <div style="display:flex;gap:3px;">
+          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="-100" style="padding:3px 6px;background:#7f1d1d;">-100</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="-10" style="padding:3px 6px;background:#7f1d1d;">-10</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="-1" style="padding:3px 6px;background:#7f1d1d;">-1</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="1" style="padding:3px 6px;">+1</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="10" style="padding:3px 6px;">+10</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="cdLvl" data-delta="100" style="padding:3px 6px;">+100</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;">
+        <span>👷 Толя:</span>
+        <div style="display:flex;gap:3px;">
+          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="-100" style="padding:3px 6px;background:#7f1d1d;">-100</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="-10" style="padding:3px 6px;background:#7f1d1d;">-10</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="-1" style="padding:3px 6px;background:#7f1d1d;">-1</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="1" style="padding:3px 6px;">+1</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="10" style="padding:3px 6px;">+10</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="autoLvl" data-delta="100" style="padding:3px 6px;">+100</button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;">
+        <span>💤 АФК:</span>
+        <div style="display:flex;gap:3px;">
+          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="-100" style="padding:3px 6px;background:#7f1d1d;">-100</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="-10" style="padding:3px 6px;background:#7f1d1d;">-10</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="-1" style="padding:3px 6px;background:#7f1d1d;">-1</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="1" style="padding:3px 6px;">+1</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="10" style="padding:3px 6px;">+10</button>
+          <button type="button" class="nav-btn c-mod-lvl" data-key="afkHoursLvl" data-delta="100" style="padding:3px 6px;">+100</button>
+        </div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px;">
+      <button type="button" class="nav-btn c-set-lvl" data-lvl="0" style="justify-content:center;">Все Lv.0</button>
+      <button type="button" class="nav-btn c-set-lvl" data-lvl="1" style="justify-content:center;">Все Lv.1</button>
+      <button type="button" class="nav-btn c-set-lvl" data-lvl="10" style="justify-content:center;">Все Lv.10</button>
+      <button type="button" class="nav-btn c-set-lvl" data-lvl="999" style="justify-content:center;background:#b45309;">Все 999</button>
+    </div>
+  </div>
+</div>
 <div id="dev-lock-overlay" style="position:fixed;inset:0;z-index:2000;background:rgba(9,10,15,0.95);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;padding:18px;">
   <div style="background:#181a24;border:2px solid #f59e0b;border-radius:16px;padding:22px;width:min(380px,100%);text-align:center;display:flex;flex-direction:column;gap:12px;box-shadow:0 24px 60px rgba(0,0,0,0.85);">
     <div style="font-size:38px;">🚧</div>
@@ -41,10 +116,10 @@
     <a href="index.html" id="dev-back-link" style="color:#9ca3af;font-size:12px;text-decoration:none;margin-top:2px;">← Вернуться на доску</a>
   </div>
 </div>
-<div class="topbar"><a href="index.html" class="nav-btn" id="back-board-btn">← На доску</a><div id="user-area" class="user-pill"><button type="button" class="nav-btn" id="login-google-btn" style="background:#2563eb;border-color:#3b82f6;"><svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink:0;"><path fill="#fff" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg> Google</button><button type="button" class="nav-btn" id="login-github-btn" style="background:#24292e;border-color:#6b7280;"><svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink:0;"><path fill="#fff" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg> GitHub</button></div><div style="display:flex;gap:6px;"><button type="button" class="nav-btn" id="gyro-btn" style="border-color:#fbbf24;color:#fde68a;">🧊 3D</button><button type="button" class="nav-btn" id="sfx-toggle-btn">🔊</button><a href="shop.html" class="nav-btn" id="go-shop-btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#fbbf24;color:#111;">🛒 Магазин</a></div></div>
-<div class="slogan-banner" id="slogan-txt">🔥 Мы не Хамстер Комбат — мы реально даём вам повод стараться!</div>
+<div class="topbar"><a href="index.html" class="nav-btn" id="back-board-btn">← На доску</a><div id="user-area" class="user-pill"><button type="button" class="nav-btn" id="login-google-btn" style="background:#2563eb;border-color:#3b82f6;"><svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink:0;"><path fill="#fff" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81z"/></svg> Google</button><button type="button" class="nav-btn" id="login-github-btn" style="background:#24292e;border-color:#6b7280;"><svg width="14" height="14" viewBox="0 0 24 24" style="flex-shrink:0;"><path fill="#fff" d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33.85 0 1.71.11 2.5.33 1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2z"/></svg> GitHub</button></div><div style="display:flex;gap:6px;"><button type="button" class="nav-btn" id="clicker-admin-btn" style="display:none;background:#7c3aed;border-color:#a78bfa;">👑</button><button type="button" class="nav-btn" id="gyro-btn" style="border-color:#fbbf24;color:#fde68a;">🧊 3D</button><button type="button" class="nav-btn" id="manual-save-btn" title="Сохранить в облако">💾</button><button type="button" class="nav-btn" id="sfx-toggle-btn">🔊</button><a href="shop.html" class="nav-btn" id="go-shop-btn" style="background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#fbbf24;color:#111;">🛒 Магазин</a></div></div>
+<div class="slogan-banner" id="slogan-txt">🔥 Мы не хомяки — мы реально даём вам повод стараться!</div>
 <div class="balance-box"><div style="font-size:12px;color:#fbbf24;font-weight:bold;">🪙 KOLASKA COINS <span id="cloud-sync-badge" style="font-size:10px;color:#9ca3af;margin-left:4px;">(локально)</span></div><div class="balance-val" id="coins-display">0</div><div class="stats-sub"><span id="stat-tap">+1 / клик</span><span id="stat-cd">КД: 1.20с</span><span id="stat-cps">0 / сек</span></div></div>
-<div class="coin-stage"><div class="coin-3d" id="main-coin"><div class="coin-face"><img id="coin-img" src="coin_default.png" alt="KOLASKA Coin"><img id="coin-top-shine" src="coin_default.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:4;mix-blend-mode:normal;filter:contrast(1.1) drop-shadow(0 0 6px rgba(255,255,255,0.55));opacity:0.18;transition:opacity 0.1s ease;"><div class="coin-cooldown-pie" id="coin-pie"></div><div class="coin-glare" id="coin-glare"></div></div></div></div>
+<div class="coin-stage"><div class="coin-3d" id="main-coin"><div class="coin-face"><img id="coin-img" src="coin_default.png" alt="KOLASKA Coin"><img id="coin-top-shine" src="coin_default.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:4;mix-blend-mode:normal;filter:contrast(1.1) drop-shadow(0 0 6px rgba(255,255,255,0.55));opacity:0.18;transition:opacity 0.1s ease;"><div class="coin-cooldown-pie" id="coin-pie"></div><div class="coin-glare" id="coin-glare"></div></div><div class="tolya-worker" id="tolya-worker"><img id="tolya-img" class="tolya-sprite" src="tolya_front.png" alt="Толя"><div class="tolya-tag" id="tolya-tag">Толя Lv.1</div></div></div></div>
 <div class="skin-switcher" id="skin-switcher"><button type="button" class="skin-pill active" data-skin="coin_default.png" id="sk-def">🪙 Классика</button><button type="button" class="skin-pill" data-skin="coin_soulless.png" id="sk-ai">🤖 Бездушный скин</button><button type="button" class="skin-pill" data-skin="coin_soulful.png" id="sk-hand">❤️ Душевный скин</button></div>
 <div class="upgrades-box" id="upgrades-grid"></div><script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
@@ -62,7 +137,7 @@
   const isRu = (navigator.language || '').toLowerCase().startsWith('ru');
   if (!isRu) {
     document.getElementById('back-board-btn').textContent = '← Board'; document.getElementById('go-shop-btn').textContent = '🛒 Shop';
-    document.getElementById('slogan-txt').textContent = "🔥 We're not Hamster Kombat — we actually give you a reason to try!";
+    document.getElementById('slogan-txt').textContent = "🔥 We're not hamsters — we actually give you a reason to try!";
     document.getElementById('sk-def').textContent = '🪙 Classic'; document.getElementById('sk-ai').textContent = '🤖 Soulless Skin'; document.getElementById('sk-hand').textContent = '❤️ Soulful Skin';
   }
   const DEV_SECRET_PASS = 'KOLASKA_DEV_2026_#99X';
@@ -100,19 +175,52 @@
   let currentUser = null, isVip = false, sfxOn = true, tilt3dEnabled = true;
   let state = { coins: 0, cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, activeCoinSkin: 'coin_default.png', lastSeenTs: Date.now() };
   try { const saved = JSON.parse(localStorage.getItem('kolaska_clicker_v3') || 'null'); if (saved) state = { ...state, ...saved }; } catch {}
-  const getCooldownMs = () => Math.max(40, Math.round(1200 * Math.pow(0.78, state.cdLvl || 0)));
-  const getAutoPerSec = () => (state.autoLvl || 0) * (isVip ? 2 : 1);
+      const getCdForLvl = (lvl) => {
+    const l = Math.min(999, Math.max(0, lvl));
+    if (l >= 999) return 0;
+    if (l <= 10) return Math.round(10000 - l * 500);
+    const t = (l - 10) / (998 - 10);
+    return Math.max(80, Math.round(5000 * Math.pow(0.08 / 5.0, t)));
+  };
+  const getCooldownMs = () => getCdForLvl(state.cdLvl || 0);
+
+  const getTolyaMsForLvl = (lvl) => {
+    const l = Math.min(999, Math.max(0, lvl));
+    if (l <= 0) return 0;
+    const baseMs = 10000 - ((l - 1) / 998) * 9000;
+    return Math.max(500, Math.round(baseMs / (isVip ? 1.5 : 1)));
+  };
+  const getTolyaIntervalMs = () => getTolyaMsForLvl(state.autoLvl || 0);
+
+  const getAfkSecForLvl = (lvl) => {
+    const l = Math.min(999, Math.max(0, lvl));
+    if (l <= 0) return 0;
+    return Math.max(60, Math.round(3600 - ((l - 1) / 998) * 3540));
+  };
+  const getAfkIntervalSec = () => ((state.autoLvl || 0) <= 0) ? 0 : getAfkSecForLvl(state.afkHoursLvl || 0);
+
   const UPGRADES = [
-    { key: 'cdLvl', icon: '⏱️', ru: 'Скорость перезарядки', en: 'Cooldown Speed', base: 40, mult: 1.75, descRu: 'Уменьшает сектор КД на 22%', descEn: 'Reduces cooldown pie by 22%' },
-    { key: 'autoLvl', icon: '🤖', ru: 'Авто-ферма', en: 'Auto-Farm', base: 100, mult: 1.7, descRu: '+1 монета/сек (x2 с VIP)', descEn: '+1 coin/sec (x2 with VIP)' },
-    { key: 'afkHoursLvl', icon: '💤', ru: 'Офлайн-хранилище', en: 'Offline Vault', base: 250, mult: 2.1, descRu: '+1 час авто-фарма в офлайне', descEn: '+1h offline auto-farming' }
+    { key: 'cdLvl', maxLvl: 999, icon: '⏱️', ru: 'Перезарядка монеты', en: 'Coin Cooldown' },
+    { key: 'autoLvl', maxLvl: 999, icon: '👷', ru: 'Работник Толя', en: 'Worker Tolya' },
+    { key: 'afkHoursLvl', maxLvl: 999, icon: '💤', ru: 'Офлайн-смена Толи', en: 'Tolya Offline Shift', requiresTolya: true }
   ];
-  function getUpgCost(u) { return Math.floor(u.base * Math.pow(u.mult, state[u.key] || 0)); }
+
+  const CD_TRAP_COSTS = new Array(10, 15, 25, 30, 40, 55, 70, 90, 115, 150);
+  function getUpgCost(u) {
+    const l = state[u.key] || 0;
+    if (u.key === 'cdLvl') {
+      if (l < CD_TRAP_COSTS.length) return CD_TRAP_COSTS[l];
+      const extra = l - 10;
+      return Math.floor(200 * Math.pow(1.0115, extra) + extra * 18);
+    }
+    if (u.key === 'autoLvl') return Math.floor(1000 * Math.pow(1.0085, l) + l * 35);
+    return Math.floor(1500 * Math.pow(1.008, l) + l * 45);
+  }
   function playTapSound() {
     if (!sfxOn) return;
     try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; const ctx = new AC(), now = ctx.currentTime, osc = ctx.createOscillator(), g = ctx.createGain(); osc.type = 'sine'; osc.frequency.setValueAtTime(540, now); osc.frequency.exponentialRampToValueAtTime(980, now + 0.075); g.gain.setValueAtTime(0.055, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.085); osc.connect(g); g.connect(ctx.destination); osc.start(now); osc.stop(now + 0.09); } catch {}
   }
-  document.getElementById('sfx-toggle-btn').onclick = (e) => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? '🔊' : '🔇'; };
+  document.getElementById('sfx-toggle-btn').onclick = (e) => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? '🔊' : '🔇'; }; const msBtn = document.getElementById('manual-save-btn'); if (msBtn) msBtn.onclick = () => { if (!currentUser) { alert(isRu ? 'Войдите в аккаунт для облачного сохранения!' : 'Sign in to save to cloud!'); return; } pushToCloudNow(); };
   const coinImgEl = document.getElementById('coin-img');
     const sparkleLayerCache = new Map();
   function extractCoinSparkles(src) {
@@ -150,22 +258,46 @@
   }
   function applyCoinSkin(src) { state.activeCoinSkin = src || 'coin_default.png'; coinImgEl.src = state.activeCoinSkin; const topSh = document.getElementById('coin-top-shine'); if (topSh) topSh.src = state.activeCoinSkin;  document.querySelectorAll('.skin-pill').forEach(b => b.classList.toggle('active', b.dataset.skin === state.activeCoinSkin)); }
   document.querySelectorAll('.skin-pill').forEach(btn => { btn.onclick = () => { applyCoinSkin(btn.dataset.skin); saveProgress(true); }; });
-  applyCoinSkin(state.activeCoinSkin);  function renderUI() {
+  applyCoinSkin(state.activeCoinSkin);    function renderUI() {
     document.getElementById('coins-display').textContent = Math.floor(state.coins).toLocaleString();
     document.getElementById('stat-tap').textContent = '+1 / ' + (isRu ? 'клик' : 'click');
-    document.getElementById('stat-cd').textContent = (isRu ? 'КД: ' : 'CD: ') + (getCooldownMs() / 1000).toFixed(2) + (isRu ? 'с' : 's');
-    document.getElementById('stat-cps').textContent = getAutoPerSec() + ' / ' + (isRu ? 'сек' : 'sec') + (isVip ? ' 💎x2' : '');
+    const cdMs = getCooldownMs();
+    document.getElementById('stat-cd').textContent = cdMs === 0 ? (isRu ? 'КД: НЕТ (∞)' : 'CD: NONE (∞)') : ((isRu ? 'КД: ' : 'CD: ') + (cdMs / 1000).toFixed(2) + (isRu ? 'с' : 's'));
+    const tInt = getTolyaIntervalMs();
+    document.getElementById('stat-cps').textContent = tInt > 0 ? ((isRu ? '👷 Толя: 1/' : '👷 Tolya: 1/') + (tInt / 1000).toFixed(2) + (isRu ? 'с' : 's')) : (isRu ? '👷 Толя не нанят' : '👷 No Tolya');
+    const tolyaEl = document.getElementById('tolya-worker'), tolyaTag = document.getElementById('tolya-tag');
+    if (tolyaEl) { tolyaEl.style.display = (state.autoLvl || 0) > 0 ? 'flex' : 'none'; if (tolyaTag) tolyaTag.textContent = (isRu ? 'Толя Lv.' : 'Tolya Lv.') + (state.autoLvl || 0); }
     const grid = document.getElementById('upgrades-grid'); grid.innerHTML = '';
     UPGRADES.forEach(u => {
-      const cost = getUpgCost(u), lvl = state[u.key] || 0;
+      const cost = getUpgCost(u), lvl = state[u.key] || 0, lockedByTolya = Boolean(u.requiresTolya && (state.autoLvl || 0) <= 0);
       const card = document.createElement('div'); card.className = 'upg-card';
       const info = document.createElement('div'); info.className = 'upg-info';
-      const ttl = document.createElement('div'); ttl.className = 'upg-title'; ttl.textContent = u.icon + ' ' + (isRu ? u.ru : u.en) + ' Lv.' + lvl;
-      const dsc = document.createElement('div'); dsc.className = 'upg-desc'; dsc.textContent = isRu ? u.descRu : u.descEn;
+      const isMax = lvl >= u.maxLvl;
+      const ttl = document.createElement('div'); ttl.className = 'upg-title'; ttl.textContent = u.icon + ' ' + (isRu ? u.ru : u.en) + ' (' + lvl + '/' + u.maxLvl + ')';
+      const dsc = document.createElement('div'); dsc.className = 'upg-desc';       if (lockedByTolya) {
+        dsc.textContent = isRu ? '🔒 Сначала найми Толю (Lv.1)' : '🔒 Hire Tolya (Lv.1) first';
+      } else if (isMax) {
+        dsc.textContent = isRu ? '🔥 Достигнут абсолютный максимум!' : '🔥 Absolute maximum reached!';
+      } else if (u.key === 'cdLvl') {
+        const curS = (getCdForLvl(lvl) / 1000).toFixed(2) + (isRu ? 'с' : 's');
+        const nxtMs = getCdForLvl(lvl + 1);
+        const nxtS = nxtMs === 0 ? (isRu ? '∞ (Без КД)' : '∞ (No CD)') : ((nxtMs / 1000).toFixed(2) + (isRu ? 'с' : 's'));
+        dsc.textContent = curS + ' → ' + nxtS;
+      } else if (u.key === 'autoLvl') {
+        const curT = lvl === 0 ? (isRu ? 'Не нанят' : 'Not hired') : ('1/' + (getTolyaMsForLvl(lvl) / 1000).toFixed(2) + (isRu ? 'с' : 's'));
+        const nxtT = '1/' + (getTolyaMsForLvl(lvl + 1) / 1000).toFixed(2) + (isRu ? 'с' : 's');
+        dsc.textContent = curT + ' → ' + nxtT;
+      } else {
+        const fmtAfk = (s) => s >= 60 ? ((s / 60).toFixed(1) + (isRu ? ' мин' : ' min')) : (s + (isRu ? 'с' : 's'));
+        const curA = lvl === 0 ? (isRu ? 'Выкл' : 'Off') : ('1/' + fmtAfk(getAfkSecForLvl(lvl)));
+        const nxtA = '1/' + fmtAfk(getAfkSecForLvl(lvl + 1));
+        dsc.textContent = curA + ' → ' + nxtA;
+      }
       info.append(ttl, dsc);
       const buy = document.createElement('button'); buy.type = 'button'; buy.className = 'upg-buy';
-      buy.textContent = '🪙 ' + cost.toLocaleString(); buy.disabled = state.coins < cost;
-      buy.onclick = () => { if (state.coins < cost) return; state.coins -= cost; state[u.key] = lvl + 1; saveProgress(true); renderUI(); };
+      buy.textContent = lockedByTolya ? '🔒' : (isMax ? 'MAX' : ('🪙 ' + cost.toLocaleString()));
+      buy.disabled = lockedByTolya || isMax || state.coins < cost;
+      buy.onclick = () => { if (lockedByTolya || isMax || state.coins < cost) return; state.coins -= cost; state[u.key] = lvl + 1; saveProgress(true); renderUI(); };
       card.append(info, buy); grid.appendChild(card);
     });
   }
@@ -196,7 +328,15 @@
   window.addEventListener('pagehide', () => { if (currentUser) pushToCloudNow(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden && currentUser) pushToCloudNow(); });
   const coinEl = document.getElementById('main-coin'), coinPie = document.getElementById('coin-pie'), coinGlare = document.getElementById('coin-glare');
-  let gyroRotX = 0, gyroRotY = 0, clickRotX = 0, clickRotY = 0, clickScale = 1, cdEndTime = 0, cdTotalMs = 0;
+    let gyroRotX = 0, gyroRotY = 0, clickRotX = 0, clickRotY = 0, clickScale = 1, cdEndTime = 0, cdTotalMs = 0;
+  try {
+    const savedCd = JSON.parse(localStorage.getItem('kolaska_cd_lock') || 'null');
+    if (savedCd && savedCd.end > Date.now() && savedCd.total > 0) {
+      cdEndTime = savedCd.end;
+      cdTotalMs = Math.min(savedCd.total, getCooldownMs() || savedCd.total);
+      if (cdEndTime - Date.now() > cdTotalMs) cdEndTime = Date.now() + cdTotalMs;
+    }
+  } catch {}
   function updateCoinTransform() {
     const rx = gyroRotX + clickRotX, ry = gyroRotY + clickRotY;
     coinEl.style.transform = 'rotateX(' + rx.toFixed(1) + 'deg) rotateY(' + ry.toFixed(1) + 'deg) scale(' + clickScale + ')';
@@ -247,15 +387,14 @@
   requestAnimationFrame(animCooldownLoop);
   coinEl.addEventListener('pointerdown', (e) => {
     e.preventDefault(); const now = Date.now(); if (now < cdEndTime) return;
-    const cd = getCooldownMs(); if (cd > 65) { cdTotalMs = cd; cdEndTime = now + cd; }
+    const cd = getCooldownMs(); if (cd > 0) { cdTotalMs = cd; cdEndTime = now + cd; try { localStorage.setItem('kolaska_cd_lock', JSON.stringify({ end: cdEndTime, total: cdTotalMs })); } catch {} }
     state.coins += 1; playTapSound();
     const rect = coinEl.getBoundingClientRect();
     clickRotY = ((e.clientX - rect.left) / rect.width - 0.5) * 34; clickRotX = -((e.clientY - rect.top) / rect.height - 0.5) * 34; clickScale = 0.94;
     updateCoinTransform(); setTimeout(() => { clickRotX = 0; clickRotY = 0; clickScale = 1; updateCoinTransform(); }, 110);
     const pop = document.createElement('div'); pop.className = 'float-pop'; pop.textContent = '+1';
     pop.style.left = e.clientX + 'px'; pop.style.top = e.clientY + 'px'; document.body.appendChild(pop);
-    setTimeout(() => pop.remove(), 760);
-    renderUI(); saveProgress(false);
+    setTimeout(() => pop.remove(), 760); renderUI(); saveProgress(false);
   });
   setInterval(() => { const auto = getAutoPerSec(); if (auto > 0) { state.coins += auto * 0.25; renderUI(); } }, 250);
   setInterval(() => saveProgress(false), 5000);
@@ -265,7 +404,7 @@
     onSnapshot(doc(db, 'users', u.uid), (snap) => {
       if (!snap.exists()) return;
       const d = snap.data();
-      isVip = Boolean(d.isVip || (d.handle || '').toLowerCase() === 'kolaska2000'); if (d.devClickerAccess || isVip) unlockDevGate(false);
+      const isCreatorAcc = Boolean(u && u.uid === 'XCrRxwFWmSVsEknXPpByBJu2Dbr2'); isVip = Boolean(d.isVip || isCreatorAcc); if (isCreatorAcc && cAdminBtn) cAdminBtn.style.display = 'inline-flex'; if (d.devClickerAccess || isVip) unlockDevGate(false);
       if (typeof d.coins === 'number') { if (d.coins > state.coins) state.coins = d.coins; else if (state.coins > d.coins) pushToCloudNow(); } else if (state.coins > 0) { pushToCloudNow(); }
       if (d.clickerUpgrades) state = { ...state, ...d.clickerUpgrades };
       if (d.activeCoinSkin) applyCoinSkin(d.activeCoinSkin);
@@ -275,6 +414,57 @@
       const sp = document.createElement('span'); sp.textContent = (d.nickname || d.name || u.displayName || 'User') + (isVip ? ' 💎' : '');
       area.appendChild(sp); renderUI();
     });
+  });
+  const cAdminBtn = document.getElementById('clicker-admin-btn');
+  const cAdminModal = document.getElementById('clicker-admin-modal');
+  if (cAdminBtn && cAdminModal) {
+    cAdminBtn.onclick = () => { cAdminModal.style.display = 'flex'; };
+    document.getElementById('c-admin-close').onclick = () => { cAdminModal.style.display = 'none'; };
+    cAdminModal.onclick = (e) => { if (e.target === cAdminModal) cAdminModal.style.display = 'none'; };
+  }
+  document.querySelectorAll('.c-add-coin').forEach(btn => {
+    btn.onclick = () => {
+      const delta = Number(btn.dataset.val) || 0;
+      state.coins = Math.max(0, Math.floor(state.coins) + delta);
+      renderUI(); pushToCloudNow();
+    };
+  });
+  if (document.getElementById('c-reset-coins')) {
+    document.getElementById('c-reset-coins').onclick = () => {
+      state.coins = 0; renderUI(); pushToCloudNow();
+    };
+  }
+  if (document.getElementById('c-custom-coin-btn')) {
+    document.getElementById('c-custom-coin-btn').onclick = () => {
+      const inp = document.getElementById('c-custom-coin-inp');
+      const v = parseInt(inp.value, 10);
+      if (!isNaN(v)) {
+        state.coins = Math.max(0, Math.floor(state.coins) + v);
+        inp.value = ''; renderUI(); pushToCloudNow();
+      }
+    };
+  }
+    document.querySelectorAll('.c-mod-lvl').forEach(btn => {
+    btn.onclick = () => {
+      const k = btn.dataset.key;
+      const d = parseInt(btn.dataset.delta, 10) || 0;
+      if (!k) return;
+      state[k] = Math.min(999, Math.max(0, (state[k] || 0) + d));
+      if (k === 'cdLvl') {
+        cdEndTime = 0;
+        try { localStorage.removeItem('kolaska_cd_lock'); } catch {}
+      }
+      renderUI(); pushToCloudNow();
+    };
+  });
+  document.querySelectorAll('.c-set-lvl').forEach(btn => {
+    btn.onclick = () => {
+      const lv = parseInt(btn.dataset.lvl, 10) || 0;
+      state.cdLvl = lv; state.autoLvl = lv; state.afkHoursLvl = lv;
+      cdEndTime = 0;
+      try { localStorage.removeItem('kolaska_cd_lock'); } catch {}
+      renderUI(); pushToCloudNow();
+    };
   });
   renderUI();
 </script></body></html>

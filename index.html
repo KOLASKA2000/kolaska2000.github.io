@@ -334,13 +334,17 @@
     </div>
     <div id="auth-logged-in" style="display:none; flex-direction:column; gap:6px;">
       <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
-        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><img id="auth-user-avatar" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #34d399;display:none;flex-shrink:0;"><div id="auth-user-info" style="font-size:12px; color:#34d399; word-break:break-all; font-weight:bold;"></div></div>
+        <div style="display:flex;align-items:center;gap:8px;min-width:0;"><img id="auth-user-avatar" style="width:28px;height:28px;border-radius:50%;object-fit:cover;border:1.5px solid #34d399;display:none;flex-shrink:0;"><div id="auth-user-info" style="font-size:12px; color:#34d399; word-break:break-all; font-weight:bold;"></div><a href="clicker.html" id="header-coins-pill" title="KOLASKA Coins" style="background:rgba(245,158,11,0.18);border:1px solid rgba(251,191,36,0.45);color:#fbbf24;font-size:11px;font-weight:800;padding:2px 7px;border-radius:99px;text-decoration:none;white-space:nowrap;flex-shrink:0;">🪙 0</a></div>
         <button type="button" id="btn-edit-profile" style="background:#4b5563; padding:3px 7px; font-size:11px;" title="Edit Profile">✏️</button>
       </div>
       <div id="cloud-sync-status" style="font-size:11px; color:#9ca3af;">Готово</div>
       <div style="display:flex; gap:6px;">
         <button type="button" id="btn-cloud-force-save" style="background:#10b981; flex:1; font-size:11px;">⬆ Сохранить</button>
-        <button type="button" id="btn-logout" style="background:#ef4444; font-size:11px;">Выйти</button>
+              <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(245,158,11,0.14);border:1px solid rgba(251,191,36,0.35);border-radius:6px;padding:5px 8px;margin-top:4px;">
+        <span id="auth-coins-badge" style="font-size:12px;font-weight:bold;color:#fbbf24;">🪙 0 Coins</span>
+        <a href="clicker.html" style="background:#f59e0b;color:#111827;font-weight:bold;padding:3px 8px;border-radius:5px;text-decoration:none;font-size:11px;">+ Фарм</a>
+      </div>
+      <button type="button" id="btn-logout" style="background:#ef4444; font-size:11px;">Выйти</button>
       </div>
     </div>
   </div>
@@ -510,7 +514,7 @@
 </div>
 <div id="creator-modal">
   <div class="conf-head"><span style="color:#fbbf24;" data-i18n="creatorPanelTitle">👑 Панель Создателя</span><span id="creator-close" style="cursor:pointer; font-size:18px; padding:0 4px;">×</span></div>
-  <button type="button" id="god-open-reports-btn" style="background:#dc2626; width:100%; padding:7px; font-weight:bold;">🚨 Жалобы (0)</button><div class="god-stats">
+  <button type="button" id="god-open-reports-btn" style="background:#4b5563; width:100%; padding:7px; font-weight:bold; order:99;">🚨 Жалобы (0)</button><div class="god-stats">
     <div class="god-stat-box"><div class="god-stat-num" id="god-total-users">...</div><div style="font-size:11px; color:#d1d5db;" data-i18n="godRegLbl">Зарегистрировано</div></div>
     <div class="god-stat-box"><div class="god-stat-num" id="god-online-users">...</div><div style="font-size:11px; color:#34d399;" data-i18n="godOnlineLbl">Онлайн сейчас</div></div>
   </div>
@@ -2130,6 +2134,137 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     requestAnimationFrame(animWords);
   }
 
+  window._soClickyActive = false;
+  function launchSoClickyEgg(fromAdmin = false) {
+    if (window._soClickyActive && !fromAdmin) return;
+    window._soClickyActive = true;
+    const cnv = document.createElement('canvas');
+    cnv.style.cssText = 'position:fixed;inset:0;z-index:995;pointer-events:auto;touch-action:none;';
+    cnv.width = window.innerWidth; cnv.height = window.innerHeight;
+    document.body.appendChild(cnv);
+    const ctxC = cnv.getContext('2d');
+
+    const coinSrcs = new Array('coin_default.png', 'coin_soulless.png', 'coin_soulful.png');
+    const coinImgs = coinSrcs.map(s => { const im = new Image(); im.src = s; return im; });
+    const rainbowCols = new Array('#ef4444','#f59e0b','#facc15','#10b981','#06b6d4','#3b82f6','#a855f7','#ec4899');
+
+    const makeCursorSprite = (fillCol) => {
+      const sp = document.createElement('canvas'); sp.width = 48; sp.height = 48;
+      const s = sp.getContext('2d');
+      s.translate(14, 10);
+      s.beginPath();
+      s.moveTo(0, 0); s.lineTo(0, 26); s.lineTo(6, 20); s.lineTo(11, 30);
+      s.lineTo(15, 28); s.lineTo(10, 18); s.lineTo(18, 18);
+      s.closePath();
+      s.fillStyle = fillCol; s.fill();
+      s.lineWidth = 2.2; s.strokeStyle = '#090a0f'; s.stroke();
+      return sp;
+    };
+
+    const whiteCursorSp = makeCursorSprite('#ffffff');
+    const colorCursorSps = rainbowCols.map(c => makeCursorSprite(c));
+
+    const rBase = Math.max(18, Math.min(26, Math.floor(Math.min(cnv.width, cnv.height) / 32)));
+    const count = Math.max(70, Math.min(165, Math.floor(((cnv.width * (cnv.height / 3)) * 0.72) / (Math.PI * rBase * rBase))));
+
+    const bodies = Array.from({ length: count }, () => {
+      const isCoin = Math.random() < 0.52;
+      const r = isCoin ? (rBase * (0.95 + Math.random() * 0.25)) : (rBase * 0.78);
+      const coinIdx = Math.floor(Math.random() * coinImgs.length);
+      const isRainbowCursor = !isCoin && (Math.random() < 0.20);
+      const curSp = isRainbowCursor ? colorCursorSps.at(Math.floor(Math.random() * colorCursorSps.length)) : whiteCursorSp;
+      return {
+        x: r + Math.random() * (cnv.width - r * 2),
+        y: -r - Math.random() * 520,
+        vx: (Math.random() - 0.5) * 4,
+        vy: 2 + Math.random() * 4,
+        r, isCoin, coinIdx, curSp,
+        rot: (Math.random() - 0.5) * 0.8,
+        vrot: (Math.random() - 0.5) * 0.065
+      };
+    });
+
+    let grabbed = null, lastMx = 0, lastMy = 0;
+    const getPt = (e) => (e.touches && e.touches.length) ? e.touches.item(0) : e;
+    const onDown = (e) => {
+      const p = getPt(e);
+      for (let i = bodies.length - 1; i >= 0; i--) {
+        const b = bodies.at(i);
+        if (Math.hypot(p.clientX - b.x, p.clientY - b.y) <= b.r + 10) {
+          grabbed = b; lastMx = p.clientX; lastMy = p.clientY; b.vx = 0; b.vy = 0;
+          if (e.cancelable) e.preventDefault();
+          break;
+        }
+      }
+    };
+    const onMove = (e) => {
+      if (!grabbed) return;
+      const p = getPt(e);
+      grabbed.vx = (p.clientX - lastMx) * 0.9;
+      grabbed.vy = (p.clientY - lastMy) * 0.9;
+      grabbed.x = p.clientX; grabbed.y = p.clientY;
+      lastMx = p.clientX; lastMy = p.clientY;
+      if (e.cancelable) e.preventDefault();
+    };
+    const onUp = () => { grabbed = null; };
+    cnv.addEventListener('mousedown', onDown); cnv.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp); window.addEventListener('touchend', onUp);
+
+    const t0 = Date.now();
+    const step = () => {
+      const floorActive = (Date.now() - t0) < 10000;
+      if (!floorActive) { grabbed = null; cnv.style.pointerEvents = 'none'; }
+      if (!floorActive && bodies.every(b => b.y - b.r > cnv.height + 50)) {
+        window.removeEventListener('mousemove', onMove); window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('mouseup', onUp); window.removeEventListener('touchend', onUp);
+        cnv.remove(); window._soClickyActive = false; return;
+      }
+      ctxC.clearRect(0, 0, cnv.width, cnv.height);
+      bodies.forEach(b => {
+        if (b !== grabbed) { b.vy += floorActive ? 0.44 : 0.62; b.vx *= 0.985; b.x += b.vx; b.y += b.vy; b.rot += b.vrot; }
+        if (floorActive) {
+          if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.7; }
+          if (b.x + b.r > cnv.width) { b.x = cnv.width - b.r; b.vx = -Math.abs(b.vx) * 0.7; }
+          if (b.y + b.r > cnv.height) { b.y = cnv.height - b.r; b.vy = -Math.abs(b.vy) * 0.45; b.vx *= 0.9; b.vrot *= 0.8; }
+          if (b.y - b.r < 0 && b === grabbed) b.y = b.r;
+        }
+      });
+      for (let iter = 0; iter < 2; iter++) {
+        for (let i = 0; i < bodies.length; i++) {
+          for (let j = i + 1; j < bodies.length; j++) {
+            const a = bodies.at(i), b = bodies.at(j), dx = b.x - a.x, dy = b.y - a.y, dist = Math.hypot(dx, dy) || 0.01, minDist = a.r + b.r;
+            if (dist < minDist) {
+              const ov = (minDist - dist) * 0.5, nx = dx / dist, ny = dy / dist;
+              if (a !== grabbed) { a.x -= nx * ov; a.y -= ny * ov; }
+              if (b !== grabbed) { b.x += nx * ov; b.y += ny * ov; }
+              const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+              if (vn < 0) { const imp = -1.45 * vn * 0.5; if (a !== grabbed) { a.vx -= imp * nx; a.vy -= imp * ny; } if (b !== grabbed) { b.vx += imp * nx; b.vy += imp * ny; } }
+            }
+          }
+        }
+      }
+      bodies.forEach(b => {
+        ctxC.save();
+        ctxC.translate(b.x, b.y);
+        ctxC.rotate(b.rot);
+        if (b.isCoin) {
+          const im = coinImgs.at(b.coinIdx);
+          if (im && im.complete && im.naturalWidth > 0) {
+            ctxC.drawImage(im, -b.r * 1.15, -b.r * 1.15, b.r * 2.3, b.r * 2.3);
+          } else {
+            ctxC.fillStyle = '#f59e0b'; ctxC.beginPath(); ctxC.arc(0, 0, b.r, 0, Math.PI * 2); ctxC.fill();
+          }
+        } else {
+          const sz = b.r * 2.4;
+          ctxC.drawImage(b.curSp, -sz / 2, -sz / 2, sz, sz);
+        }
+        ctxC.restore();
+      });
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   window.EASTER_EGG_REGISTRY = [
     { cmd: 'nodefall', lbl: '📦 Nodefall' },
     { cmd: 'minesraft', lbl: '🐑 Minesraft' },
@@ -2231,6 +2366,7 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     else if (cmd === 'mem' || cmd === 'meme') { launchAutumnLeafGif('meme'); }
     else if (cmd === 'game' || cmd === 'games') { launchAutumnLeafGif('games'); }
     else if (cmd === 'money talks' || cmd === 'money') { if (typeof launchMoneyTalksEgg === 'function') launchMoneyTalksEgg(fromAdmin); }
+    else if (cmd === 'so clicky!' || cmd === 'so clicky' || cmd === 'clicky') { launchSoClickyEgg(fromAdmin); }
     else if (cmd === 'more text!' || cmd === 'more text') { if (fromAdmin || (el && el.closest && el.closest('.float-text'))) launchMoreTextEgg(); }
     else if (cmd === 'ghost') { launchGhost6Sec(); }
     else if (cmd === 'salute') { playFestiveFanfare(); launchSalute(); showEasterAchievement('🎆 Salute!'); }
@@ -4824,7 +4960,7 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     myUserDoc = null;
     if (u) {
       unsubMyUserDoc = onSnapshot(doc(db, 'users', u.uid), (snap) => {
-        myUserDoc = snap.exists() ? snap.data() : null; if (myUserDoc && myUserDoc.bannedUntil && myUserDoc.bannedUntil > Date.now() && u.uid !== CREATOR_UID) { alert(isRuLang ? '🔨 Ваш аккаунт заблокирован администратором.' : '🔨 Your account is banned.'); signOut(auth); return; } renderFriendsUI(); handleIncomingInvite(myUserDoc);
+        myUserDoc = snap.exists() ? snap.data() : null; const pillEl = document.getElementById('header-coins-pill'); if (pillEl) pillEl.textContent = '🪙 ' + Math.floor((myUserDoc && myUserDoc.coins) || 0).toLocaleString(); if (myUserDoc && myUserDoc.bannedUntil && myUserDoc.bannedUntil > Date.now() && u.uid !== CREATOR_UID) { alert(isRuLang ? '🔨 Ваш аккаунт заблокирован администратором.' : '🔨 Your account is banned.'); signOut(auth); return; } renderFriendsUI(); handleIncomingInvite(myUserDoc);
         syncCreatorUI();
       });
       if (u.uid === CREATOR_UID) { startAdminReportsListener();
@@ -4881,12 +5017,12 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
 
   function renderSourceToSquareAvatar(srcObj, sw, sh) {
     const cnv = document.createElement('canvas');
-    cnv.width = 128; cnv.height = 128;
+    cnv.width = 96; cnv.height = 96;
     const ctx = cnv.getContext('2d');
     const side = Math.min(sw, sh);
     const sx = Math.floor((sw - side) / 2);
     const sy = Math.floor((sh - side) / 2);
-    ctx.drawImage(srcObj, sx, sy, side, side, 0, 0, 128, 128);
+    ctx.drawImage(srcObj, sx, sy, side, side, 0, 0, 96, 96);
     return cnv.toDataURL('image/jpeg', 0.86);
   }
 
@@ -5068,7 +5204,7 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     }).slice(0, 10).forEach(u => {
       const row = document.createElement('div'); row.className = 'conf-user-row';
       const nick = u.nickname || u.name || 'User';
-      row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;">👤 <b>${nick}</b><span style="color:#60a5fa;font-size:11px;">${u.handle ? ' @' + u.handle : ''}</span></span>`;
+      row.innerHTML = `<span style="overflow:hidden;text-overflow:ellipsis;">👤 <b>${nick}</b></span>`;
       const btns = document.createElement('div'); btns.style.cssText = 'display:flex;gap:3px;flex-shrink:0;';
       const addB = document.createElement('button'); addB.type = 'button'; addB.textContent = myFriends.includes(u.uid) ? '✓' : '+'; addB.style.cssText = 'background:#10b981;padding:3px 7px;font-size:11px;';
       addB.onclick = async () => { await updateDoc(doc(db, 'users', u.uid), { friendRequests: arrayUnion(currentUser.uid) }); addB.textContent = '⏳'; addB.disabled = true; };
@@ -5117,12 +5253,27 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
   const adminRepModal = document.getElementById('admin-reports-modal');
   if (document.getElementById('god-open-reports-btn')) document.getElementById('god-open-reports-btn').onclick = () => { creatorModal.style.display = 'none'; adminRepModal.style.display = 'flex'; };
   if (document.getElementById('admin-rep-close')) document.getElementById('admin-rep-close').onclick = () => { adminRepModal.style.display = 'none'; };
+  document.addEventListener('click', (e) => {
+    const repBtn = e.target && e.target.closest ? e.target.closest('#god-open-reports-btn') : null;
+    if (repBtn) {
+      e.stopPropagation();
+      const cm = document.getElementById('creator-modal');
+      const rm = document.getElementById('admin-reports-modal');
+      if (cm) cm.style.display = 'none';
+      if (rm) rm.style.display = 'flex';
+    }
+    const closeRep = e.target && e.target.closest ? e.target.closest('#admin-rep-close') : null;
+    if (closeRep) {
+      const rm = document.getElementById('admin-reports-modal');
+      if (rm) rm.style.display = 'none';
+    }
+  }, true);
   let unsubReportsAdmin = null;
   function startAdminReportsListener() {
     if (unsubReportsAdmin) unsubReportsAdmin();
     unsubReportsAdmin = onSnapshot(collection(db, 'reports'), (qs) => {
       const btn = document.getElementById('god-open-reports-btn'), list = document.getElementById('admin-reports-list');
-      if (btn) btn.textContent = '🚨 Жалобы (' + qs.size + ')'; if (!list) return; list.innerHTML = '';
+      if (btn) { btn.textContent = '🚨 Жалобы (' + qs.size + ')'; btn.style.order = qs.size > 0 ? '-1' : '99'; btn.style.background = qs.size > 0 ? '#dc2626' : '#4b5563'; } if (!list) return; list.innerHTML = '';
       const arr = new Array(); qs.forEach(d => arr.push({ id: d.id, ...d.data() })); arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
       const rNames = { bugs: '🐞 Баги/Эксплойты', scam: '💸 Мошенничество', toxic: '🤬 Оскорбления', other: '📝 Другое' };
       arr.forEach(r => {
@@ -5154,7 +5305,7 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
       reqCard.style.display = reqs.length > 0 ? 'flex' : 'none'; reqList.innerHTML = '';
       reqs.forEach(uid => {
         const u = allUsersCache.find(x => x.uid === uid) || { uid, nickname: uid.slice(0, 6), handle: '' };
-        const row = document.createElement('div'); row.className = 'conf-user-row'; row.innerHTML = `<span>👤 ${u.nickname || u.name}${u.handle ? ' (@' + u.handle + ')' : ''}</span>`;
+        const row = document.createElement('div'); row.className = 'conf-user-row'; row.innerHTML = `<span>👤 ${u.nickname || u.name}</span>`;
         const box = document.createElement('div'); box.style.cssText = 'display:flex;gap:4px;';
         const acc = document.createElement('button'); acc.type = 'button'; acc.textContent = '✓'; acc.style.cssText = 'background:#10b981;padding:3px 8px;font-size:11px;';
         acc.onclick = async () => { await updateDoc(doc(db, 'users', currentUser.uid), { friends: arrayUnion(uid), friendRequests: arrayRemove(uid) }); await updateDoc(doc(db, 'users', uid), { friends: arrayUnion(currentUser.uid) }); };
@@ -5182,7 +5333,16 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
       payB.onclick = () => sendCoinsToFriend(uid, nick);
       const repB = document.createElement('button'); repB.type = 'button'; repB.textContent = '🚨'; repB.style.cssText = 'background:#dc2626;padding:3px 5px;font-size:10px;';
       repB.onclick = () => window.openReportDialog({ uid, nick, handle: u.handle || '' });
-      btns.append(favB, invB, payB, repB); row.appendChild(btns); box.appendChild(row);
+            const aliasB = document.createElement('button'); aliasB.type = 'button'; aliasB.textContent = '🏷️';
+      aliasB.title = isRuLang ? 'Задать кличку (как в Steam)' : 'Set nickname alias';
+      aliasB.style.cssText = 'background:#374151;padding:3px 5px;font-size:10px;';
+      aliasB.onclick = async () => {
+        const nextAlias = prompt(isRuLang ? (`Кличка для ${nick} (оставь пустым, чтобы убрать):`) : (`Alias for ${nick} (leave empty to clear):`), alias);
+        if (nextAlias === null) return;
+        const cleanAlias = nextAlias.trim().slice(0, 24);
+        await updateDoc(doc(db, 'users', currentUser.uid), { ['friendAliases.' + uid]: cleanAlias });
+      };
+      btns.append(favB, aliasB, invB, payB, repB); row.appendChild(btns); box.appendChild(row);
     });
     if (!box.children.length) box.innerHTML = `<div style="font-size:11px;color:#6b7280;text-align:center;padding:8px;">${isRuLang ? 'Список пуст' : 'Empty list'}</div>`;
   }
