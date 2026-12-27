@@ -150,7 +150,6 @@
     document.getElementById('slogan-txt').textContent = "🔥 We're not hamsters — we actually give you a reason to try!";
     document.getElementById('sk-def').textContent = '🪙 Classic'; document.getElementById('sk-ai').textContent = '🤖 Soulless Skin'; document.getElementById('sk-hand').textContent = '❤️ Soulful Skin';
   }
-  
   let globalX2Until = 0;
   const isX2Active = () => Date.now() < globalX2Until;
   const getCoinMult = () => isX2Active() ? 2 : 1;
@@ -159,7 +158,7 @@
     const d = snap.exists() ? snap.data() : {};
     globalX2Until = Number(d.x2Until) || 0;
     renderUI();
-  });
+  }, () => {});
 
   setInterval(() => {
     const banner = document.getElementById('x2-event-banner');
@@ -246,25 +245,35 @@
     startDetachedCoinPhysics();
   }
 
-  function startDetachedCoinPhysics() {
+    function startDetachedCoinPhysics() {
     if (physCoinActive) return;
     physCoinActive = true;
+    const stageEl = document.querySelector('.coin-stage');
     const rect = coinEl.getBoundingClientRect();
-    const w = rect.width || 224, h = rect.height || 224;
-    physX = rect.left; physY = rect.top;
-    physVx = (Math.random() - 0.5) * 14; physVy = -4;
+    const w = 210, h = 210;
+    physX = Math.max(10, Math.min(window.innerWidth - w - 10, rect.left));
+    physY = Math.max(10, Math.min(window.innerHeight - h - 10, rect.top));
+    physVx = (Math.random() - 0.5) * 12;
+    physVy = -3;
 
+    document.body.appendChild(coinEl);
+    coinEl.style.transition = 'none';
     coinEl.style.position = 'fixed';
-    coinEl.style.left = '0px'; coinEl.style.top = '0px';
-    coinEl.style.margin = '0'; coinEl.style.zIndex = '900';
+    coinEl.style.left = '0px';
+    coinEl.style.top = '0px';
+    coinEl.style.margin = '0';
+    coinEl.style.width = w + 'px';
+    coinEl.style.height = h + 'px';
+    coinEl.style.zIndex = '950';
 
     const onMove = (e) => {
       if (!physGrabbed) return;
       const p = e.touches ? e.touches.item(0) : e;
-      physVx = (p.clientX - lastPx) * 0.85;
-      physVy = (p.clientY - lastPy) * 0.85;
-      physX = p.clientX - w / 2;
-      physY = p.clientY - h / 2;
+      const nx = Math.max(0, Math.min(window.innerWidth - w, p.clientX - w / 2));
+      const ny = Math.max(0, Math.min(window.innerHeight - h, p.clientY - h / 2));
+      physVx = Math.max(-35, Math.min(35, (p.clientX - lastPx) * 0.85));
+      physVy = Math.max(-35, Math.min(35, (p.clientY - lastPy) * 0.85));
+      physX = nx; physY = ny;
       lastPx = p.clientX; lastPy = p.clientY;
     };
     const onUp = () => { physGrabbed = false; };
@@ -276,11 +285,18 @@
         physCoinActive = false;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        if (stageEl) stageEl.prepend(coinEl);
         coinEl.style.position = 'relative';
-        coinEl.style.left = ''; coinEl.style.top = ''; coinEl.style.zIndex = '';
+        coinEl.style.left = ''; coinEl.style.top = '';
+        coinEl.style.margin = '0 0 24px 0';
+        coinEl.style.zIndex = '';
+        coinEl.style.transition = 'transform 0.08s ease-out';
         updateCoinTransform();
         return;
       }
+
+      const maxX = Math.max(10, window.innerWidth - w);
+      const maxY = Math.max(10, window.innerHeight - h);
 
       if (!physGrabbed) {
         physVy += 0.65;
@@ -289,7 +305,6 @@
         physY += physVy;
 
         let hitWall = false, impactSpeed = 0;
-        const maxX = window.innerWidth - w, maxY = window.innerHeight - h;
         if (physX < 0) { impactSpeed = Math.max(impactSpeed, Math.abs(physVx)); physX = 0; physVx = Math.abs(physVx) * 0.72; hitWall = true; }
         if (physX > maxX) { impactSpeed = Math.max(impactSpeed, Math.abs(physVx)); physX = maxX; physVx = -Math.abs(physVx) * 0.72; hitWall = true; }
         if (physY < 0) { impactSpeed = Math.max(impactSpeed, Math.abs(physVy)); physY = 0; physVy = Math.abs(physVy) * 0.72; hitWall = true; }
@@ -305,9 +320,12 @@
           document.body.appendChild(pop); setTimeout(() => pop.remove(), 700);
           renderUI(); saveProgress(false);
         }
+      } else {
+        physX = Math.max(0, Math.min(maxX, physX));
+        physY = Math.max(0, Math.min(maxY, physY));
       }
 
-      coinEl.style.transform = 'translate(' + physX.toFixed(1) + 'px, ' + physY.toFixed(1) + 'px) rotate(' + (physX * 0.4).toFixed(1) + 'deg)';
+      coinEl.style.transform = 'translate3d(' + physX.toFixed(1) + 'px, ' + physY.toFixed(1) + 'px, 0) rotate(' + (physX * 0.35).toFixed(1) + 'deg)';
       requestAnimationFrame(physStep);
     };
     requestAnimationFrame(physStep);
@@ -583,7 +601,14 @@
     requestAnimationFrame(animCooldownLoop);
   }
   requestAnimationFrame(animCooldownLoop);
-  coinEl.addEventListener('pointerdown', (e) => {
+    coinEl.addEventListener('pointerdown', (e) => {
+    if (isCoinDetached()) {
+      e.preventDefault();
+      physGrabbed = true;
+      lastPx = e.clientX; lastPy = e.clientY;
+      return;
+    }
+    if (detectAutoclicker(Date.now())) { e.preventDefault(); return; }
     e.preventDefault(); const now = Date.now(); if (now < cdEndTime) return;
     const cd = getCooldownMs(); if (cd > 0) { cdTotalMs = cd; cdEndTime = now + cd; try { localStorage.setItem('kolaska_cd_lock', JSON.stringify({ end: cdEndTime, total: cdTotalMs })); } catch {} }
     const gain = getCoinMult(); state.coins += gain; playTapSound();
@@ -696,7 +721,7 @@
       if (av) { const im = document.createElement('img'); im.src = av; area.appendChild(im); }
       const sp = document.createElement('span'); sp.textContent = (d.nickname || d.name || u.displayName || 'User') + (isVip ? ' 💎' : '');
       area.appendChild(sp); renderUI();
-    });
+  }, () => {});
   });
   const cAdminBtn = document.getElementById('clicker-admin-btn');
   const cAdminModal = document.getElementById('clicker-admin-modal');
