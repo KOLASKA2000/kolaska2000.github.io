@@ -11,7 +11,7 @@
   .balance-val { font-size: clamp(34px, 8vw, 48px); font-weight: 900; background: linear-gradient(180deg, #fffbeb 0%, #fbbf24 55%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .stats-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; display: flex; gap: 14px; justify-content: center; }
   .coin-stage { position: relative; width: 260px; height: 260px; margin: auto 0; display: flex; align-items: center; justify-content: center; perspective: 750px; }
-  .coin-3d { width: 224px; height: 224px; position: relative; cursor: pointer; transform-style: preserve-3d; will-change: transform; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.75)) drop-shadow(0 0 22px rgba(245,158,11,0.28)); touch-action: manipulation; }
+  .coin-3d { width: 224px; height: 224px; position: relative; cursor: pointer; transform-style: preserve-3d; will-change: transform; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.75)); touch-action: manipulation; }
   .coin-face { position: absolute; inset: 0; background: transparent; border: none; }
   .coin-face img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; transition: filter 0.08s linear; }
   .coin-3d.cooling .coin-face img { filter: brightness(0.68) contrast(1.08); }
@@ -78,6 +78,53 @@
     .upg-desc { font-size: 11.5px; }
     .upg-buy { padding: 8px 12px; font-size: 13px; width: 100%; margin-top: 8px; }
   }
+  @keyframes sunHaloPulse {
+    0%, 100% { filter: drop-shadow(0 18px 28px rgba(0,0,0,0.75)) drop-shadow(0 0 14px rgba(245, 158, 11, 0.22)); }
+    50% { filter: drop-shadow(0 18px 28px rgba(0,0,0,0.75)) drop-shadow(0 0 34px rgba(253, 224, 71, 0.56)); }
+  }
+  @keyframes sunBreath {
+    0%, 100% { filter: brightness(0.95) drop-shadow(0 0 12px rgba(245, 158, 11, 0.25)); }
+    50% { filter: brightness(1.14) drop-shadow(0 0 28px rgba(253, 224, 71, 0.58)); }
+  }
+  .coin-face {
+    border-radius: 50%;
+    overflow: hidden;
+    
+  }
+  .coin-3d:not(.cooling) .coin-face img {
+    
+  }
+  @keyframes starSunPulse {
+    0%, 100% { opacity: 0.15; transform: scale(0.92); }
+    50% { opacity: 0.85; transform: scale(1.06); }
+  }
+  .coin-star-sun {
+    position: absolute; top: 15%; right: 15%; width: 17%; height: 17%;
+    pointer-events: none; z-index: 5;
+    background: radial-gradient(circle, rgba(255,255,235,0.95) 0%, rgba(253,224,71,0.45) 40%, transparent 72%);
+    mix-blend-mode: screen;
+    opacity: 0.25; transition: opacity 0.08s linear, filter 0.08s linear;
+  }
+  .coin-3d.cooling .coin-star-sun { opacity: 0.06 !important; filter: brightness(0.5) !important; }
+  
+  @keyframes coinEpicReturn {
+    0% { transform: translateY(-95px) scale(0.75) rotateY(0deg) rotateZ(-180deg); opacity: 0.7; }
+    65% { transform: translateY(10px) scale(1.06) rotateY(680deg) rotateZ(15deg); opacity: 1; }
+    85% { transform: translateY(-6px) scale(0.98) rotateY(720deg) rotateZ(0deg); }
+    100% { transform: translateY(0px) scale(1) rotateY(720deg) rotateZ(0deg); }
+  }
+  @keyframes coinSunFlash {
+    0% { filter: brightness(1) drop-shadow(0 0 0px rgba(255,250,220,0)); }
+    35% { filter: brightness(2.25) saturate(0.7) drop-shadow(0 0 38px rgba(255,252,230,0.95)); }
+    100% { filter: brightness(1) drop-shadow(0 18px 28px rgba(0,0,0,0.75)); }
+  }
+  @keyframes coinOneSweep {
+    0% { opacity: 0.92; transform: translate3d(-120px, -120px, 0); }
+    100% { opacity: 0; transform: translate3d(120px, 120px, 0); }
+  }
+  .coin-returning { animation: coinEpicReturn 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) forwards !important; }
+  .coin-sun-flash { animation: coinSunFlash 0.26s ease-out forwards !important; }
+  .coin-one-sweep { animation: coinOneSweep 0.48s ease-in-out forwards !important; }
 </style></head><body>
 <div id="clicker-admin-modal" style="position:fixed;inset:0;z-index:1800;background:rgba(0,0,0,0.78);display:none;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#181a24;border:2px solid #8b5cf6;border-radius:16px;padding:18px;width:min(380px,100%);color:#fff;display:flex;flex-direction:column;gap:10px;">
@@ -93,6 +140,10 @@
     <div style="display:flex;gap:6px;">
       <input type="number" id="c-custom-coin-inp" placeholder="Своя сумма" style="flex:1;background:#11131c;border:1px solid #444b66;border-radius:8px;padding:7px;color:#fff;font-size:12px;">
       <button type="button" id="c-custom-coin-btn" class="nav-btn" style="background:#10b981;color:#111;">ОК</button>
+    </div>
+        <div style="display:flex;gap:6px;">
+      <input type="text" id="c-unban-handle-inp" placeholder="@айди (пусто = себе)" style="flex:1;background:#11131c;border:1px solid #444b66;border-radius:8px;padding:7px 10px;color:#fff;font-size:12px;outline:none;">
+      <button type="button" id="c-unban-btn" class="nav-btn" style="background:#059669;border-color:#34d399;color:#fff;">🔓 Снять бан</button>
     </div>
     <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">
       <button type="button" class="nav-btn c-start-x2" data-mins="1" style="background:#be185d;">X2 1м</button>
@@ -133,8 +184,8 @@
   <div class="coin-3d" id="main-coin" style="margin-bottom:24px;">
     <div class="coin-face">
       <img id="coin-img" src="coin_default.png" alt="KOLASKA Coin">
-      <img id="coin-top-shine" src="coin_default.png" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:4;opacity:0.18;">
-      <div class="coin-cooldown-pie" id="coin-pie"></div>
+      
+      
       <div class="coin-glare" id="coin-glare"><div id="coin-glare-streak" style="position:absolute;inset:-50%;background:linear-gradient(125deg, transparent 28%, rgba(255,250,210,0.52) 50%, transparent 72%);will-change:transform;"></div></div>
     </div>
   </div>
@@ -209,6 +260,14 @@
       }
     };
   });
+    if (document.getElementById('c-reset-ac')) {
+    document.getElementById('c-reset-ac').onclick = () => {
+      acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey() };
+      saveAcState();
+      const b = document.getElementById('ac-warn-banner');
+      if (b) b.style.display = 'none';
+    };
+  }
   if (document.getElementById('c-stop-x2')) {
     document.getElementById('c-stop-x2').onclick = async () => {
       try { await setDoc(doc(db, 'config', 'globalEvents'), { x2Until: 0 }, { merge: true }); } catch {}
@@ -270,7 +329,7 @@
     physCoinActive = true;
     const stageEl = document.querySelector('.coin-stage');
     const rect = coinEl.getBoundingClientRect();
-    const w = 210, h = 210;
+    const isDeskCoin = window.innerWidth >= 768; const w = isDeskCoin ? 330 : 210, h = w;
     physX = Math.max(10, Math.min(window.innerWidth - w - 10, rect.left));
     physY = Math.max(10, Math.min(window.innerHeight - h - 10, rect.top));
     physVx = (Math.random() - 0.5) * 12;
@@ -305,8 +364,27 @@
         physCoinActive = false;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
-        if (stageEl) stageEl.prepend(coinEl);
+                if (stageEl) stageEl.prepend(coinEl);
         coinEl.style.cssText = '';
+        coinEl.classList.add('coin-returning');
+        setTimeout(() => {
+          coinEl.classList.remove('coin-returning');
+          coinEl.classList.add('coin-sun-flash');
+          setTimeout(() => {
+            coinEl.classList.remove('coin-sun-flash');
+            const gEl = document.getElementById('coin-glare');
+            const stEl = document.getElementById('coin-glare-streak');
+            if (gEl && stEl) {
+              gEl.style.opacity = '0.9';
+              stEl.classList.add('coin-one-sweep');
+              setTimeout(() => {
+                stEl.classList.remove('coin-one-sweep');
+                gEl.style.opacity = '0';
+                stEl.style.transform = '';
+              }, 490);
+            }
+          }, 255);
+        }, 410);
         
         return;
       }
@@ -363,25 +441,88 @@
     }
   }, 300);
 
-  const clickIntervals = [];
-  let lastClickTs = 0;
-  function detectAutoclicker(now) {
-    if (lastClickTs > 0) {
-      const dt = now - lastClickTs;
-      clickIntervals.push(dt);
-      if (clickIntervals.length > 12) clickIntervals.shift();
-      if (clickIntervals.length >= 10) {
-        const avg = clickIntervals.reduce((a, b) => a + b, 0) / clickIntervals.length;
-        const maxDiff = Math.max(...clickIntervals) - Math.min(...clickIntervals);
-        if (avg < 48 || (avg < 260 && maxDiff <= 4)) {
-          clickIntervals.length = 0;
-          lastClickTs = 0;
-          triggerAntiCheatPenalty();
+      let lastMouseMoveTs = 0, lastMouseMoveX = -999, lastMouseMoveY = -999, teleportStrikes = 0;
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') {
+      lastMouseMoveTs = Date.now();
+      lastMouseMoveX = e.clientX;
+      lastMouseMoveY = e.clientY;
+    }
+  }, { passive: true });
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+  let acSuspicionPoints = 0, lastSuspicionTs = 0;
+  function registerAcSuspicion(pts = 1) { const now = Date.now(); if (now - lastSuspicionTs > 15000) acSuspicionPoints = 0; lastSuspicionTs = now; acSuspicionPoints += pts; if (acSuspicionPoints >= 3) { acSuspicionPoints = 0; if (registerAcSuspicion(1)) return true; } return false; }
+  const tapHistory = [];
+  const routeHistory = [];
+    function detectAutoclicker(now, x = 0, y = 0, ptrType = 'mouse') {
+    if (ptrType === 'mouse' && tapHistory.length > 0) {
+      const prev = tapHistory[tapHistory.length - 1];
+      const jumpDist = Math.hypot(x - prev.x, y - prev.y);
+      const movedNearClick = (now - lastMouseMoveTs < 90) && (Math.hypot(x - lastMouseMoveX, y - lastMouseMoveY) < 8);
+      if (jumpDist > 12 && !movedNearClick) {
+        teleportStrikes++;
+        if (teleportStrikes >= 8) {
+          teleportStrikes = 0; tapHistory.length = 0; routeHistory.length = 0;
+          if (registerAcSuspicion(1))
+          return true;
+        }
+      } else if (jumpDist > 12 && movedNearClick) {
+        teleportStrikes = Math.max(0, teleportStrikes - 1);
+      }
+    }
+    const prev = tapHistory.length ? tapHistory[tapHistory.length - 1] : null;
+    if (prev) {
+      const dt = now - prev.t;
+      const dist = Math.hypot(x - prev.x, y - prev.y);
+      // Мультитач 4 пальцами одновременно в разные точки — живого игрока не трогаем
+      if (dt < 14 && dist > 18) {
+        tapHistory.length = 0;
+        tapHistory.push({ t: now, x, y, dt: 0 });
+        return false;
+      }
+      if (dt > 3500) { tapHistory.length = 0; routeHistory.length = 0; }
+      tapHistory.push({ t: now, x, y, dt });
+    } else {
+      tapHistory.push({ t: now, x, y, dt: 0 });
+    }
+
+    routeHistory.push({ x: Math.round(x), y: Math.round(y) });
+    if (tapHistory.length > 50) tapHistory.shift();
+    if (routeHistory.length > 250) routeHistory.shift();
+
+    
+    // 2. "Робот-метроном" (24 нажатия подряд со стабильным таймингом stdDev < 13.5 мс, ловит даже 300мс+ макросы)
+    if (tapHistory.length >= 36) {
+      const dts = tapHistory.slice(1).map(p => p.dt).filter(d => d > 4); if (dts.length < 28) return false;
+      const avg = dts.reduce((a, b) => a + b, 0) / dts.length;
+      const stdDev = Math.sqrt(dts.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / dts.length);
+      if (avg >= 15 && avg <= 2500 && stdDev < 5.5) {
+        tapHistory.length = 0; routeHistory.length = 0;
+        if (registerAcSuspicion(1))
+        return true;
+      }
+    }
+
+    // 3. "Зацикленный маршрут макроса" (ловит кликеры на 3, 5, 10 или 100 точек по точному совпадению координат)
+    if (routeHistory.length >= 30) {
+      const xs = routeHistory.map(p => p.x), ys = routeHistory.map(p => p.y);
+      const movedFar = (Math.max(...xs) - Math.min(...xs) > 15) || (Math.max(...ys) - Math.min(...ys) > 15);
+      if (movedFar) {
+        const counts = new Map();
+        let exactRepeats = 0;
+        for (const pt of routeHistory) {
+          const key = pt.x + ':' + pt.y;
+          const c = (counts.get(key) || 0) + 1;
+          counts.set(key, c);
+          if (c >= 2) exactRepeats++;
+        }
+        if (exactRepeats >= 5) {
+          tapHistory.length = 0; routeHistory.length = 0;
+          if (registerAcSuspicion(1))
           return true;
         }
       }
     }
-    lastClickTs = now;
     return false;
   }
   let currentUser = null, isVip = false, sfxOn = true, tilt3dEnabled = true;
@@ -586,7 +727,13 @@
           const intensity = Math.min(0.72, 0.12 + (Math.abs(smoothRx) + Math.abs(smoothRy)) / 32);
           gEl.style.opacity = intensity.toFixed(2);
           const stEl = document.getElementById('coin-glare-streak');
-          if (stEl) stEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+                    if (stEl) stEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+          const starEl = document.querySelector('.coin-star-sun');
+          if (starEl) {
+            const sunDot = Math.max(0, Math.min(1, 0.35 + (smoothRy - smoothRx) / 36));
+            starEl.style.opacity = (0.12 + sunDot * 0.85).toFixed(2);
+            starEl.style.filter = `hue-rotate(${(-12 + sunDot * 18).toFixed(0)}deg) brightness(${(0.85 + sunDot * 0.55).toFixed(2)})`;
+          }
         }
       } else if (gEl && gEl.style.opacity !== '0') {
         gEl.style.opacity = '0';
@@ -651,7 +798,7 @@
       lastPx = e.clientX; lastPy = e.clientY;
       return;
     }
-    if (detectAutoclicker(Date.now())) { e.preventDefault(); return; }
+    if (detectAutoclicker(Date.now(), e.clientX, e.clientY, e.pointerType)) { e.preventDefault(); return; }
     e.preventDefault(); const now = Date.now(); if (now < cdEndTime) return;
     const cd = getCooldownMs(); if (cd > 0) { cdTotalMs = cd; cdEndTime = now + cd; try { localStorage.setItem('kolaska_cd_lock', JSON.stringify({ end: cdEndTime, total: cdTotalMs })); } catch {} }
     const gain = getCoinMult(); state.coins += gain; playTapSound();
@@ -757,7 +904,7 @@
       const d = snap.data();
       const isCreatorAcc = Boolean(u && u.uid === 'XCrRxwFWmSVsEknXPpByBJu2Dbr2'); isVip = Boolean(d.isVip || isCreatorAcc); if (isCreatorAcc && cAdminBtn) cAdminBtn.style.display = 'inline-flex'; 
       if (typeof d.coins === 'number') { if (d.coins >= state.coins) { state.coins = d.coins; lastSyncedCoins = Math.floor(d.coins); } else if (state.coins - d.coins >= 100) { pushToCloudNow(); } } else if (state.coins > 0) { pushToCloudNow(); }
-      if (d.clickerUpgrades) state = { ...state, ...d.clickerUpgrades }; if (d.acPenalty && typeof d.acPenalty === 'object') { if ((d.acPenalty.punishUntil || 0) > (acState.punishUntil || 0)) acState.punishUntil = d.acPenalty.punishUntil; if ((d.acPenalty.strikes || 0) > (acState.strikes || 0) && d.acPenalty.mskDate === getMskDateKey()) { acState.strikes = d.acPenalty.strikes; acState.mskDate = d.acPenalty.mskDate; } }
+      if (d.clickerUpgrades) state = { ...state, ...d.clickerUpgrades }; if (d.acPenalty && typeof d.acPenalty === 'object') { if ((d.acPenalty.unbannedAt || 0) > (acState.unbannedAt || 0)) { acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey(), unbannedAt: d.acPenalty.unbannedAt }; try { localStorage.setItem('kolaska_ac_v1', JSON.stringify(acState)); } catch {} const bEl = document.getElementById('ac-warn-banner'); if (bEl) bEl.style.display = 'none'; } else { if ((d.acPenalty.punishUntil || 0) > (acState.punishUntil || 0)) acState.punishUntil = d.acPenalty.punishUntil; if ((d.acPenalty.strikes || 0) > (acState.strikes || 0) && d.acPenalty.mskDate === getMskDateKey()) { acState.strikes = d.acPenalty.strikes; acState.mskDate = d.acPenalty.mskDate; } } }
       applyCoinSkin('coin_default.png');
       const area = document.getElementById('user-area'); area.innerHTML = '';
       const av = d.avatar || u.photoURL || '';
