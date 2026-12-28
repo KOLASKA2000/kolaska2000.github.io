@@ -851,6 +851,11 @@
       state = { ...state, ...saved };
     }
   } catch {}
+  if (state.ownerUid) {
+    state = { coins: 0, cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, activeCoinSkin: 'coin_default.png', lastSeenTs: Date.now(), ownerUid: '' };
+    _tamperDetectedOnLoad = false;
+    try { localStorage.removeItem('kolaska_clicker_v3'); } catch {}
+  }
   let _trustedCoins = _tamperDetectedOnLoad ? _realCleanCoins : state.coins;
   let _trustedLvls = {
     cdLvl: Number(state._cleanCd ?? state.cdLvl) || 0,
@@ -1015,6 +1020,20 @@
       if (badge) { badge.textContent = '⚠️ Ошибка сети'; badge.style.color = '#f87171'; }
     }
   }
+    function resetLocalProgressToZero() {
+    state = { coins: 0, cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, activeCoinSkin: 'coin_default.png', lastSeenTs: Date.now(), ownerUid: '' };
+    _trustedCoins = 0;
+    _trustedLvls = { cdLvl: 0, autoLvl: 0, afkHoursLvl: 0 };
+    _tamperDetectedOnLoad = false;
+    lastSyncedCoins = 0;
+    cdEndTime = 0;
+    try {
+      localStorage.removeItem('kolaska_clicker_v3');
+      localStorage.removeItem('kolaska_cd_lock');
+    } catch {}
+    applyCoinSkin('coin_default.png');
+    renderUI();
+  }
   function saveProgress(immediate = false) {
     if (_tamperDetectedOnLoad) return;
     // Если монеты выросли скачком > 5000 за один раз (взлом через F12) — даем порадоваться до F5, но не подписываем и не шлем в облако
@@ -1042,7 +1061,7 @@
     state._cleanAuto = state.autoLvl;
     state._cleanAfk = state.afkHoursLvl;
     state._sig = _calcStateSig(state);
-    state.lastSeenTs = Date.now();
+    state.ownerUid = currentUser ? currentUser.uid : ""; state.lastSeenTs = Date.now();
     try { localStorage.setItem('kolaska_clicker_v3', JSON.stringify(state)); } catch {}
     if (!currentUser) return;
     const diff = Math.abs(Math.floor(state.coins) - lastSyncedCoins);
@@ -1239,7 +1258,7 @@
     if (elapsedSec < intervalSec) return;
     const cappedSec = Math.min(elapsedSec, 12 * 3600);
     const earned = Math.floor(cappedSec / intervalSec);
-    state.lastSeenTs = Date.now();
+    state.ownerUid = currentUser ? currentUser.uid : ""; state.lastSeenTs = Date.now();
     if (earned > 0) {
       state.coins += earned;
       saveProgress(true);
@@ -1250,8 +1269,26 @@
   }
   checkOfflineEarnings();
   document.getElementById('login-google-btn').onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(() => {}); if (document.getElementById('login-github-btn')) document.getElementById('login-github-btn').onclick = () => signInWithPopup(auth, new GithubAuthProvider()).catch(() => {});
+  let _wasLoggedIn = false;
   onAuthStateChanged(auth, (u) => {
-    currentUser = u; if (!u) return;
+    currentUser = u;
+    if (!u) {
+      if (_wasLoggedIn || state.ownerUid || state.coins > 0 || state.cdLvl > 0 || state.autoLvl > 0) {
+        resetLocalProgressToZero();
+      }
+      _wasLoggedIn = false;
+      const area = document.getElementById('user-area');
+      if (area) area.innerHTML = '<button type="button" class="nav-btn" id="login-google-btn" style="background:#2563eb;">Google</button><button type="button" class="nav-btn" id="login-github-btn" style="background:#24292e;">GitHub</button>';
+      const badge = document.getElementById('cloud-sync-badge');
+      if (badge) { badge.textContent = '(локально)'; badge.style.color = '#9ca3af'; }
+      if (cAdminBtn) cAdminBtn.style.display = 'none';
+      isCreatorAccGlobal = false; isVip = false;
+      return;
+    }
+    if (state.ownerUid && state.ownerUid !== u.uid) {
+      resetLocalProgressToZero();
+    }
+    _wasLoggedIn = true;
     onSnapshot(doc(db, 'users', u.uid), (snap) => {
       if (!snap.exists()) return;
       const d = snap.data();
@@ -1265,9 +1302,7 @@
         } else if (state.coins - d.coins >= 100) {
           pushToCloudNow();
         }
-      } else if (state.coins > 0 && !_tamperDetectedOnLoad) {
-        pushToCloudNow();
-      }
+      } else { if (!_tamperDetectedOnLoad) { resetLocalProgressToZero(); state.ownerUid = u.uid; pushToCloudNow(); } }
       if (d.clickerUpgrades) {
         state = { ...state, ...d.clickerUpgrades };
         _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 };
