@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><title>KOLASKA Coins</title><link rel="icon" href="coin_default.png">
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><title>KOLASKA Coins</title><link rel="icon" href="coin_default.png">
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #1f2436 0%, #11131c 65%, #090a0f 100%); color: #fff; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding-bottom: 14px; }
@@ -605,7 +605,7 @@
     const shift = Math.hypot(e.clientX - s3DownX, e.clientY - s3DownY);
     s3DownTs = 0;
 
-    s3ClickStats.push({ hold, shift });
+    if (s3ClickStats.length && (performance.now() - s3ClickStats[s3ClickStats.length - 1].ts) < 260) { s3ClickStats.length = 0; s3TeleportStrikes = 0; } s3ClickStats.push({ hold, shift, ts: performance.now() });
     if (s3ClickStats.length > 7) s3ClickStats.shift();
 
     // 2. Ловим кликер с рандомным интервалом (7s-15s) и плавным ведением:
@@ -616,7 +616,7 @@
       const avgHold = holds.reduce((a, b) => a + b, 0) / holds.length;
       const stdHold = Math.sqrt(holds.reduce((a, b) => a + Math.pow(b - avgHold, 2), 0) / holds.length);
 
-      if (zeroShifts >= 6 && stdHold < 3.0) {
+      if (zeroShifts >= 6 && stdHold < 0.8) {
         s3TeleportStrikes = 0; s3ClickStats.length = 0;
         triggerAntiCheatPenalty();
       }
