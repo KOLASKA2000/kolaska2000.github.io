@@ -260,12 +260,27 @@
       }
     };
   });
-    if (document.getElementById('c-reset-ac')) {
-    document.getElementById('c-reset-ac').onclick = () => {
-      acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey() };
-      saveAcState();
-      const b = document.getElementById('ac-warn-banner');
-      if (b) b.style.display = 'none';
+  if (document.getElementById('c-unban-btn')) {
+    document.getElementById('c-unban-btn').onclick = async () => {
+      const inp = document.getElementById('c-unban-handle-inp');
+      const raw = (inp.value || '').trim().replace(/^@+/, '').toLowerCase();
+      if (!raw) {
+        acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey(), unbannedAt: Date.now(), cheatReason: '' };
+        saveAcState();
+        const b = document.getElementById('ac-warn-banner');
+        if (b) b.style.display = 'none';
+        return;
+      }
+      try {
+        const qSnap = await getDocs(query(collection(db, 'users'), where('handle', '==', raw)));
+        if (qSnap.empty) { alert('❌ Игрок с @' + raw + ' не найден!'); return; }
+        const cleanPenalty = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey(), unbannedAt: Date.now(), cheatReason: '' };
+        for (const uDoc of qSnap.docs) {
+          await setDoc(doc(db, 'users', uDoc.id), { acPenalty: cleanPenalty }, { merge: true });
+        }
+        inp.value = '';
+        alert('✅ Бан снят для @' + raw + '!');
+      } catch (err) { alert('Ошибка: ' + err.message); }
     };
   }
   if (document.getElementById('c-stop-x2')) {
