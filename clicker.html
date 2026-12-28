@@ -11,10 +11,10 @@
   .balance-val { font-size: clamp(34px, 8vw, 48px); font-weight: 900; background: linear-gradient(180deg, #fffbeb 0%, #fbbf24 55%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .stats-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; display: flex; gap: 14px; justify-content: center; }
   .coin-stage { position: relative; width: 260px; height: 260px; margin: auto 0; display: flex; align-items: center; justify-content: center; perspective: 750px; }
-  .coin-3d { width: 224px; height: 224px; transition: margin 0.65s cubic-bezier(0.22, 1, 0.36, 1); position: relative; cursor: pointer; transform-style: preserve-3d; will-change: transform; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.75)); touch-action: manipulation; }
-  .coin-face { position: absolute; inset: 0; background: transparent; border: none; }
+  .coin-3d { width: 224px; height: 224px; transition: margin 0.65s cubic-bezier(0.22, 1, 0.36, 1); position: relative; cursor: pointer; transform-style: preserve-3d; will-change: transform; touch-action: manipulation; }
+  .coin-face { position: absolute; inset: 0; background: transparent; border: none; filter: drop-shadow(0 16px 24px rgba(0,0,0,0.75)); }
   .coin-face img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; transition: filter 0.08s linear; }
-  .coin-3d.cooling .coin-face img { filter: brightness(0.68) contrast(1.08); }
+  .coin-3d.cooling .coin-face { filter: none !important; } .coin-3d.cooling .coin-face img { filter: brightness(0.68) contrast(1.08); }
   .coin-glare { position: absolute; inset: 11.5%; border-radius: 50%; overflow: hidden; pointer-events: none; opacity: 0; mix-blend-mode: screen; z-index: 2; will-change: transform, opacity; }
   .coin-cooldown-pie { position: absolute; inset: 11%; border-radius: 50%; pointer-events: none; display: none; }
   .skin-switcher { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; justify-content: center; }
@@ -39,7 +39,7 @@
   }
   .tolya-tag {
     background: rgba(17, 24, 39, 0.92); border: 1px solid #f59e0b; color: #fde68a;
-    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 99px; margin-top: -6px;
+    position: relative; z-index: 25; font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 99px; margin-top: 2px;
   }
   .tolya-speech {
     position: absolute; bottom: 168px; left: -12px; width: 215px; z-index: 40;
@@ -125,6 +125,25 @@
   .coin-returning { animation: coinEpicReturn 0.42s cubic-bezier(0.22, 1.25, 0.36, 1) forwards !important; }
   .coin-sun-flash { animation: coinSunFlash 0.26s ease-out forwards !important; }
   .coin-one-sweep { animation: coinOneSweep 0.48s ease-in-out forwards !important; }
+  @media (max-width: 767px) {
+    body { padding-bottom: calc(64px + env(safe-area-inset-bottom)) !important; }
+    .coin-stage { height: 235px !important; margin: 6px 0 !important; }
+    .coin-3d { width: 204px !important; height: 204px !important; margin-bottom: 14px !important; }
+    .upgrades-box { margin-top: 6px !important; padding: 10px !important; gap: 8px !important; }
+    .upg-card { padding: 9px 11px !important; }
+  }
+    
+    .coin-thickness {
+    position: absolute; inset: 8.5%; border-radius: 50%; pointer-events: none;
+    transform-style: preserve-3d; pointer-events: none;
+  }
+  
+  .coin-edge-layer {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, transparent 64.0%, #92400e 65.8%, #78350f 71%);
+    border: none;
+  }
+  
 </style></head><body>
 <div id="clicker-admin-modal" style="position:fixed;inset:0;z-index:1800;background:rgba(0,0,0,0.78);display:none;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#181a24;border:2px solid #8b5cf6;border-radius:16px;padding:18px;width:min(380px,100%);color:#fff;display:flex;flex-direction:column;gap:10px;">
@@ -181,7 +200,7 @@
   <div class="stats-sub"><span id="stat-tap">+1 / клик</span><span id="stat-cd">КД: 10.00с</span><span id="stat-cps">👷 Толя не нанят</span></div>
 </div>
 <div class="coin-stage" style="height:290px;">
-  <div class="coin-3d" id="main-coin" style="margin-bottom:24px;">
+  <div class="coin-3d" id="main-coin" style="margin-bottom:24px;"><div id="coin-thick-wrap" style="position:absolute;inset:0;pointer-events:none;"><div class="coin-thickness" id="coin-thickness"></div></div>
     <div class="coin-face">
       <img id="coin-img" src="coin_default.png" alt="KOLASKA Coin">
       
@@ -503,6 +522,10 @@
     const rem = (acState.punishUntil || 0) - Date.now();
     if (rem > 0) {
       if (!physCoinActive) startDetachedCoinPhysics();
+      if (acState.cheatReason !== 'tamper' && window.innerWidth < 768 && !b.dataset.mobMsgSet) {
+        b.dataset.mobMsgSet = '1';
+        b.innerHTML = '🐙 Вы используете слишком много конечностей! Возврат через: <span id="ac-timer-txt">00:30</span>';
+      }
       b.style.display = 'block';
       const sec = Math.ceil(rem / 1000);
       const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -861,7 +884,7 @@
       state = { ...state, ...saved };
     }
   } catch {}
-  if (state.ownerUid || state.coins > 0 || state.cdLvl > 0 || state.autoLvl > 0) { state = { coins: 0, cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, activeCoinSkin: 'coin_default.png', lastSeenTs: Date.now(), ownerUid: '' }; _tamperDetectedOnLoad = false; try { localStorage.removeItem('kolaska_clicker_v3'); localStorage.removeItem('kolaska_cd_lock'); } catch {} }
+  
   let _trustedCoins = _tamperDetectedOnLoad ? _realCleanCoins : state.coins;
   let _trustedLvls = {
     cdLvl: Number(state._cleanCd ?? state.cdLvl) || 0,
@@ -928,6 +951,19 @@
     } catch {}
   }
   document.getElementById('sfx-toggle-btn').onclick = (e) => { sfxOn = !sfxOn; e.target.textContent = sfxOn ? '🔊' : '🔇'; }; const msBtn = document.getElementById('manual-save-btn'); if (msBtn) msBtn.onclick = () => { if (!currentUser) { alert(isRu ? 'Войдите в аккаунт для облачного сохранения!' : 'Sign in to save to cloud!'); return; } pushToCloudNow(); };
+    
+    const thickEl = document.getElementById('coin-thickness');
+  
+  [thickEl].forEach((el, idx) => {
+    if (!el) return;
+    const zBoost = 0;
+    for (let z = 1; z <= 0; z++) {
+      const layer = document.createElement('div');
+      layer.className = 'coin-edge-layer';
+      layer.style.transform = `translateZ(${(-z * 1.1).toFixed(2)}px)`;
+      el.appendChild(layer);
+    }
+  });
   const coinImgEl = document.getElementById('coin-img');
     const sparkleLayerCache = new Map();
   function extractCoinSparkles(src) {
@@ -1107,7 +1143,17 @@
           const intensity = Math.min(0.72, 0.12 + (Math.abs(smoothRx) + Math.abs(smoothRy)) / 32);
           gEl.style.opacity = intensity.toFixed(2);
           const stEl = document.getElementById('coin-glare-streak');
-                    if (stEl) stEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+                                        if (stEl) stEl.style.transform = `translate3d(${tx}px, ${ty}px, 0)`;
+          if (thickEl) {
+            const ox = (-smoothRy * 0.52).toFixed(2);
+            const oy = (smoothRx * 0.52).toFixed(2);
+            thickEl.style.boxShadow =
+              `${(ox*0.25).toFixed(1)}px ${(oy*0.25).toFixed(1)}px 0 0 #d97706, ` +
+              `${(ox*0.52).toFixed(1)}px ${(oy*0.52).toFixed(1)}px 0 0 #b45309, ` +
+              `${(ox*0.78).toFixed(1)}px ${(oy*0.78).toFixed(1)}px 0 0 #92400e, ` +
+              `${ox}px ${oy}px 0 0 #451a03`;
+          }
+          
           const starEl = document.querySelector('.coin-star-sun');
           if (starEl) {
             const sunDot = Math.max(0, Math.min(1, 0.35 + (smoothRy - smoothRx) / 36));
@@ -1160,12 +1206,12 @@
       const deg = Math.max(0, Math.min(360, ((cdEndTime - now) / cdTotalMs) * 360));
       coinEl.classList.add('cooling');
       const maskGrad = 'conic-gradient(rgba(0,0,0,0.22) 0deg ' + deg.toFixed(1) + 'deg, rgba(0,0,0,1) ' + deg.toFixed(1) + 'deg 360deg)';
-      coinImgEl.style.webkitMaskImage = maskGrad;
-      coinImgEl.style.maskImage = maskGrad;
+      coinEl.style.webkitMaskImage = maskGrad;
+      coinEl.style.maskImage = maskGrad;
     } else if (coinEl.classList.contains('cooling')) {
       coinEl.classList.remove('cooling');
-      coinImgEl.style.webkitMaskImage = 'none';
-      coinImgEl.style.maskImage = 'none';
+      coinEl.style.webkitMaskImage = 'none';
+      coinEl.style.maskImage = 'none';
     }
     requestAnimationFrame(animCooldownLoop);
   }
@@ -1302,7 +1348,7 @@
   onAuthStateChanged(auth, (u) => {
     currentUser = u;
     if (!u) {
-      if (_wasLoggedIn || state.ownerUid || state.coins > 0 || state.cdLvl > 0 || state.autoLvl > 0) {
+      if (_wasLoggedIn) {
         resetLocalProgressToZero();
       }
       _wasLoggedIn = false;
