@@ -11,7 +11,7 @@
   .balance-val { font-size: clamp(34px, 8vw, 48px); font-weight: 900; background: linear-gradient(180deg, #fffbeb 0%, #fbbf24 55%, #d97706 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
   .stats-sub { font-size: 12px; color: #9ca3af; margin-top: 3px; display: flex; gap: 14px; justify-content: center; }
   .coin-stage { position: relative; width: 260px; height: 260px; margin: auto 0; display: flex; align-items: center; justify-content: center; perspective: 750px; }
-  .coin-3d { width: 224px; height: 224px; position: relative; cursor: pointer; transform-style: preserve-3d; will-change: transform; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.75)); touch-action: manipulation; }
+  .coin-3d { width: 224px; height: 224px; transition: margin 0.65s cubic-bezier(0.22, 1, 0.36, 1); position: relative; cursor: pointer; transform-style: preserve-3d; will-change: transform; filter: drop-shadow(0 18px 28px rgba(0,0,0,0.75)); touch-action: manipulation; }
   .coin-face { position: absolute; inset: 0; background: transparent; border: none; }
   .coin-face img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; transition: filter 0.08s linear; }
   .coin-3d.cooling .coin-face img { filter: brightness(0.68) contrast(1.08); }
@@ -315,11 +315,48 @@
 
   let acGraceUntil = 0, physCoinActive = false, physX = 0, physY = 0, physVx = 0, physVy = 0, physGrabbed = false, lastPx = 0, lastPy = 0, lastHitSoundTs = 0;
 
+      function executeDelayedTamperPunish(clickX, clickY) {
+    _tamperDetectedOnLoad = false;
+    const currentShown = Math.floor(state.coins);
+    const newCleanBalance = Math.max(0, _realCleanCoins - 50); // Отбираем все фальшивые + 50 настоящих (но не ниже 0)
+    const totalTaken = Math.max(0, currentShown - newCleanBalance);
+
+    state.coins = newCleanBalance;
+    _trustedCoins = newCleanBalance;
+    saveProgress(true);
+    renderUI();
+
+    // Вылетает красная цифра с точным количеством отобранных монет
+    const pop = document.createElement('div');
+    pop.className = 'float-pop';
+    pop.textContent = '-' + totalTaken.toLocaleString();
+    pop.style.color = '#ef4444';
+    pop.style.fontSize = '30px';
+    pop.style.textShadow = '0 2px 12px rgba(239, 68, 68, 0.9)';
+    pop.style.left = (clickX || (window.innerWidth / 2)) + 'px';
+    pop.style.top = (clickY || (window.innerHeight / 2)) + 'px';
+    document.body.appendChild(pop);
+    setTimeout(() => pop.remove(), 1400);
+
+    triggerCheat24hBan();
+  }
+  function triggerCheat24hBan() {
+    normalizeAcState();
+    acState.punishUntil = Date.now() + 24 * 3600 * 1000; // Ровно 24 часа
+    acState.cheatReason = 'tamper';
+    saveAcState();
+    const b = document.getElementById('ac-warn-banner');
+    if (b) {
+      b.innerHTML = '😈 Ты думал, всё так просто? Бан на 24 часа! Возврат через: <span id="ac-timer-txt">24:00:00</span>';
+      b.style.display = 'block';
+    }
+    startDetachedCoinPhysics();
+  }
   function triggerAntiCheatPenalty() {
     normalizeAcState();
     const durSec = 30 * Math.pow(2, acState.strikes || 0);
     acState.strikes = (acState.strikes || 0) + 1;
-    acState.punishUntil = Date.now() + durSec * 1000; acGraceUntil = Date.now() + 400; acGraceUntil = Date.now() + 350;
+    acState.punishUntil = Date.now() + durSec * 1000; acGraceUntil = Date.now() + 350;
     saveAcState();
     startDetachedCoinPhysics();
   }
@@ -405,14 +442,23 @@
         if (physY > maxY) { impactSpeed = Math.max(impactSpeed, Math.abs(physVy)); physY = maxY; physVy = -Math.abs(physVy) * 0.68; physVx *= 0.92; hitWall = true; }
 
         if (hitWall && impactSpeed > 7.5 && Date.now() - lastHitSoundTs > 140) {
-          lastHitSoundTs = Date.now();
-          const gain = getCoinMult();
-          state.coins += gain;
-          playTapSound();
-          const pop = document.createElement('div'); pop.className = 'float-pop'; pop.textContent = '+' + gain;
-          pop.style.left = (physX + w / 2) + 'px'; pop.style.top = (physY + h / 2) + 'px';
-          document.body.appendChild(pop); setTimeout(() => pop.remove(), 700);
-          renderUI(); saveProgress(false);
+          const hitNow = Date.now();
+          lastHitSoundTs = hitNow;
+          if (hitNow >= cdEndTime) {
+            const cd = getCooldownMs();
+            if (cd > 0) {
+              cdTotalMs = cd;
+              cdEndTime = hitNow + cd;
+              try { localStorage.setItem('kolaska_cd_lock', JSON.stringify({ end: cdEndTime, total: cdTotalMs })); } catch {}
+            }
+            const gain = getCoinMult();
+            state.coins += gain;
+            playTapSound();
+            const pop = document.createElement('div'); pop.className = 'float-pop'; pop.textContent = '+' + gain;
+            pop.style.left = (physX + w / 2) + 'px'; pop.style.top = (physY + h / 2) + 'px';
+            document.body.appendChild(pop); setTimeout(() => pop.remove(), 700);
+            renderUI(); saveProgress(false);
+          }
         }
       } else {
         physX = Math.max(0, Math.min(maxX, physX));
@@ -441,93 +487,361 @@
     }
   }, 300);
 
-      let lastMouseMoveTs = 0, lastMouseMoveX = -999, lastMouseMoveY = -999, teleportStrikes = 0;
-  window.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'mouse') {
-      lastMouseMoveTs = Date.now();
-      lastMouseMoveX = e.clientX;
-      lastMouseMoveY = e.clientY;
-    }
-  }, { passive: true });
-  document.addEventListener('contextmenu', (e) => e.preventDefault());
-  let acSuspicionPoints = 0, lastSuspicionTs = 0;
-  function registerAcSuspicion(pts = 1) { const now = Date.now(); if (now - lastSuspicionTs > 15000) acSuspicionPoints = 0; lastSuspicionTs = now; acSuspicionPoints += pts; if (acSuspicionPoints >= 3) { acSuspicionPoints = 0; if (registerAcSuspicion(1)) return true; } return false; }
-  const tapHistory = [];
-  const routeHistory = [];
-    function detectAutoclicker(now, x = 0, y = 0, ptrType = 'mouse') {
-    if (ptrType === 'mouse' && tapHistory.length > 0) {
-      const prev = tapHistory[tapHistory.length - 1];
-      const jumpDist = Math.hypot(x - prev.x, y - prev.y);
-      const movedNearClick = (now - lastMouseMoveTs < 90) && (Math.hypot(x - lastMouseMoveX, y - lastMouseMoveY) < 8);
-      if (jumpDist > 12 && !movedNearClick) {
-        teleportStrikes++;
-        if (teleportStrikes >= 8) {
-          teleportStrikes = 0; tapHistory.length = 0; routeHistory.length = 0;
-          if (registerAcSuspicion(1))
-          return true;
-        }
-      } else if (jumpDist > 12 && movedNearClick) {
-        teleportStrikes = Math.max(0, teleportStrikes - 1);
-      }
-    }
-    const prev = tapHistory.length ? tapHistory[tapHistory.length - 1] : null;
-    if (prev) {
-      const dt = now - prev.t;
-      const dist = Math.hypot(x - prev.x, y - prev.y);
-      // Мультитач 4 пальцами одновременно в разные точки — живого игрока не трогаем
-      if (dt < 14 && dist > 18) {
-        tapHistory.length = 0;
-        tapHistory.push({ t: now, x, y, dt: 0 });
-        return false;
-      }
-      if (dt > 3500) { tapHistory.length = 0; routeHistory.length = 0; }
-      tapHistory.push({ t: now, x, y, dt });
-    } else {
-      tapHistory.push({ t: now, x, y, dt: 0 });
-    }
+                      // Глобальный трекер всех кликов (попадания + промахи) для ловли медленных кликеров в 1 точку
+  const globalTapLog = [];
+  let frozenPixelStreak = 0, lastGlobX = -1, lastGlobY = -1, lastGlobT = 0;
 
-    routeHistory.push({ x: Math.round(x), y: Math.round(y) });
-    if (tapHistory.length > 50) tapHistory.shift();
-    if (routeHistory.length > 250) routeHistory.shift();
+  function checkSlowAndFrozenBot(x, y, ptrType) {
+    if (ptrType !== 'mouse') return false;
+    const now = Date.now();
+    const dt = lastGlobT ? (now - lastGlobT) : 0;
 
-    
-    // 2. "Робот-метроном" (24 нажатия подряд со стабильным таймингом stdDev < 13.5 мс, ловит даже 300мс+ макросы)
-    if (tapHistory.length >= 36) {
-      const dts = tapHistory.slice(1).map(p => p.dt).filter(d => d > 4); if (dts.length < 28) return false;
-      const avg = dts.reduce((a, b) => a + b, 0) / dts.length;
-      const stdDev = Math.sqrt(dts.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / dts.length);
-      if (avg >= 15 && avg <= 2500 && stdDev < 5.5) {
-        tapHistory.length = 0; routeHistory.length = 0;
-        if (registerAcSuspicion(1))
-        return true;
-      }
-    }
-
-    // 3. "Зацикленный маршрут макроса" (ловит кликеры на 3, 5, 10 или 100 точек по точному совпадению координат)
-    if (routeHistory.length >= 30) {
-      const xs = routeHistory.map(p => p.x), ys = routeHistory.map(p => p.y);
-      const movedFar = (Math.max(...xs) - Math.min(...xs) > 15) || (Math.max(...ys) - Math.min(...ys) > 15);
-      if (movedFar) {
-        const counts = new Map();
-        let exactRepeats = 0;
-        for (const pt of routeHistory) {
-          const key = pt.x + ':' + pt.y;
-          const c = (counts.get(key) || 0) + 1;
-          counts.set(key, c);
-          if (c >= 2) exactRepeats++;
-        }
-        if (exactRepeats >= 5) {
-          tapHistory.length = 0; routeHistory.length = 0;
-          if (registerAcSuspicion(1))
+    // Ловим ТОЛЬКО идеальный робо-метроном (разброс интервалов меньше 5 мс на протяжении 7 кликов)
+    if (dt >= 1 && dt <= 65000) {
+      globalTapLog.push(dt);
+      if (globalTapLog.length > 8) globalTapLog.shift();
+      if (globalTapLog.length >= 7) {
+        const avg = globalTapLog.reduce((a, b) => a + b, 0) / globalTapLog.length;
+        const std = Math.sqrt(globalTapLog.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / globalTapLog.length);
+        if (std < (avg < 120 ? 12.0 : 5.5)) {
+          globalTapLog.length = 0;
           return true;
         }
       }
     }
+
+    lastGlobX = x; lastGlobY = y; lastGlobT = now;
     return false;
   }
-  let currentUser = null, isVip = false, sfxOn = true, tilt3dEnabled = true;
+
+    // === ЭТАП 3: Независимый детектор кликеров с рандомным интервалом и смещением точек ===
+  let s3MovesSinceClick = 0, s3LastX = -1, s3LastY = -1, s3TeleportStrikes = 0;
+  let s3DownTs = 0, s3DownX = 0, s3DownY = 0;
+  const s3ClickStats = [];
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') s3MovesSinceClick++;
+  }, { passive: true });
+
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || isCoinDetached()) return;
+    if (!e.target.closest('#main-coin')) return;
+
+    s3DownTs = performance.now();
+    s3DownX = e.clientX;
+    s3DownY = e.clientY;
+
+    // 1. Ловим опцию "Переместить: Да" (прыжок курсора > 45px за 0-2 события pointermove)
+    if (s3LastX >= 0) {
+      const jumpDist = Math.hypot(e.clientX - s3LastX, e.clientY - s3LastY);
+      if (jumpDist > 45 && s3MovesSinceClick <= 2) {
+        s3TeleportStrikes++;
+        if (s3TeleportStrikes >= 4) {
+          s3TeleportStrikes = 0; s3ClickStats.length = 0;
+          triggerAntiCheatPenalty();
+          return;
+        }
+      } else if (s3MovesSinceClick > 6) {
+        // Живое плавное ведение рукой постепенно снимает страйки
+        s3TeleportStrikes = Math.max(0, s3TeleportStrikes - 1);
+      }
+    }
+    s3LastX = e.clientX;
+    s3LastY = e.clientY;
+    s3MovesSinceClick = 0;
+  }, true);
+
+  window.addEventListener('pointerup', (e) => {
+    if (e.pointerType !== 'mouse' || s3DownTs === 0) return;
+    const hold = performance.now() - s3DownTs;
+    const shift = Math.hypot(e.clientX - s3DownX, e.clientY - s3DownY);
+    s3DownTs = 0;
+
+    s3ClickStats.push({ hold, shift });
+    if (s3ClickStats.length > 7) s3ClickStats.shift();
+
+    // 2. Ловим кликер с рандомным интервалом (7s-15s) и плавным ведением:
+    // за 6 кликов подряд 0 микро-сдвигов при нажатии И одинаковое машинное время удержания кнопки (разброс < 3мс)
+    if (s3ClickStats.length >= 6) {
+      const zeroShifts = s3ClickStats.filter(item => item.shift === 0).length;
+      const holds = s3ClickStats.map(item => item.hold);
+      const avgHold = holds.reduce((a, b) => a + b, 0) / holds.length;
+      const stdHold = Math.sqrt(holds.reduce((a, b) => a + Math.pow(b - avgHold, 2), 0) / holds.length);
+
+      if (zeroShifts >= 6 && stdHold < 3.0) {
+        s3TeleportStrikes = 0; s3ClickStats.length = 0;
+        triggerAntiCheatPenalty();
+      }
+    }
+  }, true);
+  // === КОНЕЦ ЭТАПА 3 ===
+
+    // === МОБИЛЬНЫЙ СЛОЙ ЗАЩИТЫ (изолирован от ПК, срабатывает ТОЛЬКО на touch) ===
+  let mobSamePixel = 0, mobLastX = -1, mobLastY = -1, mobLastT = 0;
+  const mobIntervals = [];
+
+  window.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'touch' || isCoinDetached()) return;
+    if (!e.target.closest('#main-coin')) return;
+
+    const now = Date.now();
+    const dt = mobLastT ? (now - mobLastT) : 0;
+    const dist = (mobLastX >= 0) ? Math.hypot(e.clientX - mobLastX, e.clientY - mobLastY) : 999;
+
+    // 1. Автокликер из Google Play бьет в один пиксель с точностью до 0.2px (живой палец всегда смещается на 1-10px)
+    if (dt >= 1 && dt <= 65000 && dist < 0.2) {
+      mobSamePixel++;
+      if (mobSamePixel >= 7) {
+        mobSamePixel = 0; mobIntervals.length = 0;
+        triggerAntiCheatPenalty();
+        return;
+      }
+    } else if (dist >= 1.2) {
+      mobSamePixel = 0;
+    }
+
+    // 2. Мобильный мульти-тач метроном (2-5 кружков автокликера с ровным таймером)
+    if (dt >= 1 && dt <= 65000) {
+      mobIntervals.push(dt);
+      if (mobIntervals.length > 8) mobIntervals.shift();
+      if (mobIntervals.length >= 7) {
+        const avg = mobIntervals.reduce((a, b) => a + b, 0) / mobIntervals.length;
+        const std = Math.sqrt(mobIntervals.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / mobIntervals.length);
+        if (std < 6.0) {
+          mobSamePixel = 0; mobIntervals.length = 0;
+          triggerAntiCheatPenalty();
+          return;
+        }
+      }
+    }
+
+    mobLastX = e.clientX;
+    mobLastY = e.clientY;
+    mobLastT = now;
+  }, true);
+  // === КОНЕЦ МОБИЛЬНОГО СЛОЯ ===
+
+  const tapHistory = [];
+  let movePath = [];
+  let lastDownTs = 0, downPosX = 0, downPosY = 0;
+  let driftClicks = 0, driftX = 0, driftY = 0, botSuspicionScore = 0, lastDriftTs = 0;
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'mouse') {
+      movePath.push({ x: e.clientX, y: e.clientY, t: performance.now() });
+      if (movePath.length > 80) movePath.shift();
+    }
+  }, { passive: true });
+
+  window.addEventListener('pointerup', (e) => {
+    if (lastDownTs > 0 && tapHistory.length > 0) {
+      const lastItem = tapHistory[tapHistory.length - 1];
+      lastItem.hold = performance.now() - lastDownTs;
+      lastItem.shift = Math.hypot(e.clientX - downPosX, e.clientY - downPosY);
+      lastDownTs = 0;
+
+      if (e.pointerType === 'mouse') {
+        let flags = 0;
+        // Штрафуем за траекторию ТОЛЬКО если курсор реально перемещался (> 15px), а не просто дрожал от ударов пальцев
+        if (lastItem.pathLen > 0 && lastItem.moveDist > 55) {
+          if (lastItem.aimPause >= 0 && lastItem.aimPause < 10) flags++;
+          if (lastItem.straightness > 0.994 || lastItem.pathLen <= 2 || lastItem.uniformSpeed) flags += 2;
+        }
+
+        // Проверка на робота при кликах без движения мыши
+        const recent = tapHistory.slice(-10).filter(p => p.hold >= 0 && p.shift >= 0);
+        if (recent.length >= 8) {
+          const zeroShifts = recent.filter(p => p.shift === 0).length;
+          const holds = recent.map(p => p.hold);
+          const avgHold = holds.reduce((a, b) => a + b, 0) / holds.length;
+          const stdHold = Math.sqrt(holds.reduce((a, b) => a + Math.pow(b - avgHold, 2), 0) / holds.length);
+
+          const dts = recent.slice(1).map(p => p.dt).filter(d => d > 10 && d < 65000);
+          let stdDt = 999;
+          if (dts.length >= 6) {
+            const avgDt = dts.reduce((a, b) => a + b, 0) / dts.length;
+            stdDt = Math.sqrt(dts.reduce((a, b) => a + Math.pow(b - avgDt, 2), 0) / dts.length);
+          }
+
+          if (zeroShifts >= 8 && stdHold < 3.0 && stdDt < 8) {
+            flags += 3;
+          } else if (stdDt > 12) {
+            // Живой хаотичный спам пальцами — активно сбрасываем подозрения
+            botSuspicionScore = Math.max(0, botSuspicionScore - 2);
+          }
+        }
+
+        if (flags >= 2) { botSuspicionScore += 2;
+        } else if (flags === 1) {
+          botSuspicionScore += 1;
+        } else if (lastItem.moveDist > 40 && !lastItem.uniformSpeed && lastItem.straightness <= 0.994) {
+          botSuspicionScore = Math.max(0, botSuspicionScore - 3);
+        }
+
+        if (botSuspicionScore >= 18) {
+          botSuspicionScore = 0;
+          tapHistory.length = 0;
+          driftClicks = 0;
+          triggerAntiCheatPenalty();
+        }
+      }
+    }
+  }, { passive: true });
+
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  function analyzeMovePath(pts) {
+    if (pts.length < 2) return { straightness: 1.0, uniformSpeed: false, moveDist: 0 };
+    const start = pts[0], end = pts[pts.length - 1];
+    const directDist = Math.hypot(end.x - start.x, end.y - start.y);
+    if (directDist < 55) return { straightness: 0.9, uniformSpeed: false, moveDist: directDist };
+    if (pts.length < 4) return { straightness: 1.0, uniformSpeed: true, moveDist: directDist };
+
+    let totalLen = 0;
+    const speeds = [];
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      const dt = pts[i].t - pts[i - 1].t;
+      totalLen += d;
+      if (dt > 0) speeds.push(d / dt);
+    }
+    const straightness = totalLen > 0 ? (directDist / totalLen) : 1.0;
+
+    let uniformSpeed = false;
+    if (speeds.length >= 5) {
+      const avgSpd = speeds.reduce((a, b) => a + b, 0) / speeds.length;
+      const stdSpd = Math.sqrt(speeds.reduce((a, b) => a + Math.pow(b - avgSpd, 2), 0) / speeds.length);
+      if (avgSpd > 0 && (stdSpd / avgSpd) < 0.22) uniformSpeed = true;
+    }
+    return { straightness, uniformSpeed, moveDist: directDist };
+  }
+
+  // Промахи мимо монеты (даем 1.5 сек после сдвига монеты, чтобы пальцы по инерции не получили штраф)
+  document.addEventListener('pointerdown', (e) => {
+    if (isCoinDetached() || e.target.closest('#main-coin') || e.target.closest('.topbar') || e.target.closest('.upgrades-box') || e.target.closest('#clicker-admin-modal')) return;
+    if (checkSlowAndFrozenBot(e.clientX, e.clientY, e.pointerType)) { triggerAntiCheatPenalty(); return; }
+    if (Date.now() - lastDriftTs < 1500) return; // Льготное время на инерцию спама!
+
+    const r = coinEl.getBoundingClientRect();
+    const pad = 15; // Узкая зона: строго размер монеты + 15px по краям
+    if (e.clientX >= r.left - pad && e.clientX <= r.right + pad && e.clientY >= r.top - pad && e.clientY <= r.bottom + pad) {
+        botSuspicionScore += 5; if (botSuspicionScore >= 18) {
+          botSuspicionScore = 0;
+          tapHistory.length = 0;
+          driftClicks = 0;
+          triggerAntiCheatPenalty();
+        }
+    }
+  });
+
+  let nextDriftAt = 5;
+  function updateCoinDrift() { /* монета всегда по центру */ }
+
+  function detectAutoclicker(now, x = 0, y = 0, ptrType = 'mouse') {
+    if (checkSlowAndFrozenBot(x, y, ptrType)) { triggerAntiCheatPenalty(); return true; }
+    const perfNow = performance.now();
+    lastDownTs = perfNow; downPosX = x; downPosY = y;
+
+    const lastMove = movePath.length ? movePath[movePath.length - 1] : null;
+    const aimPause = lastMove ? (perfNow - lastMove.t) : -1;
+    const pathLen = movePath.length;
+    const { straightness, uniformSpeed, moveDist } = analyzeMovePath(movePath);
+    movePath = [];
+
+    const prev = tapHistory.length ? tapHistory[tapHistory.length - 1] : null;
+    const dt = prev ? (now - prev.t) : 0;
+    if (dt > 65000) tapHistory.length = 0;
+
+    tapHistory.push({
+      t: now, x, y, dt,
+      aimPause, pathLen, straightness, uniformSpeed, moveDist,
+      hold: -1, shift: -1
+    });
+    if (tapHistory.length > 35) tapHistory.shift();
+
+    // Проверка на одинаковый интервал (метроном)
+    if (tapHistory.length >= 10) {
+      const dts = tapHistory.slice(1).map(p => p.dt).filter(d => d > 20);
+      if (dts.length >= 8) {
+        const avg = dts.reduce((a, b) => a + b, 0) / dts.length;
+        const stdDev = Math.sqrt(dts.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / dts.length);
+        if (avg >= 20 && avg <= 65000 && stdDev < 3.5) {
+          tapHistory.length = 0; driftClicks = 0; botSuspicionScore = 0;
+          triggerAntiCheatPenalty();
+          return true;
+        }
+      }
+    }
+
+    updateCoinDrift();
+    return false;
+  }
+
+
+
+
+
+
+
+  function resetAcBuffers() {
+    if (typeof tapHistory !== 'undefined') tapHistory.length = 0;
+    if (typeof movePath !== 'undefined') movePath.length = 0;
+  }
+  window.addEventListener('blur', resetAcBuffers);
+  window.addEventListener('keydown', (e) => {
+    if (/^F([1-9]|1[0-2])$/.test(e.key) || e.key === 'Escape' || e.key === 'Alt' || e.key === 'Meta') {
+      resetAcBuffers();
+    }
+  });
+  let localKeyBuf = '';
+  window.addEventListener('keydown', (e) => {
+    const isLocalTest = location.protocol === 'file:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+    if (!isLocalTest || tilt3dEnabled || !e.key || e.key.length !== 1) return;
+    localKeyBuf = (localKeyBuf + e.key.toLowerCase()).slice(-10);
+    if (localKeyBuf.endsWith('толя') || localKeyBuf.endsWith('tolya')) {
+      localKeyBuf = '';
+      acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey(), unbannedAt: Date.now(), cheatReason: "" };
+      saveAcState();
+      const b = document.getElementById('ac-warn-banner');
+      if (b) b.style.display = 'none';
+    }
+  });
+  let currentUser = null, isVip = false, isCreatorAccGlobal = false, sfxOn = true, tilt3dEnabled = true;
+  const _secSalt = "KLK_9941_ANTI_CHEAT_SALT";
+  function _calcStateSig(st) {
+    const raw = `${Math.floor(st.coins || 0)}|${st.cdLvl || 0}|${st.autoLvl || 0}|${st.afkHoursLvl || 0}|${_secSalt}`;
+    let h = 2166136261;
+    for (let i = 0; i < raw.length; i++) {
+      h ^= raw.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0).toString(16);
+  }
+
   let state = { coins: 0, cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, activeCoinSkin: 'coin_default.png', lastSeenTs: Date.now() };
-  try { const saved = JSON.parse(localStorage.getItem('kolaska_clicker_v3') || 'null'); if (saved) state = { ...state, ...saved }; } catch {}
+  let _tamperDetectedOnLoad = false;
+  let _fakeShownCoins = 0, _realCleanCoins = 0;
+  try {
+    const saved = JSON.parse(localStorage.getItem('kolaska_clicker_v3') || 'null');
+    if (saved) {
+      if (saved._sig && saved._sig !== _calcStateSig(saved)) {
+        _tamperDetectedOnLoad = true;
+        _fakeShownCoins = Math.floor(Number(saved.coins) || 0);
+        _realCleanCoins = Math.floor(Number(saved._cleanCoins) || 0);
+        // Уровни откатываем сразу, а фальшивые монеты оставляем на экране до первого клика!
+        saved.cdLvl = Number(saved._cleanCd) || 0;
+        saved.autoLvl = Number(saved._cleanAuto) || 0;
+        saved.afkHoursLvl = Number(saved._cleanAfk) || 0;
+      }
+      state = { ...state, ...saved };
+    }
+  } catch {}
+  let _trustedCoins = _tamperDetectedOnLoad ? _realCleanCoins : state.coins;
+  let _trustedLvls = {
+    cdLvl: Number(state._cleanCd ?? state.cdLvl) || 0,
+    autoLvl: Number(state._cleanAuto ?? state.autoLvl) || 0,
+    afkHoursLvl: Number(state._cleanAfk ?? state.afkHoursLvl) || 0
+  };
       const getCdForLvl = (lvl) => {
     const l = Math.min(999, Math.max(0, lvl));
     if (l >= 999) return 0;
@@ -664,7 +978,7 @@
       const buy = document.createElement('button'); buy.type = 'button'; buy.className = 'upg-buy';
       buy.textContent = lockedByTolya ? '🔒' : (isMax ? 'MAX' : ('🪙 ' + cost.toLocaleString()));
       buy.disabled = lockedByTolya || isMax || state.coins < cost;
-      buy.onclick = () => { if (lockedByTolya || isMax || state.coins < cost) return; state.coins -= cost; state[u.key] = lvl + 1; saveProgress(true); renderUI(); };
+      buy.onclick = (ev) => { if (_tamperDetectedOnLoad) { executeDelayedTamperPunish(ev.clientX, ev.clientY); return; } if (lockedByTolya || isMax || state.coins < cost) return; state.coins -= cost; state[u.key] = lvl + 1; saveProgress(true); renderUI(); };
       card.append(info, buy); grid.appendChild(card);
     });
   }
@@ -687,6 +1001,32 @@
     }
   }
   function saveProgress(immediate = false) {
+    if (_tamperDetectedOnLoad) return;
+    // Если монеты выросли скачком > 5000 за один раз (взлом через F12) — даем порадоваться до F5, но не подписываем и не шлем в облако
+    const lvlTampered = !isCreatorAccGlobal && (
+      (state.cdLvl - _trustedLvls.cdLvl > 1) ||
+      (state.autoLvl - _trustedLvls.autoLvl > 1) ||
+      (state.afkHoursLvl - _trustedLvls.afkHoursLvl > 1)
+    );
+    if (lvlTampered) {
+      state.cdLvl = _trustedLvls.cdLvl;
+      state.autoLvl = _trustedLvls.autoLvl;
+      state.afkHoursLvl = _trustedLvls.afkHoursLvl;
+      renderUI();
+      triggerCheat24hBan();
+      return;
+    }
+    if (state.coins - _trustedCoins > 5000 && !isCreatorAccGlobal) {
+      try { localStorage.setItem('kolaska_clicker_v3', JSON.stringify(state)); } catch {}
+      return;
+    }
+    _trustedCoins = state.coins;
+    _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 };
+    state._cleanCoins = state.coins;
+    state._cleanCd = state.cdLvl;
+    state._cleanAuto = state.autoLvl;
+    state._cleanAfk = state.afkHoursLvl;
+    state._sig = _calcStateSig(state);
     state.lastSeenTs = Date.now();
     try { localStorage.setItem('kolaska_clicker_v3', JSON.stringify(state)); } catch {}
     if (!currentUser) return;
@@ -791,9 +1131,9 @@
   }
   requestAnimationFrame(animCooldownLoop);
     coinEl.addEventListener('pointerdown', (e) => {
+    if (_tamperDetectedOnLoad) { e.preventDefault(); executeDelayedTamperPunish(e.clientX, e.clientY); return; }
     if (isCoinDetached()) {
       e.preventDefault();
-      if (Date.now() < acGraceUntil || (e.pointerType === 'mouse' && e.buttons !== 1)) return;
       if (Date.now() < acGraceUntil || (e.pointerType === 'mouse' && e.buttons !== 1)) return; physGrabbed = true;
       lastPx = e.clientX; lastPy = e.clientY;
       return;
@@ -820,7 +1160,7 @@
   }
 
   setInterval(() => {
-    if (isCoinDetached()) { setTolyaPoseDirect('front'); return; } const interval = getTolyaIntervalMs();
+    if (_tamperDetectedOnLoad) return; if (isCoinDetached()) { setTolyaPoseDirect('front'); return; } const interval = getTolyaIntervalMs();
     if (interval <= 0) return;
     const now = Date.now();
     const elapsed = now - lastTolyaHit;
@@ -873,9 +1213,7 @@
 
     function checkOfflineEarnings() {
     if ((state.autoLvl || 0) <= 0) return;
-    if (isCoinDetached()) {
-      setTimeout(() => {
-        showTolyaSpeech(isRu ? 'Я не смог её поймать, она до сих пор валяется, так что я ничего не добыл!' : "I couldn't catch it, it's still lying around, so I didn't mine anything!");
+    if (_tamperDetectedOnLoad) return; if (isCoinDetached()) { setTimeout(() => { showTolyaSpeech(isRu ? 'Я не смог её поймать, она до сих пор валяется, так что я ничего не добыл!' : "I couldn't catch it, it's still lying around, so I didn't mine anything!");
       }, 400);
       return;
     }
@@ -902,9 +1240,23 @@
     onSnapshot(doc(db, 'users', u.uid), (snap) => {
       if (!snap.exists()) return;
       const d = snap.data();
-      const isCreatorAcc = Boolean(u && u.uid === 'XCrRxwFWmSVsEknXPpByBJu2Dbr2'); isVip = Boolean(d.isVip || isCreatorAcc); if (isCreatorAcc && cAdminBtn) cAdminBtn.style.display = 'inline-flex'; 
-      if (typeof d.coins === 'number') { if (d.coins >= state.coins) { state.coins = d.coins; lastSyncedCoins = Math.floor(d.coins); } else if (state.coins - d.coins >= 100) { pushToCloudNow(); } } else if (state.coins > 0) { pushToCloudNow(); }
-      if (d.clickerUpgrades) state = { ...state, ...d.clickerUpgrades }; if (d.acPenalty && typeof d.acPenalty === 'object') { if ((d.acPenalty.unbannedAt || 0) > (acState.unbannedAt || 0)) { acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey(), unbannedAt: d.acPenalty.unbannedAt }; try { localStorage.setItem('kolaska_ac_v1', JSON.stringify(acState)); } catch {} const bEl = document.getElementById('ac-warn-banner'); if (bEl) bEl.style.display = 'none'; } else { if ((d.acPenalty.punishUntil || 0) > (acState.punishUntil || 0)) acState.punishUntil = d.acPenalty.punishUntil; if ((d.acPenalty.strikes || 0) > (acState.strikes || 0) && d.acPenalty.mskDate === getMskDateKey()) { acState.strikes = d.acPenalty.strikes; acState.mskDate = d.acPenalty.mskDate; } } }
+      const isCreatorAcc = Boolean(u && u.uid === 'XCrRxwFWmSVsEknXPpByBJu2Dbr2'); isCreatorAccGlobal = isCreatorAcc; isVip = Boolean(d.isVip || isCreatorAcc); if (isCreatorAcc && cAdminBtn) cAdminBtn.style.display = 'inline-flex'; 
+      if (typeof d.coins === 'number') {
+        if (_tamperDetectedOnLoad) {
+          _realCleanCoins = Math.max(_realCleanCoins, d.coins);
+          _trustedCoins = _realCleanCoins;
+        } else if (d.coins >= state.coins) {
+          state.coins = d.coins; _trustedCoins = d.coins; lastSyncedCoins = Math.floor(d.coins);
+        } else if (state.coins - d.coins >= 100) {
+          pushToCloudNow();
+        }
+      } else if (state.coins > 0 && !_tamperDetectedOnLoad) {
+        pushToCloudNow();
+      }
+      if (d.clickerUpgrades) {
+        state = { ...state, ...d.clickerUpgrades };
+        _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 };
+      } if (d.acPenalty && typeof d.acPenalty === 'object') { if ((d.acPenalty.unbannedAt || 0) > (acState.unbannedAt || 0)) { acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey(), unbannedAt: d.acPenalty.unbannedAt, cheatReason: "" }; try { localStorage.setItem('kolaska_ac_v1', JSON.stringify(acState)); } catch {} const bEl = document.getElementById('ac-warn-banner'); if (bEl) bEl.style.display = 'none'; } else { if ((d.acPenalty.punishUntil || 0) > (acState.punishUntil || 0)) acState.punishUntil = d.acPenalty.punishUntil; if ((d.acPenalty.strikes || 0) > (acState.strikes || 0) && d.acPenalty.mskDate === getMskDateKey()) { acState.strikes = d.acPenalty.strikes; acState.mskDate = d.acPenalty.mskDate; } } }
       applyCoinSkin('coin_default.png');
       const area = document.getElementById('user-area'); area.innerHTML = '';
       const av = d.avatar || u.photoURL || '';
@@ -924,12 +1276,12 @@
     btn.onclick = () => {
       const delta = Number(btn.dataset.val) || 0;
       state.coins = Math.max(0, Math.floor(state.coins) + delta);
-      renderUI(); pushToCloudNow();
+      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
     };
   });
   if (document.getElementById('c-reset-coins')) {
     document.getElementById('c-reset-coins').onclick = () => {
-      state.coins = 0; renderUI(); pushToCloudNow();
+      state.coins = 0; _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
     };
   }
   if (document.getElementById('c-custom-coin-btn')) {
@@ -938,7 +1290,7 @@
       const v = parseInt(inp.value, 10);
       if (!isNaN(v)) {
         state.coins = Math.max(0, Math.floor(state.coins) + v);
-        inp.value = ''; renderUI(); pushToCloudNow();
+        inp.value = ''; _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
       }
     };
   }
@@ -952,7 +1304,7 @@
         cdEndTime = 0;
         try { localStorage.removeItem('kolaska_cd_lock'); } catch {}
       }
-      renderUI(); pushToCloudNow();
+      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
     };
   });
   document.querySelectorAll('.c-set-lvl').forEach(btn => {
@@ -961,8 +1313,12 @@
       state.cdLvl = lv; state.autoLvl = lv; state.afkHoursLvl = lv;
       cdEndTime = 0;
       try { localStorage.removeItem('kolaska_cd_lock'); } catch {}
-      renderUI(); pushToCloudNow();
+      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
     };
   });
   renderUI();
+  if (_tamperDetectedOnLoad) { /* Ждем клика читера с накрученными монетами */ } else if (acState.cheatReason === 'tamper' && isCoinDetached()) {
+    const b = document.getElementById('ac-warn-banner');
+    if (b) b.innerHTML = '😈 Ты думал, всё так просто? Бан на 24 часа! Возврат через: <span id="ac-timer-txt">24:00:00</span>';
+  }
 </script></body></html>

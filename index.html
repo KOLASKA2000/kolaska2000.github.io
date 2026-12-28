@@ -2409,7 +2409,141 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     };
     requestAnimationFrame(step);
   }
+  window._securityEggActive = false;
+  function launchSecurityShieldsEgg(fromAdmin = false) {
+    if (window._securityEggActive && !fromAdmin) return;
+    window._securityEggActive = true;
+    const cnv = document.createElement('canvas');
+    cnv.style.cssText = 'position:fixed;inset:0;z-index:995;pointer-events:auto;touch-action:none;';
+    cnv.width = window.innerWidth; cnv.height = window.innerHeight;
+    document.body.appendChild(cnv);
+    const ctxS = cnv.getContext('2d');
+
+    const shieldPalette = [
+      ['#ef4444', '#991b1b', '#fca5a5'],
+      ['#3b82f6', '#1e40af', '#93c5fd'],
+      ['#10b981', '#065f46', '#6ee7b7'],
+      ['#f59e0b', '#92400e', '#fde047'],
+      ['#a855f7', '#581c87', '#d8b4fe'],
+      ['#06b6d4', '#155e75', '#67e8f9'],
+      ['#ec4899', '#831843', '#f9a8d4']
+    ];
+
+    const makeShieldSprite = (cMain, cDark, cEdge) => {
+      const sp = document.createElement('canvas'); sp.width = 64; sp.height = 64;
+      const s = sp.getContext('2d'); s.translate(32, 32);
+      const drawPath = (sc) => {
+        s.beginPath();
+        s.moveTo(0, -24 * sc);
+        s.lineTo(20 * sc, -15 * sc);
+        s.quadraticCurveTo(21 * sc, 6 * sc, 0, 25 * sc);
+        s.quadraticCurveTo(-21 * sc, 6 * sc, -20 * sc, -15 * sc);
+        s.closePath();
+      };
+      drawPath(1);
+      s.fillStyle = cMain; s.fill();
+      s.lineWidth = 2.8; s.strokeStyle = cEdge; s.stroke();
+      s.save(); drawPath(0.86); s.clip();
+      s.fillStyle = cDark; s.fillRect(0, -25, 25, 52);
+      s.fillStyle = 'rgba(255,255,255,0.28)';
+      s.beginPath(); s.arc(0, 0, 6, 0, Math.PI * 2); s.fill();
+      s.restore();
+      return sp;
+    };
+
+    const sprites = shieldPalette.map(([m, d, e]) => makeShieldSprite(m, d, e));
+    const rBase = Math.max(20, Math.min(26, Math.floor(Math.min(cnv.width, cnv.height) / 34)));
+    const count = Math.max(48, Math.min(90, Math.floor(((cnv.width * (cnv.height / 3.4)) * 0.62) / (Math.PI * rBase * rBase))));
+
+    const bodies = Array.from({ length: count }, () => {
+      const r = rBase * (0.9 + Math.random() * 0.25);
+      const sp = sprites[Math.floor(Math.random() * sprites.length)];
+      return {
+        x: r + Math.random() * (cnv.width - r * 2),
+        y: -r - Math.random() * 480,
+        vx: (Math.random() - 0.5) * 4.5,
+        vy: 2 + Math.random() * 4.2,
+        r, sp,
+        rot: (Math.random() - 0.5) * 0.7,
+        vrot: (Math.random() - 0.5) * 0.06
+      };
+    });
+
+    let grabbed = null, lastMx = 0, lastMy = 0;
+    const getPt = (e) => (e.touches && e.touches.length) ? e.touches[0] : e;
+    const onDown = (e) => {
+      const p = getPt(e);
+      for (let i = bodies.length - 1; i >= 0; i--) {
+        const b = bodies[i];
+        if (Math.hypot(p.clientX - b.x, p.clientY - b.y) <= b.r + 10) {
+          grabbed = b; lastMx = p.clientX; lastMy = p.clientY; b.vx = 0; b.vy = 0;
+          if (e.cancelable) e.preventDefault();
+          break;
+        }
+      }
+    };
+    const onMove = (e) => {
+      if (!grabbed) return;
+      const p = getPt(e);
+      grabbed.vx = (p.clientX - lastMx) * 0.9;
+      grabbed.vy = (p.clientY - lastMy) * 0.9;
+      grabbed.x = p.clientX; grabbed.y = p.clientY;
+      lastMx = p.clientX; lastMy = p.clientY;
+      if (e.cancelable) e.preventDefault();
+    };
+    const onUp = () => { grabbed = null; };
+    cnv.addEventListener('mousedown', onDown); cnv.addEventListener('touchstart', onDown, { passive: false });
+    window.addEventListener('mousemove', onMove); window.addEventListener('touchmove', onMove, { passive: false });
+    window.addEventListener('mouseup', onUp); window.addEventListener('touchend', onUp);
+
+    const t0 = Date.now();
+    const step = () => {
+      const floorActive = (Date.now() - t0) < 10000;
+      if (!floorActive) { grabbed = null; cnv.style.pointerEvents = 'none'; }
+      if (!floorActive && bodies.every(b => b.y - b.r > cnv.height + 50)) {
+        window.removeEventListener('mousemove', onMove); window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('mouseup', onUp); window.removeEventListener('touchend', onUp);
+        cnv.remove(); window._securityEggActive = false; return;
+      }
+      ctxS.clearRect(0, 0, cnv.width, cnv.height);
+      const len = bodies.length;
+      for (let i = 0; i < len; i++) {
+        const b = bodies[i];
+        if (b !== grabbed) { b.vy += floorActive ? 0.44 : 0.65; b.vx *= 0.985; b.x += b.vx; b.y += b.vy; b.rot += b.vrot; }
+        if (floorActive) {
+          if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.72; }
+          if (b.x + b.r > cnv.width) { b.x = cnv.width - b.r; b.vx = -Math.abs(b.vx) * 0.72; }
+          if (b.y + b.r > cnv.height) { b.y = cnv.height - b.r; b.vy = -Math.abs(b.vy) * 0.46; b.vx *= 0.9; b.vrot *= 0.8; }
+          if (b.y - b.r < 0 && b === grabbed) b.y = b.r;
+        }
+      }
+      for (let i = 0; i < len; i++) {
+        const a = bodies[i];
+        for (let j = i + 1; j < len; j++) {
+          const b = bodies[j], dx = b.x - a.x, dy = b.y - a.y, minDist = a.r + b.r;
+          if (Math.abs(dx) >= minDist || Math.abs(dy) >= minDist) continue;
+          const dist = Math.hypot(dx, dy) || 0.01;
+          if (dist < minDist) {
+            const ov = (minDist - dist) * 0.5, nx = dx / dist, ny = dy / dist;
+            if (a !== grabbed) { a.x -= nx * ov; a.y -= ny * ov; }
+            if (b !== grabbed) { b.x += nx * ov; b.y += ny * ov; }
+            const vn = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+            if (vn < 0) { const imp = -1.4 * vn * 0.5; if (a !== grabbed) { a.vx -= imp * nx; a.vy -= imp * ny; } if (b !== grabbed) { b.vx += imp * nx; b.vy += imp * ny; } }
+          }
+        }
+      }
+      for (let i = 0; i < len; i++) {
+        const b = bodies[i], sz = b.r * 2.4;
+        ctxS.save(); ctxS.translate(b.x, b.y); ctxS.rotate(b.rot);
+        ctxS.drawImage(b.sp, -sz / 2, -sz / 2, sz, sz);
+        ctxS.restore();
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
   window.EASTER_EGG_REGISTRY = [
+    { cmd: 'security', lbl: '🛡️ Security' },
     { cmd: 'nodefall', lbl: '📦 Nodefall' },
     { cmd: 'minesraft', lbl: '🐑 Minesraft' },
     { cmd: 'earthquake', lbl: '🌋 Quake' },
@@ -2511,7 +2645,7 @@ const isRu = navigator.language && navigator.language.toLowerCase().startsWith('
     else if (cmd === 'game' || cmd === 'games') { launchAutumnLeafGif('games'); }
     else if (cmd === 'money talks' || cmd === 'money') { if (typeof launchMoneyTalksEgg === 'function') launchMoneyTalksEgg(fromAdmin); }
     else if (cmd === 'so clicky!' || cmd === 'so clicky' || cmd === 'clicky') { launchSoClickyEgg(fromAdmin); }
-    else if (cmd === 'tolya' || cmd === 'толя') { launchTolyaTrashEgg(fromAdmin); }
+    else if (cmd === 'tolya' || cmd === 'толя') { launchTolyaTrashEgg(fromAdmin); } else if (cmd === 'security' || cmd === 'защита') { launchSecurityShieldsEgg(fromAdmin); }
     else if (cmd === 'more text!' || cmd === 'more text') { if (fromAdmin || (el && el.closest && el.closest('.float-text'))) launchMoreTextEgg(); }
     else if (cmd === 'ghost') { launchGhost6Sec(); }
     else if (cmd === 'salute') { playFestiveFanfare(); launchSalute(); showEasterAchievement('🎆 Salute!'); }
