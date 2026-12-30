@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><title>KOLASKA Coins</title><link rel="icon" href="coin_default.png">
+﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><title>KOLASKA Coins</title><link rel="icon" href="coin_default.png">
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #1f2436 0%, #11131c 65%, #090a0f 100%); color: #fff; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding-bottom: 14px; }
@@ -144,6 +144,83 @@
     border: none;
   }
   
+  .serega-corner {
+    position: fixed; left: 22px; bottom: 72px; z-index: 45;
+    width: 460px; height: 560px; cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1);
+  }
+  
+  .serega-stall-img {
+    position: relative; z-index: 2; width: 100%; height: 100%; object-fit: contain; pointer-events: none; backface-visibility: hidden; transform: translateZ(0);
+  }
+  .serega-char-img {
+    position: absolute; left: 53%; bottom: 112px; transform: translate3d(-50%, 0, 0); z-index: 1; backface-visibility: hidden; will-change: transform;
+    height: 315px; width: auto; object-fit: contain; pointer-events: none;
+    transform-origin: bottom center; transition: transform 0.14s cubic-bezier(0.25, 1.4, 0.45, 1);
+  }
+  @media (max-width: 1120px) {
+    .serega-corner { left: 8px; bottom: 10px; width: 132px; height: 162px; }
+    .serega-char-img {
+    position: absolute; left: 53%; bottom: 112px; transform: translate3d(-50%, 0, 0); z-index: 1; backface-visibility: hidden; will-change: transform;
+    height: 315px; width: auto; object-fit: contain; pointer-events: none;
+    transform-origin: bottom center; transition: transform 0.14s cubic-bezier(0.25, 1.4, 0.45, 1);
+  }
+  }
+  .serega-drawer {
+    position: fixed; left: 485px; bottom: 110px; width: min(365px, calc(100vw - 24px));
+    z-index: 60; background: rgba(18, 20, 30, 0.98); border: 2px solid #f59e0b;
+    border-radius: 16px; padding: 12px; box-shadow: 0 18px 40px rgba(0,0,0,0.85);
+    display: none; flex-direction: column; gap: 8px; 
+  }
+  @media (max-width: 1120px) { .serega-drawer { bottom: 180px; left: 10px; } }
+  .serega-item-row {
+    background: #1a1d2b; border: 1.5px solid #374151; border-radius: 12px;
+    padding: 8px 10px; display: flex; align-items: center; gap: 10px;
+  }
+  .serega-item-row:hover { border-color: #fbbf24; background: #222638; }
+  .serega-item-icon {
+    width: 78px; height: 78px; object-fit: contain; cursor: grab;
+    transition: transform 0.15s ease; touch-action: none;
+  }
+  .serega-item-icon:hover { transform: translate3d(0, -3px, 0); }
+  .drag-ghost-item {
+    position: fixed; width: 76px; height: 76px; object-fit: contain; pointer-events: none;
+    z-index: 2500; transform: translate(-50%, -50%) scale(1.12); filter: drop-shadow(0 12px 20px rgba(251,191,36,0.75));
+  }
+  .drop-target-glow { filter: drop-shadow(0 0 24px rgba(52, 211, 153, 0.95)) brightness(1.15) !important; transform: scale(1.06) !important; }
+  .thrown-shop-item {
+    position: fixed; left: 0; top: 0; width: 74px; height: 74px; object-fit: contain;
+    z-index: 55; cursor: grab; touch-action: none; user-select: none;
+    transform-origin: 50% 18%; will-change: transform;
+  }
+  .thrown-shop-item:active { cursor: grabbing; z-index: 2500; }
+  .tolya-dust-puff {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 30;
+    background: radial-gradient(circle, rgba(214,211,209,0.92) 0%, rgba(168,162,158,0.55) 55%, transparent 78%);
+    animation: dustSpread 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes dustSpread {
+    0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.35); }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.85); }
+  }
+  .serega-speech {
+    position: absolute; bottom: 345px; left: 318px; width: 245px; z-index: 65;
+    background: #fffbeb; color: #111827; border: 2.5px solid #111827; border-radius: 16px;
+    padding: 10px 13px; font-size: 12px; font-weight: 800; line-height: 1.35;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.75); cursor: pointer; display: none;
+    transition: transform 0.14s ease, background 0.15s ease;
+  }
+  .serega-speech::after {
+    content: ''; position: absolute; left: -9px; top: 24px; width: 14px; height: 14px;
+    background: #fffbeb; border-left: 2.5px solid #111827; border-bottom: 2.5px solid #111827;
+    transform: rotate(45deg);
+  }
+  .serega-speech:hover { background: #fef08a; transform: translateX(2px); }
+  .serega-speech:hover::after { background: #fef08a; }
+  @media (max-width: 1120px) {
+    .serega-speech { bottom: 120px; left: 114px; width: 195px; font-size: 10.5px; padding: 7px 10px; }
+    .serega-speech::after { left: -8px; top: 16px; width: 12px; height: 12px; }
+  }
 </style></head><body>
 <div id="clicker-admin-modal" style="position:fixed;inset:0;z-index:1800;background:rgba(0,0,0,0.78);display:none;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#181a24;border:2px solid #8b5cf6;border-radius:16px;padding:18px;width:min(380px,100%);color:#fff;display:flex;flex-direction:column;gap:10px;">
@@ -220,7 +297,19 @@
   <button type="button" class="skin-pill" data-skin="coin_soulless.png" id="sk-ai">🤖 Бездушный скин</button>
   <button type="button" class="skin-pill" data-skin="coin_soulful.png" id="sk-hand">❤️ Душевный скин</button>
 </div>
-<div class="upgrades-box" id="upgrades-grid"></div>
+<div class="serega-corner" id="serega-corner">
+  <img src="shop.png" alt="Барахолка у Серёги" class="serega-stall-img">
+  <div class="serega-speech" id="serega-speech"></div><img src="Serega.png" alt="Серёга" id="serega-char-img" class="serega-char-img">
+  
+</div>
+<div class="serega-drawer" id="serega-drawer">
+  <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:6px;">
+    <span style="font-weight:900;font-size:13px;color:#fde68a;">🛠️ Барахолка у Серёги <span style="font-size:10px;color:#9ca3af;font-weight:600;">(тащи предмет на цель!)</span></span>
+    <span id="serega-drawer-close" style="cursor:pointer;font-size:18px;color:#9ca3af;padding:0 4px;">×</span>
+  </div>
+  <div id="serega-items-list" style="display:flex;flex-direction:column;gap:7px;max-height:54vh;overflow-y:auto;"></div>
+</div>
+<div class="upgrades-box" id="upgrades-grid" style="display:none;"></div>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
   import { getAuth, GoogleAuthProvider, GithubAuthProvider, signInWithPopup, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
@@ -440,7 +529,7 @@
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerup', onUp);
 
-    const physStep = () => {
+    let lastPhysTs = performance.now(); const physStep = (nowTs) => { const dtScale = Math.min(3, Math.max(0.2, ((nowTs || performance.now()) - lastPhysTs) / 16.667)); lastPhysTs = nowTs || performance.now();
       if (!isCoinDetached()) {
         physCoinActive = false;
         window.removeEventListener('pointermove', onMove);
@@ -474,10 +563,10 @@
       const maxY = Math.max(10, window.innerHeight - h);
 
       if (!physGrabbed) {
-        physVy += 0.65;
-        physVx *= 0.992;
-        physX += physVx;
-        physY += physVy;
+        physVy += 0.65 * dtScale;
+        physVx *= Math.pow(0.992, dtScale);
+        physX += physVx * dtScale;
+        physY += physVy * dtScale;
 
         let hitWall = false, impactSpeed = 0;
         if (physX < 0) { impactSpeed = Math.max(impactSpeed, Math.abs(physVx)); physX = 0; physVx = Math.abs(physVx) * 0.72; hitWall = true; }
@@ -545,10 +634,10 @@
     const dt = lastGlobT ? (now - lastGlobT) : 0;
 
     // Ловим ТОЛЬКО идеальный робо-метроном (разброс интервалов меньше 5 мс на протяжении 7 кликов)
-    if (dt >= 1 && dt <= 65000) {
+    if (dt > 18000) { globalTapLog.length = 0; } if (dt >= 1 && dt <= 18000) {
       globalTapLog.push(dt);
-      if (globalTapLog.length > 8) globalTapLog.shift();
-      if (globalTapLog.length >= 7) {
+      if (globalTapLog.length > 12) globalTapLog.shift();
+      if (globalTapLog.length >= 12) {
         const avg = globalTapLog.reduce((a, b) => a + b, 0) / globalTapLog.length;
         const std = Math.sqrt(globalTapLog.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / globalTapLog.length);
         if (std < (avg < 120 ? 12.0 : 5.5)) {
@@ -605,7 +694,7 @@
     const shift = Math.hypot(e.clientX - s3DownX, e.clientY - s3DownY);
     s3DownTs = 0;
 
-    if (s3ClickStats.length && (performance.now() - s3ClickStats[s3ClickStats.length - 1].ts) < 260) { s3ClickStats.length = 0; s3TeleportStrikes = 0; } s3ClickStats.push({ hold, shift, ts: performance.now() });
+    const s3Now = performance.now(); if (s3ClickStats.length && (s3Now - s3ClickStats[s3ClickStats.length - 1].ts) < 900) { s3ClickStats.length = 0; s3TeleportStrikes = 0; return; } s3ClickStats.push({ hold, shift, ts: s3Now });
     if (s3ClickStats.length > 7) s3ClickStats.shift();
 
     // 2. Ловим кликер с рандомным интервалом (7s-15s) и плавным ведением:
@@ -649,7 +738,7 @@
     }
 
     // 2. Мобильный метроном (одинаковый машинный интервал на протяжении 10 тапов подряд)
-    if (dt >= 1 && dt <= 65000) {
+    if (dt > 18000) { globalTapLog.length = 0; } if (dt >= 1 && dt <= 18000) {
       mobIntervals.push(dt);
       if (mobIntervals.length > 10) mobIntervals.shift();
       if (mobIntervals.length >= 10) {
@@ -766,7 +855,7 @@
 
   // Промахи мимо монеты (даем 1.5 сек после сдвига монеты, чтобы пальцы по инерции не получили штраф)
   document.addEventListener('pointerdown', (e) => {
-    if (isCoinDetached() || e.target.closest('#main-coin') || e.target.closest('.topbar') || e.target.closest('.upgrades-box') || e.target.closest('#clicker-admin-modal')) return;
+    if (isCoinDetached() || e.target.closest('#main-coin') || e.target.closest('.topbar') || e.target.closest('.upgrades-box') || e.target.closest('#clicker-admin-modal') || e.target.closest('#serega-corner') || e.target.closest('#serega-drawer') || e.target.closest('#serega-speech') || e.target.closest('.thrown-shop-item')) return;
     if (checkSlowAndFrozenBot(e.clientX, e.clientY, e.pointerType)) { triggerAntiCheatPenalty(); return; }
     if (Date.now() - lastDriftTs < 1500) return; // Льготное время на инерцию спама!
 
@@ -857,7 +946,7 @@
   let currentUser = null, isVip = false, isCreatorAccGlobal = false, sfxOn = true, tilt3dEnabled = true;
   const _secSalt = "KLK_9941_ANTI_CHEAT_SALT";
   function _calcStateSig(st) {
-    const raw = `${Math.floor(st.coins || 0)}|${st.cdLvl || 0}|${st.autoLvl || 0}|${st.afkHoursLvl || 0}|${_secSalt}`;
+    const raw = `${Math.floor(st.coins || 0)}|${st.cdLvl || 0}|${st.autoLvl || 0}|${st.afkHoursLvl || 0}|${st.afkCapLvl || 0}|${_secSalt}`;
     let h = 2166136261;
     for (let i = 0; i < raw.length; i++) {
       h ^= raw.charCodeAt(i);
@@ -866,7 +955,7 @@
     return (h >>> 0).toString(16);
   }
 
-  let state = { coins: 0, cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, activeCoinSkin: 'coin_default.png', lastSeenTs: Date.now() };
+  let state = { coins: 0, cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, afkCapLvl: 0, activeCoinSkin: 'coin_default.png', lastSeenTs: Date.now() };
   let _tamperDetectedOnLoad = false;
   let _fakeShownCoins = 0, _realCleanCoins = 0;
   try {
@@ -879,7 +968,7 @@
         // Уровни откатываем сразу, а фальшивые монеты оставляем на экране до первого клика!
         saved.cdLvl = Number(saved._cleanCd) || 0;
         saved.autoLvl = Number(saved._cleanAuto) || 0;
-        saved.afkHoursLvl = Number(saved._cleanAfk) || 0;
+        saved.afkHoursLvl = Number(saved._cleanAfk) || 0; saved.afkCapLvl = Number(saved._cleanCap) || 0;
       }
       state = { ...state, ...saved };
     }
@@ -889,48 +978,139 @@
   let _trustedLvls = {
     cdLvl: Number(state._cleanCd ?? state.cdLvl) || 0,
     autoLvl: Number(state._cleanAuto ?? state.autoLvl) || 0,
-    afkHoursLvl: Number(state._cleanAfk ?? state.afkHoursLvl) || 0
+    afkHoursLvl: Number(state._cleanAfk ?? state.afkHoursLvl) || 0, afkCapLvl: Number(state._cleanCap ?? state.afkCapLvl) || 0
   };
-      const getCdForLvl = (lvl) => {
-    const l = Math.min(999, Math.max(0, lvl));
-    if (l >= 999) return 0;
-    if (l <= 10) return Math.round(10000 - l * 500);
-    const t = (l - 10) / (998 - 10);
-    return Math.max(80, Math.round(5000 * Math.pow(0.08 / 5.0, t)));
-  };
-  const getCooldownMs = () => getCdForLvl(state.cdLvl || 0);
-
-  const getTolyaMsForLvl = (lvl) => {
-    const l = Math.min(999, Math.max(0, lvl));
-    if (l <= 0) return 0;
-    const baseMs = 10000 - ((l - 1) / 998) * 9000;
-    return Math.max(500, Math.round(baseMs / (isVip ? 1.5 : 1)));
-  };
-  const getTolyaIntervalMs = () => getTolyaMsForLvl(state.autoLvl || 0);
-
-  const getAfkSecForLvl = (lvl) => {
-    const l = Math.min(999, Math.max(0, lvl));
-    if (l <= 0) return 0;
-    return Math.max(60, Math.round(3600 - ((l - 1) / 998) * 3540));
-  };
-  const getAfkIntervalSec = () => ((state.autoLvl || 0) <= 0) ? 0 : getAfkSecForLvl(state.afkHoursLvl || 0);
-
-  const UPGRADES = [
-    { key: 'cdLvl', maxLvl: 999, icon: '⏱️', ru: 'Перезарядка монеты', en: 'Coin Cooldown' },
-    { key: 'autoLvl', maxLvl: 999, icon: '👷', ru: 'Работник Толя', en: 'Worker Tolya' },
-    { key: 'afkHoursLvl', maxLvl: 999, icon: '💤', ru: 'Офлайн-смена Толи', en: 'Tolya Offline Shift', requiresTolya: true }
+        ['Serega.png','Serega_pleas0.png','Serega_pease.png','Serega_money.png','item0.png','item1.png','item2.png','cup_of_coffie.png'].forEach(s => { new Image().src = s; });
+    const SEREGA_WELCOME_QUOTES = [
+    'О, какие люди! Заходи на Барахолку, у Серёги всё по-честному!',
+    'Здарова, трудяга! Монета сама себя не прокачает — загляни на прилавок!',
+    'Свежий завоз прямо из гаража! Аккумуляторы, чекушки — налетай!',
+    'С возвращением! Толя без твоих гостинцев совсем заскучал.',
+    'Моё почтение! Карманы звенят? Самое время вложиться в дело!',
+    'Привет-привет! У меня тут товар штучный, на маркетплейсах такого нет!',
+    'Вижу, палец уже размял. Забегай ко мне, ускорим процесс!',
+    'Барахолка открыта! Бери аккумулятор — искра пойдёт как надо!',
+    'О, явился! А я как раз свежий термос с бутерами на прилавок выставил.',
+    'Здарова! Не стесняйся, тыкай на прилавок — договоримся по цене.',
+    'Салют! Хочешь, чтобы Толя пахал как трактор? У меня есть решение!',
+    'С возвращением на смену! Кофе горячий, чекушка холодная — всё готово!',
+    'Опять за монетами пришёл? Правильно, на диване миллион не накликаешь!',
+    'Приветствую! Серёга плохого не посоветует — зацени ассортимент!'
   ];
 
-  const CD_TRAP_COSTS = new Array(10, 15, 25, 30, 40, 55, 70, 90, 115, 150);
-    function getUpgCost(u) {
-    const l = state[u.key] || 0;
-    if (u.key === 'cdLvl') {
-      if (l < CD_TRAP_COSTS.length) return CD_TRAP_COSTS[l];
-      const extra = l - 10;
-      return 155 + extra * 4;
+  const SEREGA_BUY_QUOTES = [
+    'Отличный выбор! С тебя монета — с меня товар первого сорта!',
+    'Опа, звонкая! Обожаю звук настоящих KOLASKA Coins!',
+    'Держи, прямо с прилавка! Пользуйся на здоровье!',
+    'Красота! Сразу видно — человек с деловой хваткой!',
+    'Забирай! Эта штука окупится быстрее, чем ты думаешь!',
+    'Монета принята! Серёга своих клиентов не обижает!',
+    'О-о-о, вот это по-нашему! Сейчас дело пойдёт вдвое бодрее!',
+    'Сделка века! Не забудь закинуть обновку по назначению!',
+    'Блестит как новая! Спасибо за покупку, заходи ещё!',
+    'Хватай быстрее, пока сосед не перекупил!',
+    'Вот это я понимаю — инвестиция в светлое будущее!',
+    'Чистая работа! Монета в кассе, товар на столе!',
+    'От души! С таким подходом ты скоро всю лавку скупишь!',
+    'Принято! Проверено лично Серёгой — работает без осечек!',
+    'Щедрая душа! Заходи почаще, для тебя всегда лучший товар!',
+    'Ух, горяченькая монетка! Держи свой заказ!',
+    'Толя будет в восторге, когда увидит этот подгон!',
+    'Правильный ход! На одном голом энтузиазме далеко не уедешь!',
+    'Есть контакт! Прилавок пустеет, а мощь твоя растёт!',
+    'Зачёт! Ни грамма фальши — чистейшее золото!',
+    'Одобряю! Сразу чувствуется рука настоящего мастера!',
+    'Забирай, брат! Для хорошего человека ничего не жалко!',
+    'Бизнес кипит! Давай ещё, у меня запасов на всех хватит!',
+    'Ммм, какой вес у монеты! Сразу видно — честным трудом набита!',
+    'Товар отгружен! Осталось только применить его по делу!',
+    'Во, другое дело! Теперь кликать будет одно удовольствие!',
+    'Супер! Серёга гарантирует — штука надёжная как швейцарский лом!',
+    'Монетка к монетке — глядишь, и до максимума доберёмся!',
+    'По рукам! Приятно иметь дело с серьёзным покупателем!',
+    'Шикарно! Забирай со стола, пока не остыло!'
+  ];
+
+  let seregaSpeechTimer = null;
+  function showSeregaSpeech(text, ms = 10000) {
+    const sp = document.getElementById('serega-speech');
+    if (!sp) return;
+    sp.textContent = text;
+    sp.style.display = 'block';
+    clearTimeout(seregaSpeechTimer);
+    seregaSpeechTimer = setTimeout(() => { sp.style.display = 'none'; }, ms);
+    sp.onclick = (e) => { e.stopPropagation(); sp.style.display = 'none'; clearTimeout(seregaSpeechTimer); };
+  }
+
+  const SEREGA_RELOAD_QUOTES = [
+    'Помогло?',
+    'О, F5 нажал? Думаешь, от этого монет прибавится?',
+    'С возвращением из параллельной вселенной, где ты нажал обновить!',
+    'Я никуда не уходил, я всё это время за прилавком стоял.',
+    'Перезагрузил? Ну давай, рассказывай, что там не так было.',
+    'Ага, классика — чуть что, сразу страницу обновлять!',
+    'Монета на месте, Толя на месте, Серёга на месте — зря обновлял!',
+    'Ты проверяешь, не сбежал ли я с твоими монетами? Не дождёшься!',
+    'Эффект дежавю, да? Будто секунду назад ты уже тут был...',
+    'Ну что, полегчало после перезагрузки?'
+  ];
+
+  setTimeout(() => {
+    const navEntry = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+    const wasVisited = sessionStorage.getItem('kolaska_serega_visited') === '1'; sessionStorage.setItem('kolaska_serega_visited', '1'); const isReload = wasVisited || (navEntry ? (navEntry.type === 'reload') : (performance.navigation && performance.navigation.type === 1));
+    if (isReload) {
+      if (Math.random() < 0.20) {
+        const rq = SEREGA_RELOAD_QUOTES[Math.floor(Math.random() * SEREGA_RELOAD_QUOTES.length)];
+        showSeregaSpeech(rq, 10000);
+      }
+    } else if (Math.random() < 0.75) {
+      const q = SEREGA_WELCOME_QUOTES[Math.floor(Math.random() * SEREGA_WELCOME_QUOTES.length)];
+      showSeregaSpeech(q, 10000);
     }
-    if (u.key === 'autoLvl') return 1000 + l * 6;
-    return 1500 + l * 8;
+  }, 650);
+  let seregaPose = 'Serega.png', seregaMoneyUntil = 0, seregaShopOpen = false;
+  function setSeregaPoseSmooth(src) {
+    const im = document.getElementById('serega-char-img');
+    if (!im || seregaPose === src) return;
+    seregaPose = src; im.style.transform = 'translateX(-50%) scaleX(1.12) scaleY(0.88)';
+    setTimeout(() => { im.src = src; im.style.transform = 'translateX(-50%) translateY(-4px) scaleX(0.96) scaleY(1.04)'; setTimeout(() => { im.style.transform = 'translateX(-50%) translateY(0) scale(1,1)'; }, 95); }, 65);
+  }
+  function triggerSeregaMoneyPose() {
+    seregaMoneyUntil = Date.now() + 1950;
+    setSeregaPoseSmooth('Serega_pleas0.png'); if (typeof showSeregaSpeech === 'function' && Math.random() < 0.75) showSeregaSpeech(SEREGA_BUY_QUOTES[Math.floor(Math.random() * SEREGA_BUY_QUOTES.length)], 10000);
+    setTimeout(() => { setSeregaPoseSmooth('Serega_money.png'); }, 240);
+    setTimeout(() => { if (Date.now() >= seregaMoneyUntil - 30) setSeregaPoseSmooth(seregaShopOpen ? (Math.random() < 0.5 ? 'Serega_pleas0.png' : 'Serega_pease.png') : 'Serega.png'); }, 1960);
+  }
+  const sCorner = document.getElementById('serega-corner'), sDrawer = document.getElementById('serega-drawer');
+  if (sCorner && sDrawer) {
+    sCorner.onclick = () => {
+      seregaShopOpen = !seregaShopOpen; sDrawer.style.display = seregaShopOpen ? 'flex' : 'none';
+      if (Date.now() > seregaMoneyUntil) setSeregaPoseSmooth(seregaShopOpen ? (Math.random() < 0.5 ? 'Serega_pleas0.png' : 'Serega_pease.png') : 'Serega.png');
+      renderUI();
+    };
+    document.getElementById('serega-drawer-close').onclick = (e) => { e.stopPropagation(); seregaShopOpen = false; sDrawer.style.display = 'none'; if (Date.now() > seregaMoneyUntil) setSeregaPoseSmooth('Serega.png'); };
+  }
+  const getCdForLvl = (lvl) => { const l = Math.min(999, Math.max(0, lvl)); if (l >= 999) return 0; if (l <= 10) return Math.round(10000 - l * 500); return Math.max(80, Math.round(5000 * Math.pow(0.08 / 5.0, (l - 10) / 988))); };
+  const getCooldownMs = () => getCdForLvl(state.cdLvl || 0);
+  const getTolyaMsForLvl = (lvl) => { const l = Math.min(999, Math.max(0, lvl)); return l <= 0 ? 0 : Math.max(500, Math.round((10000 - ((l - 1) / 998) * 9000) / (isVip ? 1.5 : 1))); };
+  const getTolyaIntervalMs = () => getTolyaMsForLvl(state.autoLvl || 0);
+  const getAfkSecForLvl = (lvl) => { const l = Math.min(999, Math.max(0, lvl)); return l <= 0 ? 0 : Math.max(60, Math.round(3600 - ((l - 1) / 998) * 3540)); };
+  const getAfkIntervalSec = () => ((state.autoLvl || 0) <= 0) ? 0 : getAfkSecForLvl(state.afkHoursLvl || 0);
+  const getAfkCapForLvl = (lvl) => Math.round(10 + (Math.min(999, Math.max(0, lvl)) / 999) * 4310);
+  const getAfkCoinCap = () => getAfkCapForLvl(state.afkCapLvl || 0);
+  const UPGRADES = [
+    { key: 'cdLvl', maxLvl: 999, sprite: 'item1.png', target: 'coin' },
+    { key: 'autoLvl', maxLvl: 999, sprite: 'item0.png', target: 'tolya' },
+    { key: 'afkHoursLvl', maxLvl: 999, sprite: 'item2.png', target: 'tolya', requiresTolya: true },
+    { key: 'afkCapLvl', maxLvl: 999, sprite: 'cup_of_coffie.png', target: 'tolya', requiresLunch: true }
+  ];
+  const CD_TRAP_COSTS = new Array(10, 15, 25, 30, 40, 55, 70, 90, 115, 150);
+  function getUpgCost(u) {
+    const l = state[u.key] || 0;
+    if (u.key === 'cdLvl') return l < CD_TRAP_COSTS.length ? CD_TRAP_COSTS[l] : Math.round(160 + (l - 10) * 8.4);
+    if (u.key === 'autoLvl') return Math.round(500 + l * 4.11);
+    if (u.key === 'afkHoursLvl') return Math.round(200 + l * 1.305);
+    return Math.round(150 + l * 1.405);
   }
   let sharedAudioCtx = null;
   function playTapSound() {
@@ -1010,39 +1190,98 @@
     document.getElementById('stat-cps').textContent = tInt > 0 ? ((isRu ? '👷 Толя: 1/' : '👷 Tolya: 1/') + (tInt / 1000).toFixed(2) + (isRu ? 'с' : 's')) : (isRu ? '👷 Толя не нанят' : '👷 No Tolya');
     const tolyaEl = document.getElementById('tolya-worker'), tolyaTag = document.getElementById('tolya-tag');
     if (tolyaEl) { tolyaEl.style.display = (state.autoLvl || 0) > 0 ? 'flex' : 'none'; if (tolyaTag) tolyaTag.textContent = (isRu ? 'Толя Lv.' : 'Tolya Lv.') + (state.autoLvl || 0); }
-    const grid = document.getElementById('upgrades-grid'); grid.innerHTML = '';
-    UPGRADES.forEach(u => {
-      const cost = getUpgCost(u), lvl = state[u.key] || 0, lockedByTolya = Boolean(u.requiresTolya && (state.autoLvl || 0) <= 0);
-      const card = document.createElement('div'); card.className = 'upg-card';
-      const info = document.createElement('div'); info.className = 'upg-info';
-      const isMax = lvl >= u.maxLvl;
-      const ttl = document.createElement('div'); ttl.className = 'upg-title'; ttl.textContent = u.icon + ' ' + (isRu ? u.ru : u.en) + ' (' + lvl + '/' + u.maxLvl + ')';
-      const dsc = document.createElement('div'); dsc.className = 'upg-desc';       if (lockedByTolya) {
-        dsc.textContent = isRu ? '🔒 Сначала найми Толю (Lv.1)' : '🔒 Hire Tolya (Lv.1) first';
-      } else if (isMax) {
-        dsc.textContent = isRu ? '🔥 Достигнут абсолютный максимум!' : '🔥 Absolute maximum reached!';
-      } else if (u.key === 'cdLvl') {
-        const curS = (getCdForLvl(lvl) / 1000).toFixed(2) + (isRu ? 'с' : 's');
-        const nxtMs = getCdForLvl(lvl + 1);
-        const nxtS = nxtMs === 0 ? (isRu ? '∞ (Без КД)' : '∞ (No CD)') : ((nxtMs / 1000).toFixed(2) + (isRu ? 'с' : 's'));
-        dsc.textContent = curS + ' → ' + nxtS;
-      } else if (u.key === 'autoLvl') {
-        const curT = lvl === 0 ? (isRu ? 'Не нанят' : 'Not hired') : ('1/' + (getTolyaMsForLvl(lvl) / 1000).toFixed(2) + (isRu ? 'с' : 's'));
-        const nxtT = '1/' + (getTolyaMsForLvl(lvl + 1) / 1000).toFixed(2) + (isRu ? 'с' : 's');
-        dsc.textContent = curT + ' → ' + nxtT;
-      } else {
-        const fmtAfk = (s) => s >= 60 ? ((s / 60).toFixed(1) + (isRu ? ' мин' : ' min')) : (s + (isRu ? 'с' : 's'));
-        const curA = lvl === 0 ? (isRu ? 'Выкл' : 'Off') : ('1/' + fmtAfk(getAfkSecForLvl(lvl)));
-        const nxtA = '1/' + fmtAfk(getAfkSecForLvl(lvl + 1));
-        dsc.textContent = curA + ' → ' + nxtA;
-      }
-      info.append(ttl, dsc);
-      const buy = document.createElement('button'); buy.type = 'button'; buy.className = 'upg-buy';
-      buy.textContent = lockedByTolya ? '🔒' : (isMax ? 'MAX' : ('🪙 ' + cost.toLocaleString()));
-      buy.disabled = lockedByTolya || isMax || state.coins < cost;
-      buy.onclick = (ev) => { if (_tamperDetectedOnLoad) { executeDelayedTamperPunish(ev.clientX, ev.clientY); return; } if (lockedByTolya || isMax || state.coins < cost) return; state.coins -= cost; state[u.key] = lvl + 1; saveProgress(true); renderUI(); };
-      card.append(info, buy); grid.appendChild(card);
-    });
+        const listEl = document.getElementById('serega-items-list');
+    if (listEl) {
+      listEl.innerHTML = '';
+      UPGRADES.forEach(u => {
+        const cost = getUpgCost(u), lvl = state[u.key] || 0;
+        const hasTolya = (state.autoLvl || 0) > 0, hasLunch = (state.afkHoursLvl || 0) > 0;
+        const locked = Boolean((u.requiresTolya && !hasTolya) || (u.requiresLunch && !hasLunch));
+        const isMax = lvl >= u.maxLvl, canAfford = !locked && !isMax && state.coins >= cost;
+        const row = document.createElement('div'); row.className = 'serega-item-row';
+        const icon = document.createElement('img'); icon.src = u.sprite; icon.className = 'serega-item-icon';
+        const info = document.createElement('div'); info.style.cssText = 'flex:1;display:flex;flex-direction:column;gap:2px;min-width:0;';
+
+        let titleText = '', descText = '';
+        if (u.key === 'cdLvl') {
+          titleText = isRu ? 'Аккумулятор' : 'Car Battery';
+          descText = isRu ? 'Подзаряди монету, чтобы увеличить скорость перезарядки!' : 'Charge the coin to speed up cooldown!';
+        } else if (u.key === 'autoLvl') {
+          titleText = hasTolya ? (isRu ? 'Чекушка' : 'Flask') : (isRu ? 'Толя' : 'Tolya');
+          descText = hasTolya
+            ? (isRu ? 'Дай чекушку Толе, чтобы он начал работать эффективнее!' : 'Give Tolya a flask so he works more efficiently!')
+            : (isRu ? 'Найми Толю, чтобы он помогал стучать по монетке!' : 'Hire Tolya to help hammer the coin!');
+        } else if (u.key === 'afkHoursLvl') {
+          titleText = isRu ? 'Обед' : 'Lunch';
+          descText = hasTolya ? (isRu ? 'Толя не может работать в ночную смену на голодный желудок! Дай ему поесть, и он будет работать, пока тебя нет!' : 'Tolya cannot work the night shift on an empty stomach! Feed him and he will work while you are away!') : '';
+        } else {
+          titleText = hasLunch ? (isRu ? 'Кофе для Толи' : 'Coffee for Tolya') : (isRu ? 'Кружка кофе' : 'Mug of Coffee');
+          descText = hasLunch ? (isRu ? 'Толя очень устаёт пахать, пока тебя нет — чтобы он мог держаться на ногах, дай ему кофе на смену!' : 'Tolya gets exhausted working while you are away — give him coffee for the shift so he stays on his feet!') : '';
+        }
+
+        const ttl = document.createElement('div'); ttl.style.cssText = 'font-size:12px;font-weight:900;color:#f3f4f6;';
+        ttl.textContent = titleText + ' (' + lvl + '/' + u.maxLvl + ')';
+        const st = document.createElement('div'); st.style.cssText = 'font-size:11px;font-weight:700;color:#34d399;';
+        if (locked) {
+          st.style.color = '#f87171';
+          st.textContent = u.requiresLunch
+            ? (isRu ? '🔒 Сначала купи Обед (Lv.1)' : '🔒 Buy Lunch (Lv.1) first')
+            : (isRu ? '🔒 Сначала найми Толю (Lv.1)' : '🔒 Hire Tolya (Lv.1) first');
+        } else if (isMax) { st.textContent = isRu ? '🔥 Максимум!' : '🔥 Max!'; }
+        else if (u.key === 'cdLvl') { st.textContent = (getCdForLvl(lvl)/1000).toFixed(2) + 'с → ' + (getCdForLvl(lvl+1)/1000).toFixed(2) + 'с'; }
+        else if (u.key === 'autoLvl') { st.textContent = (lvl === 0 ? 'Off' : '1/' + (getTolyaMsForLvl(lvl)/1000).toFixed(2) + 'с') + ' → 1/' + (getTolyaMsForLvl(lvl+1)/1000).toFixed(2) + 'с'; }
+        else if (u.key === 'afkHoursLvl') { const f = s => s >= 60 ? (s/60).toFixed(1)+'м' : s+'с'; st.textContent = (lvl === 0 ? 'Off' : '1/' + f(getAfkSecForLvl(lvl))) + ' → 1/' + f(getAfkSecForLvl(lvl+1)); }
+        else { st.textContent = getAfkCapForLvl(lvl).toLocaleString() + ' 🪙 → ' + getAfkCapForLvl(lvl+1).toLocaleString() + ' 🪙'; }
+
+        info.append(ttl, st);
+        if (descText) {
+          const dsc = document.createElement('div'); dsc.style.cssText = 'font-size:10px;color:#9ca3af;line-height:1.25;';
+          dsc.textContent = descText;
+          info.appendChild(dsc);
+        }
+
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'upg-buy'; btn.style.cssText = 'padding:6px 9px;font-size:11px;width:auto;margin-top:0;';
+        btn.textContent = locked ? '🔒' : (isMax ? 'MAX' : ('🪙 ' + cost.toLocaleString())); btn.disabled = !canAfford;
+        const doBuyDirect = (x, y) => { if (_tamperDetectedOnLoad) { executeDelayedTamperPunish(x, y); return; } if (!canAfford) return; const wasHire = (u.key === 'autoLvl' && (state.autoLvl || 0) === 0); state.coins -= cost; state[u.key] = lvl + 1; seregaShopOpen = false; const drw = document.getElementById('serega-drawer'); if (drw) drw.style.display = 'none'; playTapSound(); triggerSeregaMoneyPose(); saveProgress(true); renderUI(); if (wasHire && typeof triggerTolyaEpicSpawn === 'function') triggerTolyaEpicSpawn(); };
+        const doThrowFromStall = (x, y) => {
+          if (_tamperDetectedOnLoad) { executeDelayedTamperPunish(x, y); return; }
+          if (!canAfford) return;
+          if (u.key === 'autoLvl' && (state.autoLvl || 0) === 0) {
+            state.coins -= cost; state.autoLvl = 1;
+            seregaShopOpen = false;
+            const drw = document.getElementById('serega-drawer');
+            if (drw) drw.style.display = 'none';
+            triggerSeregaMoneyPose(); saveProgress(true); renderUI();
+            if (typeof dropHireFlaskOffscreen === 'function') dropHireFlaskOffscreen();
+            tolyaIntroActive = true;
+            const wHidden = document.getElementById('tolya-worker');
+            if (wHidden) wHidden.style.display = 'none';
+            setTimeout(() => {
+              playGulpSound();
+              if (typeof triggerTolyaEpicSpawn === 'function') triggerTolyaEpicSpawn();
+            }, 1350);
+            return;
+          }
+          state.coins -= cost; seregaShopOpen = false; const drw2 = document.getElementById('serega-drawer'); if (drw2) drw2.style.display = 'none'; playTapSound(); triggerSeregaMoneyPose();
+          if (typeof spawnThrownShopItem === 'function') spawnThrownShopItem(u);
+          saveProgress(true); renderUI();
+        };
+        btn.onclick = (e) => doThrowFromStall(e.clientX, e.clientY);
+        icon.addEventListener('pointerdown', (ev) => {
+          if (!canAfford) return; ev.preventDefault();
+          const gh = document.createElement('img'); gh.src = u.sprite; gh.className = 'drag-ghost-item'; gh.style.left = ev.clientX + 'px'; gh.style.top = ev.clientY + 'px'; document.body.appendChild(gh);
+          const tgt = u.target === 'coin' ? document.getElementById('main-coin') : document.getElementById('tolya-worker');
+          if (tgt) tgt.classList.add('drop-target-glow');
+          let lx = ev.clientX; const mv = (m) => { const dx = m.clientX - lx; lx = m.clientX; const ang = Math.max(-38, Math.min(38, -dx * 1.6)); gh.style.left = m.clientX + 'px'; gh.style.top = m.clientY + 'px'; gh.style.transform = `translate(-50%, -50%) scale(1.12) rotate(${ang.toFixed(1)}deg)`; };
+          const up = (uEv) => {
+            window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); gh.remove();
+            if (tgt) { tgt.classList.remove('drop-target-glow'); const r = tgt.getBoundingClientRect(); if (uEv.clientX >= r.left - 25 && uEv.clientX <= r.right + 25 && uEv.clientY >= r.top - 25 && uEv.clientY <= r.bottom + 25) doBuyDirect(uEv.clientX, uEv.clientY); }
+          };
+          window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up);
+        });
+        row.append(icon, info, btn); listEl.appendChild(row);
+      });
+    }
   }
     let lastSyncedCoins = Math.floor(state.coins);
   async function pushToCloudNow() {
@@ -1055,7 +1294,7 @@
       await setDoc(doc(db, 'users', currentUser.uid), {
         coins: currentWhole,
         activeCoinSkin: state.activeCoinSkin,
-        clickerUpgrades: { cdLvl: state.cdLvl, autoLvl: state.autoLvl, afkHoursLvl: state.afkHoursLvl, lastSeenTs: Date.now() }
+        clickerUpgrades: { cdLvl: state.cdLvl, autoLvl: state.autoLvl, afkHoursLvl: state.afkHoursLvl, afkCapLvl: state.afkCapLvl || 0, lastSeenTs: Date.now() }
       }, { merge: true });
       if (badge) { badge.textContent = '☁️ OK'; badge.style.color = '#34d399'; }
     } catch (err) {
@@ -1082,7 +1321,7 @@
     const lvlTampered = !isCreatorAccGlobal && (
       (state.cdLvl - _trustedLvls.cdLvl > 1) ||
       (state.autoLvl - _trustedLvls.autoLvl > 1) ||
-      (state.afkHoursLvl - _trustedLvls.afkHoursLvl > 1)
+      (state.afkHoursLvl - _trustedLvls.afkHoursLvl > 1) || ((state.afkCapLvl || 0) - (_trustedLvls.afkCapLvl || 0) > 1)
     );
     if (lvlTampered) {
       state.cdLvl = _trustedLvls.cdLvl;
@@ -1097,11 +1336,11 @@
       return;
     }
     _trustedCoins = state.coins;
-    _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 };
+    _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0, afkCapLvl: state.afkCapLvl || 0 };
     state._cleanCoins = state.coins;
     state._cleanCd = state.cdLvl;
     state._cleanAuto = state.autoLvl;
-    state._cleanAfk = state.afkHoursLvl;
+    state._cleanAfk = state.afkHoursLvl; state._cleanCap = state.afkCapLvl || 0;
     state._sig = _calcStateSig(state);
     state.ownerUid = currentUser ? currentUser.uid : ""; state.lastSeenTs = Date.now();
     try { localStorage.setItem('kolaska_clicker_v3', JSON.stringify(state)); } catch {}
@@ -1127,13 +1366,13 @@
     }
   } catch {}
     let smoothRx = 0, smoothRy = 0, smoothSc = 1;
-      function smooth3dLoop() {
+      let last3dTs = performance.now(); function smooth3dLoop(nowTs) { const dtScale = Math.min(3, Math.max(0.2, ((nowTs || performance.now()) - last3dTs) / 16.667)); last3dTs = nowTs || performance.now(); const lerp3d = 1 - Math.pow(1 - 0.22, dtScale);
     if (!(typeof physCoinActive !== 'undefined' && physCoinActive)) {
       const targetRx = Math.max(-24, Math.min(24, gyroRotX + clickRotX));
       const targetRy = Math.max(-24, Math.min(24, gyroRotY + clickRotY));
       const targetSc = clickScale || 1;
-      smoothRx += (targetRx - smoothRx) * 0.22;
-      smoothRy += (targetRy - smoothRy) * 0.22;
+      smoothRx += (targetRx - smoothRx) * lerp3d;
+      smoothRy += (targetRy - smoothRy) * lerp3d;
       smoothSc += (targetSc - smoothSc) * 0.25;
       const gEl = document.getElementById('coin-glare');
       if (Math.abs(smoothRx) > 0.01 || Math.abs(smoothRy) > 0.01 || Math.abs(smoothSc - 1) > 0.001) {
@@ -1245,48 +1484,54 @@
     if (ti) ti.src = 'tolya_' + pose + '.png';
   }
 
-  setInterval(() => {
-    if (_tamperDetectedOnLoad) return; if (isCoinDetached()) { setTolyaPoseDirect('front'); return; } const interval = getTolyaIntervalMs();
+  function stepTolyaWorkTick() {
+    if (_tamperDetectedOnLoad || tolyaIntroActive) return;
+    if (isCoinDetached()) { setTolyaPoseDirect('front'); return; }
+    const interval = getTolyaIntervalMs();
     if (interval <= 0) return;
     const now = Date.now();
     const elapsed = now - lastTolyaHit;
 
     if (elapsed >= interval) {
-      lastTolyaHit = now;
-      state.coins += 1;
-      tolyaAnimLockUntil = now + 260;
+      // Если вкладка была в фоне, начисляем все удары Толи за прошедшее время без пропусков
+      const hits = document.hidden ? Math.max(1, Math.floor(elapsed / interval)) : 1;
+      lastTolyaHit = document.hidden ? (lastTolyaHit + hits * interval) : now;
+      state.coins += hits;
 
-      const ti = document.getElementById('tolya-img');
-      setTolyaPoseDirect('hit');
-      if (ti) {
-        const isDesk = window.innerWidth >= 768; ti.style.transform = 'translate(' + (isDesk ? 58 : 34) + 'px, ' + (isDesk ? -22 : -14) + 'px) rotate(13deg) scaleX(1.07) scaleY(0.94)';
-        setTimeout(() => {
-          setTolyaPoseDirect('side');
-          ti.style.transform = 'translateX(4px) rotate(-6deg) scaleX(0.97) scaleY(1.03)';
+      if (!document.hidden) {
+        tolyaAnimLockUntil = now + 260;
+        const ti = document.getElementById('tolya-img');
+        setTolyaPoseDirect('hit');
+        if (ti) {
+          const isDesk = window.innerWidth >= 768; ti.style.transform = 'translate(' + (isDesk ? 58 : 34) + 'px, ' + (isDesk ? -22 : -14) + 'px) rotate(13deg) scaleX(1.07) scaleY(0.94)';
           setTimeout(() => {
-            ti.style.transform = 'translateX(0px) rotate(0deg) scale(1, 1)';
-            if (getTolyaIntervalMs() > 1150) {
-              setTimeout(() => {
-                if (Date.now() >= tolyaAnimLockUntil) {
-                  ti.style.transform = 'scaleX(1.15) scaleY(0.85)';
-                  setTimeout(() => {
-                    setTolyaPoseDirect('front');
-                    ti.style.transform = 'translateX(0px) rotate(0deg) scale(1, 1)';
-                  }, 75);
-                }
-              }, 110);
-            }
-          }, 110);
-        }, 180);
-      }
+            setTolyaPoseDirect('side');
+            ti.style.transform = 'translateX(4px) rotate(-6deg) scaleX(0.97) scaleY(1.03)';
+            setTimeout(() => {
+              ti.style.transform = 'translateX(0px) rotate(0deg) scale(1, 1)';
+              if (getTolyaIntervalMs() > 1150) {
+                setTimeout(() => {
+                  if (Date.now() >= tolyaAnimLockUntil) {
+                    ti.style.transform = 'scaleX(1.15) scaleY(0.85)';
+                    setTimeout(() => {
+                      setTolyaPoseDirect('front');
+                      ti.style.transform = 'translateX(0px) rotate(0deg) scale(1, 1)';
+                    }, 75);
+                  }
+                }, 110);
+              }
+            }, 110);
+          }, 180);
+        }
 
-      clickRotY = 22; clickRotX = 6; clickScale = 0.95; 
-      setTimeout(() => { clickRotX = 0; clickRotY = 0; clickScale = 1;  }, 110);
-      const rect = coinEl.getBoundingClientRect();
-      const pop = document.createElement('div'); pop.className = 'float-pop'; pop.textContent = '+' + getCoinMult(); pop.style.fontSize = '18px'; pop.style.left = (rect.left + 45) + 'px'; pop.style.top = (rect.top + 55) + 'px';
-      document.body.appendChild(pop); setTimeout(() => pop.remove(), 650);
+        clickRotY = 22; clickRotX = 6; clickScale = 0.95;
+        setTimeout(() => { clickRotX = 0; clickRotY = 0; clickScale = 1; }, 110);
+        const rect = coinEl.getBoundingClientRect();
+        const pop = document.createElement('div'); pop.className = 'float-pop'; pop.textContent = '+' + getCoinMult(); pop.style.fontSize = '18px'; pop.style.left = (rect.left + 45) + 'px'; pop.style.top = (rect.top + 55) + 'px';
+        document.body.appendChild(pop); setTimeout(() => pop.remove(), 650);
+      }
       renderUI(); saveProgress(false);
-    } else if (now >= tolyaAnimLockUntil && tolyaPose === 'front' && elapsed >= interval * 0.6) {
+    } else if (!document.hidden && now >= tolyaAnimLockUntil && tolyaPose === 'front' && elapsed >= interval * 0.6) {
       const ti = document.getElementById('tolya-img');
       tolyaAnimLockUntil = now + 150;
       if (ti) ti.style.transform = 'scaleX(1.15) scaleY(0.85)';
@@ -1295,7 +1540,16 @@
         if (ti) ti.style.transform = 'translateX(0px) rotate(0deg) scale(1, 1)';
       }, 75);
     }
-  }, 50);
+  }
+
+  // Фоновый Web Worker: не засыпает и не замедляется, когда вкладка кликера открыта в фоне!
+  try {
+    const workerBlob = new Blob(['setInterval(() => postMessage(1), 60);'], { type: 'application/javascript' });
+    const bgWorker = new Worker(URL.createObjectURL(workerBlob));
+    bgWorker.onmessage = stepTolyaWorkTick;
+  } catch {
+    setInterval(stepTolyaWorkTick, 60);
+  }
 
     function checkOfflineEarnings() {
     if ((state.autoLvl || 0) <= 0) return;
@@ -1308,15 +1562,12 @@
     const effectiveStart = Math.max(state.lastSeenTs, acState.punishUntil || 0);
     const elapsedSec = Math.floor((Date.now() - effectiveStart) / 1000);
     if (elapsedSec < intervalSec) return;
-    const cappedSec = Math.min(elapsedSec, 12 * 3600);
-    const earned = Math.floor(cappedSec / intervalSec);
+    const rawEarned = Math.floor(elapsedSec / intervalSec), bagCap = getAfkCoinCap(), earned = Math.min(rawEarned, bagCap);
     state.ownerUid = currentUser ? currentUser.uid : ""; state.lastSeenTs = Date.now();
     if (earned > 0) {
-      state.coins += earned;
-      saveProgress(true);
-      setTimeout(() => {
-        showTolyaSpeech(isRu ? ('Пока тебя не было, я настучал +' + earned.toLocaleString() + ' KOLASKA Coins!') : ('While you were away, I hammered +' + earned.toLocaleString() + ' KOLASKA Coins!'));
-      }, 400);
+      state.coins += earned; saveProgress(true);
+      const fullTxt = rawEarned >= bagCap ? (isRu ? ' (Мешок полон — прокачай Кружку кофе у Серёги!)' : ' (Bag full — upgrade Coffee Mug!)') : '';
+      setTimeout(() => showTolyaSpeech((isRu ? 'Пока тебя не было, я настучал +' : 'While you were away, I hammered +') + earned.toLocaleString() + ' KOLASKA Coins!' + fullTxt), 400);
     }
   }
   checkOfflineEarnings();
@@ -1371,7 +1622,7 @@
       if (typeof d.coins === 'number') { if (_tamperDetectedOnLoad) { _realCleanCoins = Math.max(_realCleanCoins, d.coins); _trustedCoins = _realCleanCoins; } else { state.coins = d.coins; _trustedCoins = d.coins; lastSyncedCoins = Math.floor(d.coins); } } else { resetLocalProgressToZero(); state.ownerUid = u.uid; pushToCloudNow(); }
       if (!d.clickerUpgrades) { state.cdLvl = 0; state.autoLvl = 0; state.afkHoursLvl = 0; _trustedLvls = { cdLvl: 0, autoLvl: 0, afkHoursLvl: 0 }; } else {
         state = { ...state, ...d.clickerUpgrades };
-        _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 };
+        _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0, afkCapLvl: state.afkCapLvl || 0 };
       } if (d.acPenalty && typeof d.acPenalty === 'object') { if ((d.acPenalty.unbannedAt || 0) > (acState.unbannedAt || 0)) { acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey(), unbannedAt: d.acPenalty.unbannedAt, cheatReason: "" }; try { localStorage.setItem('kolaska_ac_v1', JSON.stringify(acState)); } catch {} const bEl = document.getElementById('ac-warn-banner'); if (bEl) bEl.style.display = 'none'; } else { if ((d.acPenalty.punishUntil || 0) > (acState.punishUntil || 0)) acState.punishUntil = d.acPenalty.punishUntil; if ((d.acPenalty.strikes || 0) > (acState.strikes || 0) && d.acPenalty.mskDate === getMskDateKey()) { acState.strikes = d.acPenalty.strikes; acState.mskDate = d.acPenalty.mskDate; } } }
       applyCoinSkin('coin_default.png');
       const area = document.getElementById('user-area'); area.innerHTML = '';
@@ -1392,12 +1643,12 @@
     btn.onclick = () => {
       const delta = Number(btn.dataset.val) || 0;
       state.coins = Math.max(0, Math.floor(state.coins) + delta);
-      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
+      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0, afkCapLvl: state.afkCapLvl || 0 }; renderUI(); pushToCloudNow();
     };
   });
   if (document.getElementById('c-reset-coins')) {
     document.getElementById('c-reset-coins').onclick = () => {
-      state.coins = 0; _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
+      state.coins = 0; _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0, afkCapLvl: state.afkCapLvl || 0 }; renderUI(); pushToCloudNow();
     };
   }
   if (document.getElementById('c-custom-coin-btn')) {
@@ -1406,7 +1657,7 @@
       const v = parseInt(inp.value, 10);
       if (!isNaN(v)) {
         state.coins = Math.max(0, Math.floor(state.coins) + v);
-        inp.value = ''; _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
+        inp.value = ''; _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0, afkCapLvl: state.afkCapLvl || 0 }; renderUI(); pushToCloudNow();
       }
     };
   }
@@ -1420,21 +1671,277 @@
         cdEndTime = 0;
         try { localStorage.removeItem('kolaska_cd_lock'); } catch {}
       }
-      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
+      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0, afkCapLvl: state.afkCapLvl || 0 }; renderUI(); pushToCloudNow();
     };
   });
   document.querySelectorAll('.c-set-lvl').forEach(btn => {
     btn.onclick = () => {
       const lv = parseInt(btn.dataset.lvl, 10) || 0;
-      state.cdLvl = lv; state.autoLvl = lv; state.afkHoursLvl = lv;
+      state.cdLvl = lv; state.autoLvl = lv; state.afkHoursLvl = lv; state.afkCapLvl = lv;
       cdEndTime = 0;
       try { localStorage.removeItem('kolaska_cd_lock'); } catch {}
-      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0 }; renderUI(); pushToCloudNow();
+      _trustedCoins = state.coins; _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0, afkCapLvl: state.afkCapLvl || 0 }; renderUI(); pushToCloudNow();
     };
   });
   renderUI();
   if (_tamperDetectedOnLoad) { /* Ждем клика читера с накрученными монетами */ } else if (acState.cheatReason === 'tamper' && isCoinDetached()) {
     const b = document.getElementById('ac-warn-banner');
     if (b) b.innerHTML = '😈 Ты думал, всё так просто? Бан на 24 часа! Возврат через: <span id="ac-timer-txt">24:00:00</span>';
+  }
+  const activeThrownItems = [];
+  function spawnThrownShopItem(u) {
+    const stallEl = document.getElementById('serega-corner');
+    const sr = stallEl ? stallEl.getBoundingClientRect() : { left: 22, top: window.innerHeight - 632, width: 460, height: 560 };
+    const tableY = sr.top + sr.height * 0.57;
+    const startX = sr.left + sr.width * 0.44;
+    const landX = sr.left + sr.width * (0.28 + Math.random() * 0.34);
+
+    const el = document.createElement('img');
+    el.src = u.sprite; el.className = 'thrown-shop-item';
+    document.body.appendChild(el);
+
+    const obj = {
+      el, u, w: 74, h: 74,
+      x: startX,
+      y: sr.top + sr.height * 0.44,
+      vx: (landX - startX) * 0.055,
+      vy: -8.5,
+      angle: (Math.random() - 0.5) * 20,
+      vAngle: (Math.random() - 0.5) * 6,
+      grabbed: false, onTable: true, tableY,
+      lastPx: 0, lastPy: 0
+    };
+    activeThrownItems.push(obj);
+
+    const applyToTarget = (cx, cy) => {
+      const idx = activeThrownItems.indexOf(obj);
+      if (idx >= 0) activeThrownItems.splice(idx, 1);
+      el.remove();
+      const tgt = u.target === 'coin' ? document.getElementById('main-coin') : document.getElementById('tolya-worker');
+      if (tgt) tgt.classList.remove('drop-target-glow');
+      const wasHire = (u.key === 'autoLvl' && (state.autoLvl || 0) === 0); state[u.key] = (state[u.key] || 0) + 1; if (u.key === 'autoLvl' || u.key === 'afkCapLvl') playGulpSound();
+      playTapSound();
+      const pop = document.createElement('div'); pop.className = 'float-pop';
+      pop.textContent = '⬆️ +1 УР!'; pop.style.color = '#34d399';
+      pop.style.left = cx + 'px'; pop.style.top = cy + 'px';
+      document.body.appendChild(pop); setTimeout(() => pop.remove(), 800);
+      saveProgress(true); renderUI(); if (typeof wasHire !== 'undefined' && wasHire && typeof triggerTolyaEpicSpawn === 'function') triggerTolyaEpicSpawn();
+    };
+
+    const checkHitTarget = (cx, cy) => {
+      const tgt = u.target === 'coin' ? document.getElementById('main-coin') : document.getElementById('tolya-worker');
+      if (!tgt) return false;
+      const r = tgt.getBoundingClientRect();
+      return (cx >= r.left - 22 && cx <= r.right + 22 && cy >= r.top - 22 && cy <= r.bottom + 22);
+    };
+
+    const onWinMove = (ev) => {
+      if (!obj.grabbed) return;
+      const dx = ev.clientX - obj.lastPx, dy = ev.clientY - obj.lastPy;
+      obj.vx = Math.max(-32, Math.min(32, dx * 0.85));
+      obj.vy = Math.max(-32, Math.min(32, dy * 0.85));
+      obj.x = ev.clientX - obj.w / 2;
+      obj.y = ev.clientY - obj.h / 2;
+      const targetAng = Math.max(-42, Math.min(42, -dx * 1.65));
+      obj.angle += (targetAng - obj.angle) * 0.35;
+      obj.vAngle = -dx * 0.45;
+      obj.lastPx = ev.clientX; obj.lastPy = ev.clientY;
+    };
+
+    const onWinUp = () => {
+      if (!obj.grabbed) return;
+      obj.grabbed = false;
+      el.style.zIndex = '55';
+      window.removeEventListener('pointermove', onWinMove);
+      window.removeEventListener('pointerup', onWinUp);
+      const tgt = u.target === 'coin' ? document.getElementById('main-coin') : document.getElementById('tolya-worker');
+      if (tgt) tgt.classList.remove('drop-target-glow');
+      const cx = obj.x + obj.w / 2, cy = obj.y + obj.h / 2;
+      if (checkHitTarget(cx, cy)) { applyToTarget(cx, cy); return; }
+      const sNow = stallEl ? stallEl.getBoundingClientRect() : null;
+      obj.onTable = Boolean(sNow && cx >= sNow.left + sNow.width * 0.16 && cx <= sNow.left + sNow.width * 0.84 && cy <= sNow.top + sNow.height * 0.76);
+      if (obj.onTable && sNow) obj.tableY = sNow.top + sNow.height * 0.57;
+    };
+
+    el.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault(); ev.stopPropagation();
+      obj.grabbed = true; obj.onTable = false;
+      el.style.zIndex = '2500';
+      obj.x = ev.clientX - obj.w / 2;
+      obj.y = ev.clientY - obj.h / 2;
+      obj.lastPx = ev.clientX; obj.lastPy = ev.clientY;
+      window.addEventListener('pointermove', onWinMove);
+      window.addEventListener('pointerup', onWinUp);
+      const tgt = u.target === 'coin' ? document.getElementById('main-coin') : document.getElementById('tolya-worker');
+      if (tgt) tgt.classList.add('drop-target-glow');
+    });
+  }
+
+  let lastThrowTs = performance.now(); function stepThrownItemsLoop(nowTs) { const dtScale = Math.min(3, Math.max(0.2, ((nowTs || performance.now()) - lastThrowTs) / 16.667)); lastThrowTs = nowTs || performance.now();
+    for (let i = activeThrownItems.length - 1; i >= 0; i--) {
+      const o = activeThrownItems[i];
+      if (!o.grabbed) {
+        o.vy += 0.68 * dtScale; o.vx *= Math.pow(0.985, dtScale);
+        o.x += o.vx * dtScale; o.y += o.vy * dtScale;
+        o.angle += o.vAngle * dtScale; o.vAngle *= Math.pow(0.92, dtScale);
+
+        const floorY = o.onTable ? o.tableY : (window.innerHeight - o.h - 8);
+        if (o.y >= floorY) {
+          o.y = floorY;
+          const bnc = o.u.key === 'autoLvl' ? 0.56 : 0.14; if (Math.abs(o.vy) > 3.2) { o.vy = -o.vy * bnc; o.vx *= 0.62; o.vAngle = o.vx * (o.u.key === 'autoLvl' ? 1.3 : 0.4); }
+          else { o.vy = 0; o.vx *= 0.78; o.angle += (0 - o.angle) * 0.25; o.vAngle = 0; }
+        }
+        if (o.x < 4) { o.x = 4; o.vx = Math.abs(o.vx) * 0.65; }
+        if (o.x > window.innerWidth - o.w - 4) { o.x = window.innerWidth - o.w - 4; o.vx = -Math.abs(o.vx) * 0.65; }
+
+        
+      }
+      o.el.style.transform = `translate3d(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px, 0) rotate(${o.angle.toFixed(1)}deg)`;
+    }
+    requestAnimationFrame(stepThrownItemsLoop);
+  }
+  requestAnimationFrame(stepThrownItemsLoop);
+    function playGulpSound() {
+    if (!sfxOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!sharedAudioCtx) sharedAudioCtx = new AC();
+      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+      const ctx = sharedAudioCtx, now = ctx.currentTime;
+      [0, 0.14].forEach((off, idx) => {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(idx === 0 ? 290 : 340, now + off);
+        osc.frequency.exponentialRampToValueAtTime(idx === 0 ? 520 : 610, now + off + 0.09);
+        g.gain.setValueAtTime(0.075, now + off);
+        g.gain.exponentialRampToValueAtTime(0.001, now + off + 0.11);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(now + off); osc.stop(now + off + 0.12);
+      });
+    } catch {}
+  }
+
+  function dropHireFlaskOffscreen() {
+    const stallEl = document.getElementById('serega-corner');
+    const sr = stallEl ? stallEl.getBoundingClientRect() : { left: 22, top: window.innerHeight - 632, width: 460, height: 560 };
+    const fl = document.createElement('img');
+    fl.src = 'item0.png';
+    fl.style.cssText = 'position:fixed;left:0;top:0;width:74px;height:74px;object-fit:contain;z-index:60;pointer-events:none;';
+    document.body.appendChild(fl);
+    let fx = sr.left + sr.width * 0.46, fy = sr.top + sr.height * 0.42;
+    let fvx = (window.innerWidth * 0.65 - fx) * 0.032, fvy = -13.5, fang = -10;
+    const stepFl = () => {
+      fvy += 0.72; fx += fvx; fy += fvy; fang += 9;
+      fl.style.transform = `translate3d(${fx.toFixed(1)}px, ${fy.toFixed(1)}px, 0) rotate(${fang}deg)`;
+      if (fy < window.innerHeight + 130) requestAnimationFrame(stepFl);
+      else fl.remove();
+    };
+    requestAnimationFrame(stepFl);
+  }
+  let tolyaIntroActive = false;
+  function playTolyaWhistleFall() {
+    if (!sfxOn) return;
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!sharedAudioCtx) sharedAudioCtx = new AC();
+      if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
+      const ctx = sharedAudioCtx, now = ctx.currentTime;
+      const osc = ctx.createOscillator(), g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(1450, now);
+      osc.frequency.exponentialRampToValueAtTime(210, now + 0.34);
+      g.gain.setValueAtTime(0.06, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.37);
+    } catch {}
+  }
+
+  function spawnTolyaDust(cx, cy) {
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('div');
+      p.className = 'tolya-dust-puff';
+      const sz = 24 + Math.random() * 26;
+      const ang = (Math.PI * (0.95 + Math.random() * 1.1));
+      const dist = 35 + Math.random() * 75;
+      p.style.width = sz + 'px'; p.style.height = sz + 'px';
+      p.style.left = (cx + (Math.random() - 0.5) * 44) + 'px';
+      p.style.top = (cy - 6 + (Math.random() - 0.5) * 14) + 'px';
+      p.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      p.style.setProperty('--dy', (Math.sin(ang) * dist * 0.45 - 12).toFixed(1) + 'px');
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 800);
+    }
+  }
+
+  function triggerTolyaEpicSpawn() {
+    const wEl = document.getElementById('tolya-worker');
+    const ti = document.getElementById('tolya-img');
+    const tag = document.getElementById('tolya-tag');
+    const sp = document.getElementById('tolya-speech');
+    if (!wEl || !ti) return;
+
+    tolyaIntroActive = true;
+    wEl.style.display = 'flex';
+    setTolyaPoseDirect('front');
+    if (tag) { tag.style.transition = 'none'; tag.style.opacity = '0'; }
+
+    playTolyaWhistleFall();
+    ti.style.transition = 'none';
+    ti.style.transform = 'translateY(-460px) scaleX(0.76) scaleY(1.28)';
+    void ti.offsetWidth;
+
+    // 1. Стремительное падение сверху вниз (0.34с)
+    ti.style.transition = 'transform 0.34s cubic-bezier(0.55, 0.05, 0.95, 0.45)';
+    ti.style.transform = 'translateY(0px) scaleX(0.84) scaleY(1.18)';
+
+    setTimeout(() => {
+      // 2. Удар об землю: превращается в блин + клубы пыли!
+      const r = ti.getBoundingClientRect();
+      spawnTolyaDust(r.left + r.width / 2, r.bottom);
+      ti.style.transition = 'transform 0.11s ease-out';
+      ti.style.transform = 'translateY(6px) scaleX(1.68) scaleY(0.28)';
+
+      setTimeout(() => {
+        // 3. Встаёт с пружинистым отскоком, смотрит на тебя и говорит реплику
+        ti.style.transition = 'transform 0.28s cubic-bezier(0.22, 1.45, 0.36, 1)';
+        ti.style.transform = 'translateY(0px) scaleX(1) scaleY(1)';
+        showTolyaSpeech(isRu ? 'За чекушку я буду работать вечно!' : 'For a flask, I will work forever!');
+
+        let finished = false;
+        const finishIntroAndStartWork = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(autoTurnTimer);
+          if (sp) sp.style.display = 'none';
+
+          // 4. Элегантный разворот в профиль (с лёгким пируэтом) и старт работы
+          ti.style.transition = 'transform 0.16s ease-in';
+          ti.style.transform = 'translateY(-10px) scaleX(0.15) scaleY(1.06)';
+          setTimeout(() => {
+            setTolyaPoseDirect('side');
+            ti.style.transition = 'transform 0.22s cubic-bezier(0.22, 1.35, 0.36, 1)';
+            ti.style.transform = 'translateY(0px) scaleX(1) scaleY(1)';
+            tolyaIntroActive = false;
+            lastTolyaHit = Date.now();
+            setTimeout(() => { ti.style.transition = 'transform 0.095s cubic-bezier(0.25, 1.35, 0.45, 1)'; }, 230);
+
+            // 5. Плашка уровня медленно проявляется за 5 секунд!
+            if (tag) {
+              void tag.offsetWidth;
+              tag.style.transition = 'opacity 5s linear';
+              tag.style.opacity = '1';
+            }
+          }, 165);
+        };
+
+        const autoTurnTimer = setTimeout(finishIntroAndStartWork, 10000);
+        if (sp) {
+          sp.onclick = (e) => { e.stopPropagation(); finishIntroAndStartWork(); };
+        }
+      }, 220);
+    }, 340);
   }
 </script></body></html>
