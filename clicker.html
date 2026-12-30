@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><title>KOLASKA Coins</title><link rel="icon" href="coin_default.png">
+﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><title>KOLASKA Coins</title><link rel="icon" href="coin_default.png">
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #1f2436 0%, #11131c 65%, #090a0f 100%); color: #fff; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding-bottom: 14px; }
@@ -636,11 +636,11 @@
     // Ловим ТОЛЬКО идеальный робо-метроном (разброс интервалов меньше 5 мс на протяжении 7 кликов)
     if (dt > 18000) { globalTapLog.length = 0; } if (dt >= 1 && dt <= 18000) {
       globalTapLog.push(dt);
-      if (globalTapLog.length > 12) globalTapLog.shift();
-      if (globalTapLog.length >= 12) {
+      if (globalTapLog.length > 14) globalTapLog.shift();
+      if (globalTapLog.length >= 14) {
         const avg = globalTapLog.reduce((a, b) => a + b, 0) / globalTapLog.length;
         const std = Math.sqrt(globalTapLog.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / globalTapLog.length);
-        if (std < (avg < 120 ? 12.0 : 5.5)) {
+        if (std < 2.2) {
           globalTapLog.length = 0;
           return true;
         }
@@ -899,10 +899,10 @@
     // Проверка на одинаковый интервал (метроном)
     if (tapHistory.length >= 10) {
       const dts = tapHistory.slice(1).map(p => p.dt).filter(d => d > 20);
-      if (dts.length >= 8) {
+      if (dts.length >= 12) {
         const avg = dts.reduce((a, b) => a + b, 0) / dts.length;
         const stdDev = Math.sqrt(dts.reduce((a, b) => a + Math.pow(b - avg, 2), 0) / dts.length);
-        if (avg >= 20 && avg <= 65000 && stdDev < 3.5) {
+        if (avg >= 20 && avg <= 65000 && stdDev < 2.0) {
           tapHistory.length = 0; driftClicks = 0; botSuspicionScore = 0;
           triggerAntiCheatPenalty();
           return true;
