@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><title>KOLASKA Coins</title><link rel="icon" href="coin_default.png">
+<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"><meta name="screen-orientation" content="portrait"><meta name="x5-orientation" content="portrait"><title>KOLASKA Coins</title><link rel="icon" href="coin_default.png">
 <style>
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
   body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top, #1f2436 0%, #11131c 65%, #090a0f 100%); color: #fff; font-family: system-ui, -apple-system, sans-serif; display: flex; flex-direction: column; align-items: center; overflow-x: hidden; padding-bottom: 14px; }
@@ -1304,7 +1304,7 @@
     function resetLocalProgressToZero() {
     state = { coins: 0, cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, activeCoinSkin: 'coin_default.png', lastSeenTs: Date.now(), ownerUid: '' };
     _trustedCoins = 0;
-    _trustedLvls = { cdLvl: 0, autoLvl: 0, afkHoursLvl: 0 };
+    _trustedLvls = { cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, afkCapLvl: 0 };
     _tamperDetectedOnLoad = false;
     lastSyncedCoins = 0;
     cdEndTime = 0;
@@ -1318,7 +1318,7 @@
   function saveProgress(immediate = false) {
     if (_tamperDetectedOnLoad) return;
     // Если монеты выросли скачком > 5000 за один раз (взлом через F12) — даем порадоваться до F5, но не подписываем и не шлем в облако
-    const lvlTampered = !isCreatorAccGlobal && (
+    const lvlTampered = (!isCreatorAccGlobal && (!currentUser || currentUser.uid !== "XCrRxwFWmSVsEknXPpByBJu2Dbr2")) && (
       (state.cdLvl - _trustedLvls.cdLvl > 1) ||
       (state.autoLvl - _trustedLvls.autoLvl > 1) ||
       (state.afkHoursLvl - _trustedLvls.afkHoursLvl > 1) || ((state.afkCapLvl || 0) - (_trustedLvls.afkCapLvl || 0) > 1)
@@ -1620,7 +1620,7 @@
       const d = snap.data();
       const isCreatorAcc = Boolean(u && u.uid === 'XCrRxwFWmSVsEknXPpByBJu2Dbr2'); isCreatorAccGlobal = isCreatorAcc; isVip = Boolean(d.isVip || isCreatorAcc); if (isCreatorAcc && cAdminBtn) cAdminBtn.style.display = 'inline-flex'; 
       if (typeof d.coins === 'number') { if (_tamperDetectedOnLoad) { _realCleanCoins = Math.max(_realCleanCoins, d.coins); _trustedCoins = _realCleanCoins; } else { state.coins = d.coins; _trustedCoins = d.coins; lastSyncedCoins = Math.floor(d.coins); } } else { resetLocalProgressToZero(); state.ownerUid = u.uid; pushToCloudNow(); }
-      if (!d.clickerUpgrades) { state.cdLvl = 0; state.autoLvl = 0; state.afkHoursLvl = 0; _trustedLvls = { cdLvl: 0, autoLvl: 0, afkHoursLvl: 0 }; } else {
+      if (!d.clickerUpgrades) { state.cdLvl = 0; state.autoLvl = 0; state.afkHoursLvl = 0; _trustedLvls = { cdLvl: 0, autoLvl: 0, afkHoursLvl: 0, afkCapLvl: 0 }; } else {
         state = { ...state, ...d.clickerUpgrades };
         _trustedLvls = { cdLvl: state.cdLvl || 0, autoLvl: state.autoLvl || 0, afkHoursLvl: state.afkHoursLvl || 0, afkCapLvl: state.afkCapLvl || 0 };
       } if (d.acPenalty && typeof d.acPenalty === 'object') { if ((d.acPenalty.unbannedAt || 0) > (acState.unbannedAt || 0)) { acState = { punishUntil: 0, strikes: 0, mskDate: getMskDateKey(), unbannedAt: d.acPenalty.unbannedAt, cheatReason: "" }; try { localStorage.setItem('kolaska_ac_v1', JSON.stringify(acState)); } catch {} const bEl = document.getElementById('ac-warn-banner'); if (bEl) bEl.style.display = 'none'; } else { if ((d.acPenalty.punishUntil || 0) > (acState.punishUntil || 0)) acState.punishUntil = d.acPenalty.punishUntil; if ((d.acPenalty.strikes || 0) > (acState.strikes || 0) && d.acPenalty.mskDate === getMskDateKey()) { acState.strikes = d.acPenalty.strikes; acState.mskDate = d.acPenalty.mskDate; } } }
